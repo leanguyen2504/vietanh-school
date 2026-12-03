@@ -4,6 +4,7 @@ import { ArrowLeft } from "lucide-react";
 import { requireModule } from "@/lib/auth";
 import { can, PERMS } from "@/lib/roles";
 import { STAFF_STATUS } from "@/lib/labels";
+import { fmtDate } from "@/lib/format";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { StaffForm } from "../staff-form";
 
@@ -13,16 +14,49 @@ export default async function StaffDetail({ params }: { params: Promise<{ id: st
   const { supabase } = ctx;
   const { data: s } = await supabase.from("staff").select("*, departments(name)").eq("id", id).maybeSingle();
   if (!s) notFound();
-  const [{ data: departments }, { data: ta }] = await Promise.all([
+  const [{ data: departments }, { data: ta }, { data: pv }] = await Promise.all([
     supabase.from("departments").select("id, name").order("name"),
     supabase.from("teaching_assignments").select("id, subject, is_homeroom, academic_years(name), classes(id, name)").eq("staff_id", id),
+    // RLS chỉ trả dòng này cho Chủ đầu tư, Quản trị, BGH, Văn phòng, Kế toán hoặc chính người đó
+    supabase.from("staff_private").select("*").eq("staff_id", id).maybeSingle(),
   ]);
+  const rows: [string, React.ReactNode][] = pv ? [
+    ["Ngày sinh", fmtDate(pv.date_of_birth)],
+    ["Giới tính", pv.gender],
+    ["Trình độ học vấn", pv.education_level],
+    ["Loại hình nhân viên", pv.employment_type],
+    ["CCCD / Passport", pv.id_number],
+    ["Ngày cấp", pv.id_issue_date ? fmtDate(pv.id_issue_date) : null],
+    ["Nơi cấp", pv.id_issue_place],
+    ["Mã số BHXH", pv.social_insurance_no],
+    ["Địa chỉ thường trú", pv.permanent_address],
+    ["Số tài khoản", pv.bank_account_no],
+    ["Ngân hàng", [pv.bank_name, pv.bank_branch].filter(Boolean).join(" - ") || null],
+    ["Số HĐLĐ", pv.contract_no],
+    ["Loại HĐLĐ", pv.contract_type],
+    ["Ngày ký HĐLĐ", pv.contract_sign_date ? fmtDate(pv.contract_sign_date) : null],
+    ["Ngày hết hạn HĐLĐ", pv.contract_end_date ? fmtDate(pv.contract_end_date) : null],
+    ["Số tiết dạy TH / THCS / Cambridge", [pv.periods_primary, pv.periods_secondary, pv.periods_cambridge].some((v) => v != null) ? [pv.periods_primary ?? 0, pv.periods_secondary ?? 0, pv.periods_cambridge ?? 0].join(" / ") : null],
+    ["Ghi chú", pv.note],
+  ] : [];
   return (
     <>
       <Link href="/staff" className="mb-3 inline-flex items-center gap-1 text-sm text-muted hover:text-ink"><ArrowLeft className="h-4 w-4" /> Nhân sự</Link>
       <PageHeader title={s.full_name} description={`${s.code} · ${s.departments?.name ?? "Chưa có bộ phận"} · ${s.position ?? ""}`} actions={<Badge tone={s.status === "working" ? "success" : "neutral"}>{STAFF_STATUS[s.status]}</Badge>} />
       <div className="space-y-4">
         {can(ctx.role, PERMS.manageStaff) && <Card title="Hồ sơ"><StaffForm s={s} departments={departments ?? []} /></Card>}
+        {pv && (
+          <Card title="Thông tin cá nhân (bảo mật)">
+            <dl className="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+              {rows.map(([k, v]) => (
+                <div key={k} className="flex gap-2">
+                  <dt className="w-44 shrink-0 text-muted">{k}</dt>
+                  <dd className="text-ink">{v || "—"}</dd>
+                </div>
+              ))}
+            </dl>
+          </Card>
+        )}
         <Card title="Phân công chủ nhiệm / giảng dạy">
           {!ta?.length ? <p className="text-sm text-muted">Chưa có phân công. Phân công được thực hiện trong trang chi tiết lớp.</p> : (
             <ul className="space-y-1 text-sm">
