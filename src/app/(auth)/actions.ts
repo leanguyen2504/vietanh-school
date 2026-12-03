@@ -40,8 +40,12 @@ export async function updatePassword(_: ActionState, fd: FormData): Promise<Acti
   const supabase = await createClient();
   const { data } = await supabase.auth.getUser();
   if (!data.user) return { error: "Phiên đặt lại mật khẩu đã hết hạn. Hãy yêu cầu liên kết mới." };
-  const { error } = await supabase.auth.updateUser({ password: pw });
-  if (error) return { error: "Không đổi được mật khẩu: " + error.message };
+  const { error } = await supabase.auth.updateUser({ password: pw, data: { must_change_password: false } });
+  if (error) {
+    if (/different from the old/i.test(error.message)) return { error: "Mật khẩu mới phải khác mật khẩu cũ." };
+    if (/weak|at least/i.test(error.message)) return { error: "Mật khẩu quá yếu, hãy dùng mật khẩu dài hơn và khó đoán hơn." };
+    return { error: "Không đổi được mật khẩu: " + error.message };
+  }
   return { ok: true, message: "Đã đổi mật khẩu thành công." };
 }
 

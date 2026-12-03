@@ -28,6 +28,8 @@ export const getCtx = cache(async (): Promise<Ctx> => {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
+  // Tài khoản cấp bằng mật khẩu tạm: buộc đổi mật khẩu ở lần đăng nhập đầu tiên
+  if (user.user_metadata?.must_change_password) redirect("/auth/reset?first=1");
 
   const { data: profile } = await supabase
     .from("profiles")
