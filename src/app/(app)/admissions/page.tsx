@@ -75,19 +75,10 @@ export default async function AdmissionsOverview({ searchParams }: { searchParam
         <p className="mb-3 text-sm text-muted">
           Link chung của nhà trường để gắn lên website, fanpage, tờ rơi. Phụ huynh điền form thì hồ sơ vào thẳng mục này và đội tuyển sinh nhận thông báo.
         </p>
-        <ul className="space-y-2">
-          {[
-            { label: "Gắn lên website trường", url: `${referralLink(null)}?src=website` },
-            { label: "Đăng lên fanpage / mạng xã hội", url: `${referralLink(null)}?src=facebook` },
-            { label: "Dùng ở hội thảo, sự kiện tuyển sinh", url: `${referralLink(null)}?src=event` },
-          ].map((r) => (
-            <li key={r.url} className="flex flex-wrap items-center gap-2">
-              <span className="w-full text-sm text-ink sm:w-56">{r.label}</span>
-              <code className="min-w-0 break-all rounded-lg border border-line bg-page px-3 py-2 text-sm">{r.url}</code>
-              <CopyButton text={r.url} label="Sao chép" />
-            </li>
-          ))}
-        </ul>
+        <div className="flex flex-wrap items-center gap-2">
+          <code className="min-w-0 break-all rounded-lg border border-line bg-page px-3 py-2 text-sm">{referralLink(null)}</code>
+          <CopyButton text={referralLink(null)} label="Sao chép link" />
+        </div>
       </Card>
 
       {code && (

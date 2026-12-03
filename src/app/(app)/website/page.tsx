@@ -24,7 +24,7 @@ export default async function WebsitePage({ searchParams }: { searchParams: Prom
     staffProfiles(ctx),
     ...SITE_CATEGORIES.map((c) => latestPosts(c.path, 5)),
   ]);
-  const registerLink = referralLink(null) + "?src=website";
+  const registerLink = referralLink(null);
 
   const fields = (p?: any) => (
     <>
