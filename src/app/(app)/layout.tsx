@@ -6,6 +6,7 @@ import { Sidebar, YearSelect, type NavGroup, type NavItem } from "@/components/n
 import { Badge } from "@/components/ui";
 import { signOut } from "@/app/(auth)/actions";
 import { chooseYear } from "./shell-actions";
+import { ChatBell } from "./chat/chat-bell";
 
 const NAV: { key: ModuleKey; href: string; label: string }[] = [
   { key: "dashboard", href: "/", label: "Tổng quan" },
@@ -14,6 +15,7 @@ const NAV: { key: ModuleKey; href: string; label: string }[] = [
   { key: "classes", href: "/classes", label: "Lớp học" },
   { key: "staff", href: "/staff", label: "Nhân sự" },
   { key: "attendance", href: "/attendance", label: "Điểm danh" },
+  { key: "chat", href: "/chat", label: "Tin nhắn" },
   { key: "events", href: "/events", label: "Lịch công tác" },
   { key: "announcements", href: "/announcements", label: "Thông báo" },
   { key: "tasks", href: "/tasks", label: "Công việc" },
@@ -44,11 +46,16 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       ]
     : [{ items: allowed }];
   const readOnly = ctx.year && ctx.year.status !== "active" && ctx.year.status !== "draft";
-  const { count: unread } = await ctx.supabase
-    .from("notifications")
-    .select("id", { count: "exact", head: true })
-    .eq("recipient_id", ctx.userId)
-    .is("read_at", null);
+  const canChat = can(ctx.role, MODULE_ACCESS.chat);
+  const [{ count: unread }, { data: chatUnread }] = await Promise.all([
+    ctx.supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("recipient_id", ctx.userId)
+      .is("read_at", null),
+    // Chưa chạy migration 0011 thì hàm chưa có: coi như 0 tin
+    canChat ? ctx.supabase.rpc("chat_unread_total") : Promise.resolve({ data: 0 }),
+  ]);
 
   return (
     <div className="min-h-screen">
@@ -71,6 +78,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </form>
           </div>
           <div className="flex items-center gap-1">
+            {canChat && <ChatBell meId={ctx.userId} initial={typeof chatUnread === "number" ? chatUnread : 0} />}
             <Link href="/notifications" className="relative rounded-lg p-2 text-muted hover:bg-page hover:text-ink" aria-label={`Thông báo hệ thống${unread ? `, ${unread} chưa đọc` : ""}`}>
               <Bell className="h-5 w-5" aria-hidden />
               {!!unread && (

@@ -24,7 +24,7 @@ supabase/seed         Dữ liệu demo + script xóa demo
 
 ## Cài đặt
 
-1. Tạo dự án Supabase, mở **SQL Editor** và chạy lần lượt các file trong `supabase/migrations/` (hoặc một file gộp `supabase/setup_all.sql` rồi `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`). **`0005` phải chạy riêng, trước `0006`.** `0008_admissions.sql` thêm mục Tuyển sinh và Website trường; `0009_calendar.sql` nâng cấp mục Lịch.
+1. Tạo dự án Supabase, mở **SQL Editor** và chạy lần lượt các file trong `supabase/migrations/` (hoặc một file gộp `supabase/setup_all.sql` rồi `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`). **`0005` phải chạy riêng, trước `0006`.** `0008_admissions.sql` thêm mục Tuyển sinh và Website trường; `0009_calendar.sql` nâng cấp mục Lịch; `0011_chat.sql` thêm mục Tin nhắn nội bộ.
 2. (Tùy chọn) Dữ liệu demo: sửa mật khẩu ở dòng `demo_password` trong `supabase/seed/demo_seed.sql` rồi chạy. Tài khoản Chủ đầu tư, Kế toán và sổ thu/chi demo: `supabase/seed/demo_owner_finance.sql`. Xóa demo: `supabase/seed/reset_demo.sql`.
 3. Sao chép `.env.example` thành `.env.local` và điền:
 
@@ -123,3 +123,11 @@ Quyền vào mục Tuyển sinh **không theo vai trò** mà do Chủ đầu tư
 | Thêm / bớt người trong đội, mức thưởng, tỷ lệ chia % mặc định | ✓ | ✗ | ✗ | ✗ | ✗ |
 | Ghi khoản chi thưởng (trong mục Tài chính) | ✓ (tự duyệt) | ✗ | ✗ | ✓ (chờ duyệt) | ✗ |
 | Link giới thiệu riêng + kết quả của mình (trang Tài khoản) | ✓ | ✓ | ✓ | ✓ | ✓ |
+
+## Tin nhắn nội bộ (`0011_chat.sql`)
+
+- Chat 1-1 và chat nhóm (ví dụ theo tổ) giữa cán bộ có tài khoản đang hoạt động. Phụ huynh không dùng được.
+- **Chỉ tin nhắn chữ**, tối đa 2.000 ký tự mỗi tin. Không có ảnh, không có tệp đính kèm.
+- Chỉ thành viên cuộc trò chuyện mới đọc được tin (RLS). Mọi thao tác tạo nhóm, thêm/mời ra, đổi tên đi qua hàm trong database.
+- Tin mới hiện ngay nhờ Supabase Realtime; biểu tượng Tin nhắn trên thanh đầu trang có số tin chưa đọc; có thể bật thông báo của trình duyệt.
+- **Tin cũ hơn 6 tháng tự xóa**: lịch `pg_cron` chạy 3 giờ sáng (giờ Việt Nam) mỗi ngày, gọi `app.chat_purge_old()`. Nếu không bật được pg_cron, tin cũ của một cuộc trò chuyện vẫn được dọn mỗi khi có tin mới trong đó. Kiểm tra lịch: `select * from cron.job;`
