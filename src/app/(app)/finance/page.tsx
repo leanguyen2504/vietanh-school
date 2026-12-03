@@ -9,6 +9,7 @@ import { fmtDate, fmtDateTime, fmtMoney, fmtMoneyShort, fmtMonth, todayVN } from
 import { Alert, Badge, Card, EmptyState, Field, PageHeader, Pagination, StatCard, TableWrap, btn } from "@/components/ui";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { HBarList, PairBarChart } from "@/components/charts";
+import { PayoutsCard } from "@/app/(app)/admissions/payouts-card";
 import { addCategory, deleteEntry, reviewEntry, saveEntry, toggleCategory } from "./actions";
 
 const PERIODS = [
@@ -182,6 +183,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
         </Card>
       )}
 
+      {can(role, PERMS.admissionPayout) && <div className="mb-6"><PayoutsCard ctx={ctx} /></div>}
       <Card title="Sổ thu/chi" className="mb-6">
         <div id="so-thu-chi" className="mb-3 flex flex-wrap items-end gap-2">
           <form className="flex flex-wrap items-end gap-2" method="get">

@@ -18,6 +18,8 @@ export type Ctx = {
   departmentName: string | null;
   years: Year[];
   year: Year | null;
+  /** Quyền trong mục Tuyển sinh: Chủ đầu tư, người duyệt, thành viên đội tuyển sinh, hoặc không có */
+  admissionsRole: "owner" | "approver" | "member" | null;
 };
 
 export const getCtx = cache(async (): Promise<Ctx> => {
@@ -48,6 +50,12 @@ export const getCtx = cache(async (): Promise<Ctx> => {
   const list = (years ?? []) as Year[];
   const year = list.find((y) => y.id === chosen) ?? list.find((y) => y.status === "active") ?? list[0] ?? null;
   const staff = (profile as any).staff;
+  let admissionsRole: Ctx["admissionsRole"] = null;
+  if (profile.role === "owner") admissionsRole = "owner";
+  else {
+    const { data: team } = await supabase.from("admission_team").select("role").eq("profile_id", user.id).maybeSingle();
+    if (team) admissionsRole = team.role === "approver" ? "approver" : "member";
+  }
 
   return {
     supabase,
@@ -60,6 +68,7 @@ export const getCtx = cache(async (): Promise<Ctx> => {
     departmentName: staff?.departments?.name ?? null,
     years: list,
     year,
+    admissionsRole,
   };
 });
 
@@ -67,6 +76,21 @@ export const getCtx = cache(async (): Promise<Ctx> => {
 export async function requireModule(m: ModuleKey) {
   const ctx = await getCtx();
   if (!can(ctx.role, MODULE_ACCESS[m])) redirect("/?denied=1");
+  return ctx;
+}
+
+/** Mục Tuyển sinh: chỉ Chủ đầu tư và đội tuyển sinh */
+export async function requireAdmissions() {
+  const ctx = await getCtx();
+  if (!ctx.admissionsRole) redirect("/?denied=1");
+  return ctx;
+}
+
+/** Server action tuyển sinh: "member" = đội tuyển sinh, "approver" = người duyệt / Chủ đầu tư */
+export async function guardAdmissions(level: "member" | "approver"): Promise<Ctx | ActionState> {
+  const ctx = await getCtx();
+  const r = ctx.admissionsRole;
+  if (!r || (level === "approver" && r === "member")) return { error: "Bạn không có quyền thực hiện thao tác này." };
   return ctx;
 }
 

@@ -24,7 +24,7 @@ supabase/seed         Dữ liệu demo + script xóa demo
 
 ## Cài đặt
 
-1. Tạo dự án Supabase, mở **SQL Editor** và chạy lần lượt các file trong `supabase/migrations/` (hoặc một file gộp `supabase/setup_all.sql` rồi `0004`, `0005`, `0006`). **`0005` phải chạy riêng, trước `0006`.**
+1. Tạo dự án Supabase, mở **SQL Editor** và chạy lần lượt các file trong `supabase/migrations/` (hoặc một file gộp `supabase/setup_all.sql` rồi `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`). **`0005` phải chạy riêng, trước `0006`.** `0008_admissions.sql` thêm mục Tuyển sinh và Website trường; `0009_calendar.sql` nâng cấp mục Lịch.
 2. (Tùy chọn) Dữ liệu demo: sửa mật khẩu ở dòng `demo_password` trong `supabase/seed/demo_seed.sql` rồi chạy. Tài khoản Chủ đầu tư, Kế toán và sổ thu/chi demo: `supabase/seed/demo_owner_finance.sql`. Xóa demo: `supabase/seed/reset_demo.sql`.
 3. Sao chép `.env.example` thành `.env.local` và điền:
 
@@ -105,3 +105,21 @@ Vercel: import repo, thêm các biến môi trường ở trên, deploy. Sau đ�
 6. Một hay nhiều cơ sở cần phân quyền riêng?
 7. THPT có cần bật ngay không?
 8. Logo và mã màu chính thức; chính sách sao lưu và thời hạn lưu hồ sơ.
+
+### Tuyển sinh (`/admissions`) và Website trường (`/website`)
+
+Website chính của trường (th-thcsvietanh.haiphong.edu.vn) là Cổng thông tin do Sở GD&ĐT Hải Phòng cung cấp, không có API để đăng bài. Web nội bộ vì vậy chỉ: lên kế hoạch bài đăng, mở nhanh trang quản trị của Sở để đăng, đọc danh sách bài mới nhất từ website, và cung cấp **link đăng ký tuyển sinh** (`/dang-ky`, không cần đăng nhập) để gắn lên website / fanpage. Mỗi cán bộ có link giới thiệu riêng `/dang-ky?ref=<mã>`: phụ huynh đăng ký qua link đó thì hồ sơ tự ghi người giới thiệu.
+
+Các bước của hồ sơ: Mới đăng ký → Đang tư vấn → Hẹn tham quan / kiểm tra → Đã giữ chỗ → Nhập học (tạo hồ sơ học sinh + phụ huynh + xếp lớp) hoặc Không theo học (kèm lý do).
+
+Ghi công: mỗi học sinh nhập học = 1 phần công, chia % giữa người giới thiệu và người tư vấn chốt (mặc định 50/50, Chủ đầu tư đổi được; Văn phòng/BGH sửa từng hồ sơ). BGH/Chủ đầu tư xác nhận, sau đó Kế toán hoặc Chủ đầu tư bấm "Ghi chi" để tạo khoản chi "Thưởng tuyển sinh" trong Tài chính (theo quy trình duyệt có sẵn).
+
+Quyền vào mục Tuyển sinh **không theo vai trò** mà do Chủ đầu tư chọn từng người ở thẻ *Đội tuyển sinh* (bảng `admission_team`, migration `0010`), giống Tài chính chỉ dành cho Kế toán và Chủ đầu tư.
+
+| Thao tác | Chủ đầu tư | Đội tuyển sinh: duyệt | Đội tuyển sinh: làm | Kế toán | Cán bộ khác |
+|---|---|---|---|---|---|
+| Thấy menu Tuyển sinh, xem mọi hồ sơ, nhập, chăm sóc, phân công, nhập học, sửa % ghi công | ✓ | ✓ | ✓ | ✗ | ✗ |
+| Duyệt ghi công, đặt chỉ tiêu | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Thêm / bớt người trong đội, mức thưởng, tỷ lệ chia % mặc định | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Ghi khoản chi thưởng (trong mục Tài chính) | ✓ (tự duyệt) | ✗ | ✗ | ✓ (chờ duyệt) | ✗ |
+| Link giới thiệu riêng + kết quả của mình (trang Tài khoản) | ✓ | ✓ | ✓ | ✓ | ✓ |
