@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft } from "lucide-react";
-import { requireModule } from "@/lib/auth";
-import { classesForYear, staffProfiles } from "@/lib/queries";
+import { requireAdmissions } from "@/lib/auth";
+import { classesForYear } from "@/lib/queries";
 import { fmtDate, fmtDateTime, todayVN } from "@/lib/format";
 import { GENDER } from "@/lib/labels";
 import {
-  ACTIVITY_KINDS, admissionsPerms, CREDIT_ROLE, fmtCount, gradeOptions, programOptions, SOURCES, STAGE_LABEL, STAGE_TONE, STAGES, staffOptions,
+  ACTIVITY_KINDS, admissionPeople, admissionsPerms, CREDIT_ROLE, fmtCount, gradeOptions, programOptions, SOURCES, STAGE_LABEL, STAGE_TONE, STAGES, staffOptions,
 } from "@/lib/admissions";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { Alert, Badge, Card, EmptyState, Field, PageHeader } from "@/components/ui";
@@ -16,7 +16,7 @@ import { addActivity, changeStage, confirmCredits, deleteCredit, deleteLead, enr
 export default async function LeadDetail({ params, searchParams }: { params: Promise<{ id: string }>; searchParams: Promise<{ created?: string }> }) {
   const { id } = await params;
   const sp = await searchParams;
-  const ctx = await requireModule("admissions");
+  const ctx = await requireAdmissions();
   const perms = admissionsPerms(ctx);
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
   const { data: l } = await ctx.supabase
@@ -29,7 +29,7 @@ export default async function LeadDetail({ params, searchParams }: { params: Pro
   const [{ data: acts }, { data: credits }, grades, programs, people, staff, classes] = await Promise.all([
     ctx.supabase.from("admission_activities").select("id, kind, content, created_at, author:created_by(full_name)").eq("lead_id", id).order("created_at", { ascending: false }),
     ctx.supabase.from("admission_credits").select("id, role, percent, confirmed_at, finance_entry_id, staff_id, staff:staff_id(full_name)").eq("lead_id", id).order("role"),
-    gradeOptions(ctx), programOptions(ctx, false), perms.manage ? staffProfiles(ctx) : Promise.resolve([]), perms.manage ? staffOptions(ctx) : Promise.resolve([]),
+    gradeOptions(ctx), programOptions(ctx, false), perms.manage ? admissionPeople(ctx) : Promise.resolve([]), perms.manage ? staffOptions(ctx) : Promise.resolve([]),
     perms.manage && l.stage !== "enrolled" ? classesForYear(ctx, { onlyActive: true }) : Promise.resolve([]),
   ]);
   const creditTotal = (credits ?? []).reduce((s: number, c: any) => s + Number(c.percent), 0);

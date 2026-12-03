@@ -54,14 +54,33 @@ export function referralLink(code?: string | null) {
 }
 
 export function admissionsPerms(ctx: Ctx) {
+  const r = ctx.admissionsRole;
   return {
-    manage: can(ctx.role, PERMS.manageAdmissions),
-    confirm: can(ctx.role, PERMS.confirmCredits),
-    stats: can(ctx.role, PERMS.admissionStats),
+    /** Đội tuyển sinh + Chủ đầu tư: xem mọi hồ sơ, nhập, chăm sóc, phân công, nhập học */
+    manage: !!r,
+    /** Người duyệt + Chủ đầu tư: xác nhận ghi công, đặt chỉ tiêu */
+    confirm: r === "owner" || r === "approver",
+    stats: !!r,
     payout: can(ctx.role, PERMS.admissionPayout),
-    /** Hội đồng trường và Kế toán không xem / thêm hồ sơ cá nhân */
-    leads: ctx.role !== "board" && ctx.role !== "accountant",
+    leads: !!r,
+    /** Chỉ Chủ đầu tư thêm / bớt người trong đội tuyển sinh */
+    team: r === "owner",
   };
+}
+
+export const TEAM_ROLE: Record<string, string> = { member: "Làm tuyển sinh", approver: "Làm tuyển sinh + duyệt" };
+
+/** Người có thể được giao phụ trách hồ sơ: Chủ đầu tư và đội tuyển sinh */
+export async function admissionPeople(ctx: Ctx) {
+  const [{ data: team }, { data: owners }] = await Promise.all([
+    ctx.supabase.from("admission_team").select("profile:profile_id(id, full_name, is_active)"),
+    ctx.supabase.from("profiles").select("id, full_name").eq("role", "owner").eq("is_active", true),
+  ]);
+  const list = [
+    ...((owners ?? []) as any[]),
+    ...((team ?? []) as any[]).map((t) => t.profile).filter((p: any) => p?.is_active),
+  ].map((p: any) => ({ id: p.id as string, full_name: p.full_name as string }));
+  return Array.from(new Map(list.map((p) => [p.id, p])).values()).sort((a, b) => a.full_name.localeCompare(b.full_name, "vi"));
 }
 
 export async function admissionSettings(ctx: Ctx) {

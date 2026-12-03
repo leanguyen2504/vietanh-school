@@ -1,26 +1,22 @@
 import Link from "next/link";
-import { requireModule } from "@/lib/auth";
-import { fmtDate, fmtMoney } from "@/lib/format";
-import { FIN_STATUS } from "@/lib/finance";
-import { admissionSettings, admissionsPerms, CREDIT_ROLE, fmtCount } from "@/lib/admissions";
+import { requireAdmissions } from "@/lib/auth";
+import { fmtMoney } from "@/lib/format";
+import { admissionSettings, admissionsPerms, fmtCount } from "@/lib/admissions";
 import { ActionForm, SubmitButton } from "@/components/forms";
-import { Alert, Badge, Card, EmptyState, Field, PageHeader, TableWrap } from "@/components/ui";
+import { Alert, Card, EmptyState, Field, PageHeader, TableWrap } from "@/components/ui";
 import { AdmissionsTabs } from "../tabs";
-import { createPayout, saveBonusSettings } from "../actions";
+import { saveBonusSettings } from "../actions";
+import { PayoutsCard } from "../payouts-card";
 
 export default async function ResultsPage() {
-  const ctx = await requireModule("admissions");
+  const ctx = await requireAdmissions();
   const perms = admissionsPerms(ctx);
   const yearId = ctx.year?.id ?? null;
   const set = await admissionSettings(ctx);
-  const showPayouts = perms.payout || perms.confirm;
-  const [{ data: board, error }, payoutsRes] = await Promise.all([
-    ctx.supabase.rpc("admission_leaderboard", { p_year: yearId }),
-    showPayouts ? ctx.supabase.rpc("admission_payouts", { p_year: yearId }) : Promise.resolve({ data: [] } as any),
-  ]);
+  const showPayouts = perms.confirm;
+  const { data: board, error } = await ctx.supabase.rpc("admission_leaderboard", { p_year: yearId });
   const rows = (board ?? []) as any[];
-  const payouts = (payoutsRes.data ?? []) as any[];
-  const seeAll = perms.manage || perms.stats || ctx.role === "accountant";
+  const seeAll = perms.manage;
   const isOwner = ctx.role === "owner";
 
   return (
@@ -59,40 +55,7 @@ export default async function ResultsPage() {
           )}
         </Card>
 
-        {showPayouts && (
-          <Card title="Chi thưởng tuyển sinh" actions={<span className="text-xs text-muted">Mức thưởng: {set.bonus ? `${fmtMoney(set.bonus)} / 1 học sinh (100% công)` : "chưa đặt"}</span>}>
-            {!payouts.length ? <EmptyState title="Chưa có ghi công nào" /> : (
-              <TableWrap>
-                <table className="table">
-                  <thead><tr><th>Học sinh</th><th>Cán bộ</th><th>Vai trò</th><th className="text-right">%</th><th>Xác nhận</th><th>Khoản chi thưởng</th></tr></thead>
-                  <tbody>
-                    {payouts.map((p) => (
-                      <tr key={p.credit_id}>
-                        <td>{perms.manage ? <Link className="link" href={`/admissions/leads/${p.lead_id}`}>{p.student_name}</Link> : p.student_name}</td>
-                        <td>{p.staff_name}</td>
-                        <td>{CREDIT_ROLE[p.role]}</td>
-                        <td className="text-right">{fmtCount(p.percent)}</td>
-                        <td>{p.confirmed_at ? fmtDate(p.confirmed_at) : <Badge tone="warning">Chờ BGH</Badge>}</td>
-                        <td>
-                          {p.finance_entry_id ? (
-                            <span>{fmtMoney(Number(p.amount))} · <Badge tone={FIN_STATUS[p.finance_status]?.tone ?? "neutral"}>{FIN_STATUS[p.finance_status]?.label ?? "Đã xóa"}</Badge></span>
-                          ) : p.confirmed_at && perms.payout ? (
-                            <ActionForm action={createPayout} className="flex items-center gap-2">
-                              <input type="hidden" name="credit_id" value={p.credit_id} />
-                              <input name="amount" inputMode="numeric" defaultValue={set.bonus ? Math.round((set.bonus * Number(p.percent)) / 100) : ""} placeholder="Số tiền" className="input w-32" aria-label="Số tiền thưởng" />
-                              <SubmitButton variant="secondary" pendingText="…">Ghi chi</SubmitButton>
-                            </ActionForm>
-                          ) : <span className="text-muted">—</span>}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </TableWrap>
-            )}
-            <p className="mt-3 text-xs text-muted">Bấm &quot;Ghi chi&quot; sẽ tạo khoản chi hạng mục &quot;Thưởng tuyển sinh&quot; trong Tài chính: Kế toán ghi thì chờ duyệt, Chủ đầu tư ghi thì tự duyệt.</p>
-          </Card>
-        )}
+        {showPayouts && <PayoutsCard ctx={ctx} />}
 
         {isOwner && (
           <Card title="Cấu hình thưởng tuyển sinh">
