@@ -3,11 +3,10 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
-import { dbError, getCtx, guard, isErr, type ActionState } from "@/lib/auth";
-import { PERMS, type AppRole } from "@/lib/roles";
+import { dbError, getCtx, guard, guardAdmissions, isErr, type ActionState } from "@/lib/auth";
+import { PERMS } from "@/lib/roles";
 import { admissionSettings, STAGE_LABEL } from "@/lib/admissions";
 
-const ALL_STAFF: AppRole[] = ["admin", "principal", "head", "teacher", "office", "health"];
 
 const optStr = (max = 200) => z.string().trim().max(max).optional().transform((v) => (v ? v : null));
 const optDate = z.string().optional().transform((v) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null));
@@ -47,7 +46,7 @@ function touchAll(id?: string) {
 }
 
 export async function saveLead(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(ALL_STAFF);
+  const ctx = await guardAdmissions("member");
   if (isErr(ctx)) return ctx;
   const raw = Object.fromEntries(fd);
   const p = LeadSchema.safeParse(raw);
@@ -55,15 +54,9 @@ export async function saveLead(_: ActionState, fd: FormData): Promise<ActionStat
   if (!p.data.parent_phone && !p.data.parent_email) return { error: "Cần ít nhất số điện thoại hoặc email phụ huynh để liên hệ." };
   const id = String(fd.get("id") ?? "");
   const row: Record<string, unknown> = { ...p.data };
-  if (PERMS.manageAdmissions.includes(ctx.role) || ctx.role === "owner") {
-    const m = ManagerFields.safeParse(raw);
-    if (!m.success) return { error: first(m.error) };
-    Object.assign(row, m.data);
-  } else if (!id) {
-    // Cán bộ tự thêm: mình là người giới thiệu; có thể ghi thêm người giới thiệu ngoài trường
-    row.referrer_name = (raw.referrer_name as string)?.trim() || null;
-    row.source = row.source === "other" ? "referral" : row.source;
-  }
+  const m = ManagerFields.safeParse(raw);
+  if (!m.success) return { error: first(m.error) };
+  Object.assign(row, m.data);
   if (!row.academic_year_id && ctx.year) row.academic_year_id = ctx.year.id;
 
   if (id) {
@@ -80,7 +73,7 @@ export async function saveLead(_: ActionState, fd: FormData): Promise<ActionStat
 }
 
 export async function deleteLead(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(PERMS.manageAdmissions);
+  const ctx = await guardAdmissions("member");
   if (isErr(ctx)) return ctx;
   const id = String(fd.get("id"));
   const { error, count } = await ctx.supabase.from("admission_leads").delete({ count: "exact" }).eq("id", id);
@@ -91,7 +84,7 @@ export async function deleteLead(_: ActionState, fd: FormData): Promise<ActionSt
 }
 
 export async function addActivity(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(ALL_STAFF);
+  const ctx = await guardAdmissions("member");
   if (isErr(ctx)) return ctx;
   const id = String(fd.get("lead_id"));
   const kind = z.enum(["call", "zalo", "meeting", "visit", "test", "note"]).safeParse(fd.get("kind"));
@@ -111,7 +104,7 @@ export async function addActivity(_: ActionState, fd: FormData): Promise<ActionS
 }
 
 export async function changeStage(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(ALL_STAFF);
+  const ctx = await guardAdmissions("member");
   if (isErr(ctx)) return ctx;
   const id = String(fd.get("id"));
   const stage = z.enum(["new", "consulting", "visit", "reserved", "lost"]).safeParse(fd.get("stage"));
@@ -135,7 +128,7 @@ export async function changeStage(_: ActionState, fd: FormData): Promise<ActionS
 
 /** Nhập học: tạo hồ sơ học sinh + phụ huynh + xếp lớp, và tạo ghi công mặc định */
 export async function enrollLead(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(PERMS.manageAdmissions);
+  const ctx = await guardAdmissions("member");
   if (isErr(ctx)) return ctx;
   const id = String(fd.get("id"));
   const code = String(fd.get("code") ?? "").trim().slice(0, 30);
@@ -188,7 +181,7 @@ export async function enrollLead(_: ActionState, fd: FormData): Promise<ActionSt
 
 // ---------- Ghi công ----------
 export async function saveCredit(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(PERMS.manageAdmissions);
+  const ctx = await guardAdmissions("member");
   if (isErr(ctx)) return ctx;
   const leadId = String(fd.get("lead_id"));
   const p = z.object({
@@ -208,7 +201,7 @@ export async function saveCredit(_: ActionState, fd: FormData): Promise<ActionSt
 }
 
 export async function deleteCredit(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(PERMS.manageAdmissions);
+  const ctx = await guardAdmissions("member");
   if (isErr(ctx)) return ctx;
   const { error } = await ctx.supabase.from("admission_credits").delete().eq("id", String(fd.get("id")));
   if (error) return { error: dbError(error) };
@@ -217,7 +210,7 @@ export async function deleteCredit(_: ActionState, fd: FormData): Promise<Action
 }
 
 export async function confirmCredits(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(PERMS.confirmCredits);
+  const ctx = await guardAdmissions("approver");
   if (isErr(ctx)) return ctx;
   const leadId = String(fd.get("lead_id"));
   const undo = fd.get("undo") === "1";
@@ -248,7 +241,7 @@ export async function createPayout(_: ActionState, fd: FormData): Promise<Action
 
 // ---------- Chương trình & chỉ tiêu ----------
 export async function saveProgram(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(PERMS.manageAdmissions);
+  const ctx = await guardAdmissions("member");
   if (isErr(ctx)) return ctx;
   const p = z.object({
     name: z.string().trim().min(2, "Cần tên chương trình").max(120),
@@ -268,7 +261,7 @@ export async function saveProgram(_: ActionState, fd: FormData): Promise<ActionS
 }
 
 export async function toggleProgram(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(PERMS.manageAdmissions);
+  const ctx = await guardAdmissions("member");
   if (isErr(ctx)) return ctx;
   const { error } = await ctx.supabase.from("admission_programs").update({ is_active: fd.get("active") === "1" }).eq("id", String(fd.get("id")));
   if (error) return { error: dbError(error) };
@@ -277,7 +270,7 @@ export async function toggleProgram(_: ActionState, fd: FormData): Promise<Actio
 }
 
 export async function saveTargets(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(PERMS.confirmCredits);
+  const ctx = await guardAdmissions("approver");
   if (isErr(ctx)) return ctx;
   const yearId = String(fd.get("academic_year_id") ?? "");
   if (!yearId) return { error: "Chưa có năm học." };
@@ -317,3 +310,24 @@ export async function saveBonusSettings(_: ActionState, fd: FormData): Promise<A
   return { ok: true, message: "Đã lưu cấu hình thưởng." };
 }
 
+
+// ---------- Đội tuyển sinh (chỉ Chủ đầu tư) ----------
+export async function saveTeamMember(_: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await getCtx();
+  if (ctx.admissionsRole !== "owner") return { error: "Chỉ Chủ đầu tư thêm người vào đội tuyển sinh." };
+  const p = z.object({ profile_id: z.string().uuid("Chọn cán bộ"), role: z.enum(["member", "approver"]) }).safeParse(Object.fromEntries(fd));
+  if (!p.success) return { error: first(p.error) };
+  const { error } = await ctx.supabase.from("admission_team").upsert({ ...p.data, added_by: ctx.userId }, { onConflict: "profile_id" });
+  if (error) return { error: dbError(error) };
+  revalidatePath("/admissions/team");
+  return { ok: true, message: "Đã lưu." };
+}
+
+export async function removeTeamMember(_: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await getCtx();
+  if (ctx.admissionsRole !== "owner") return { error: "Chỉ Chủ đầu tư bớt người khỏi đội tuyển sinh." };
+  const { error } = await ctx.supabase.from("admission_team").delete().eq("profile_id", String(fd.get("profile_id")));
+  if (error) return { error: dbError(error) };
+  revalidatePath("/admissions/team");
+  return { ok: true, message: "Đã bỏ khỏi đội tuyển sinh." };
+}

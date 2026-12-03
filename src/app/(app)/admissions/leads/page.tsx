@@ -1,10 +1,10 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import clsx from "clsx";
-import { requireModule } from "@/lib/auth";
-import { cleanSearch, pageOf, PAGE_SIZE, staffProfiles } from "@/lib/queries";
+import { requireAdmissions } from "@/lib/auth";
+import { cleanSearch, pageOf, PAGE_SIZE } from "@/lib/queries";
 import { fmtDate, todayVN } from "@/lib/format";
-import { admissionsPerms, gradeOptions, OPEN_STAGES, SOURCES, STAGE_LABEL, STAGE_TONE, STAGES } from "@/lib/admissions";
+import { admissionPeople, admissionsPerms, gradeOptions, OPEN_STAGES, SOURCES, STAGE_LABEL, STAGE_TONE, STAGES } from "@/lib/admissions";
 import { Alert, Badge, ButtonLink, Card, EmptyState, PageHeader, Pagination, TableWrap, btn } from "@/components/ui";
 import { AdmissionsTabs } from "../tabs";
 
@@ -12,13 +12,13 @@ type SP = { stage?: string; source?: string; owner?: string; grade?: string; q?:
 
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
-  const ctx = await requireModule("admissions");
+  const ctx = await requireAdmissions();
   const perms = admissionsPerms(ctx);
   if (!perms.leads) redirect("/admissions?denied=1");
   const today = todayVN();
   const page = pageOf(sp.page);
   const board = sp.view === "board";
-  const [grades, people] = await Promise.all([gradeOptions(ctx), perms.manage ? staffProfiles(ctx) : Promise.resolve([])]);
+  const [grades, people] = await Promise.all([gradeOptions(ctx), perms.manage ? admissionPeople(ctx) : Promise.resolve([])]);
   const gradeName = Object.fromEntries(grades.map((g) => [g.id, g.name]));
 
   let q = ctx.supabase
@@ -91,14 +91,14 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
           <EmptyState title="Chưa có hồ sơ" description="Thêm hồ sơ khi có phụ huynh hỏi về trường, hoặc gửi link đăng ký cho phụ huynh." />
         ) : board ? (
           <div className="-mx-4 overflow-x-auto px-4 pb-2 [scrollbar-width:thin]">
-            <div className="grid min-w-[1100px] grid-cols-6 gap-3">
+            <div className="grid min-w-[1200px] grid-cols-6 gap-3">
               {STAGES.map((s) => {
                 const col = rows.filter((r) => r.stage === s.key);
                 return (
                   <div key={s.key} className="rounded-xl bg-page p-2">
-                    <div className="mb-2 flex items-center justify-between px-1">
-                      <Badge tone={s.tone as any}>{s.label}</Badge>
-                      <span className="text-xs text-muted">{col.length}</span>
+                    <div className="mb-2 flex items-start justify-between gap-2 px-1">
+                      <span className="min-w-0 break-words text-sm font-semibold leading-snug text-ink">{s.label}</span>
+                      <span className="shrink-0 rounded-full bg-surface px-2 text-xs text-muted">{col.length}</span>
                     </div>
                     <div className="space-y-2">
                       {col.map((r) => (

@@ -1,6 +1,7 @@
 import Link from "next/link";
+import clsx from "clsx";
 import { CalendarClock, CheckCircle2, Inbox, Target, Users } from "lucide-react";
-import { requireModule } from "@/lib/auth";
+import { requireAdmissions } from "@/lib/auth";
 import { fmtDate, todayVN } from "@/lib/format";
 import {
   admissionSettings, admissionsPerms, fmtCount, gradeOptions, OPEN_STAGES, referralLink, SOURCES, STAGE_LABEL, STAGE_TONE, STAGES,
@@ -10,9 +11,13 @@ import { HBarList } from "@/components/charts";
 import { CopyButton } from "@/components/copy-button";
 import { AdmissionsTabs } from "./tabs";
 
+const STAGE_DOT: Record<string, string> = {
+  new: "bg-brand", consulting: "bg-info", visit: "bg-warning", reserved: "bg-warning", enrolled: "bg-success", lost: "bg-muted",
+};
+
 export default async function AdmissionsOverview({ searchParams }: { searchParams: Promise<{ denied?: string }> }) {
   const sp = await searchParams;
-  const ctx = await requireModule("admissions");
+  const ctx = await requireAdmissions();
   const perms = admissionsPerms(ctx);
   const yearId = ctx.year?.id ?? null;
   const today = todayVN();
@@ -69,7 +74,7 @@ export default async function AdmissionsOverview({ searchParams }: { searchParam
       {code && (
         <Card title="Link giới thiệu của bạn" className="mb-4">
           <p className="mb-3 text-sm text-muted">
-            Gửi link này cho phụ huynh qua Zalo, Facebook. Phụ huynh đăng ký qua link thì hồ sơ tự ghi tên bạn là người giới thiệu.
+            Gửi link này cho phụ huynh qua Zalo, Facebook (cán bộ ngoài đội tuyển sinh lấy link của mình ở trang Tài khoản). Phụ huynh đăng ký qua link thì hồ sơ tự ghi tên bạn là người giới thiệu.
           </p>
           <div className="flex flex-wrap items-center gap-2">
             <code className="rounded-lg border border-line bg-page px-3 py-2 text-sm">{referralLink(code)}</code>
@@ -95,11 +100,14 @@ export default async function AdmissionsOverview({ searchParams }: { searchParam
 
           <div className="mb-4 grid gap-4 lg:grid-cols-3">
             <Card title="Hồ sơ theo từng bước" className="lg:col-span-2">
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
+              <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
                 {STAGES.map((s) => (
-                  <Link key={s.key} href={perms.leads ? `/admissions/leads?stage=${s.key}` : "#"} className="rounded-lg border border-line p-3 hover:border-brand/40">
-                    <Badge tone={s.tone as any}>{s.label}</Badge>
-                    <p className="mt-2 text-2xl font-semibold text-ink">{byStage[s.key] ?? 0}</p>
+                  <Link key={s.key} href={`/admissions/leads?stage=${s.key}`} className="flex min-w-0 flex-col justify-between rounded-lg border border-line p-3 hover:border-brand/40">
+                    <span className="flex items-start gap-2 text-sm font-medium leading-snug text-ink">
+                      <span className={clsx("mt-1.5 h-2 w-2 shrink-0 rounded-full", STAGE_DOT[s.key])} aria-hidden />
+                      <span className="min-w-0 break-words">{s.label}</span>
+                    </span>
+                    <span className="mt-2 text-2xl font-semibold text-ink">{byStage[s.key] ?? 0}</span>
                   </Link>
                 ))}
               </div>
@@ -152,7 +160,7 @@ export default async function AdmissionsOverview({ searchParams }: { searchParam
           )}
         </Card>
       )}
-      {!perms.leads && !perms.stats && <Alert tone="info">Bạn xem được chương trình học và kết quả ghi công tại các thẻ phía trên.</Alert>}
+      
     </>
   );
 }

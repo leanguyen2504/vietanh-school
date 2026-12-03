@@ -1,4 +1,4 @@
-import { requireModule } from "@/lib/auth";
+import { requireAdmissions } from "@/lib/auth";
 import { admissionsPerms, gradeOptions, programOptions } from "@/lib/admissions";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { Badge, Card, EmptyState, Field, PageHeader, TableWrap } from "@/components/ui";
@@ -6,7 +6,7 @@ import { AdmissionsTabs } from "../tabs";
 import { saveProgram, saveTargets, toggleProgram } from "../actions";
 
 export default async function ProgramsPage() {
-  const ctx = await requireModule("admissions");
+  const ctx = await requireAdmissions();
   const perms = admissionsPerms(ctx);
   const [programs, grades, { data: levels }, targetsRes] = await Promise.all([
     programOptions(ctx, !perms.manage),

@@ -24,7 +24,7 @@ supabase/seed         Dữ liệu demo + script xóa demo
 
 ## Cài đặt
 
-1. Tạo dự án Supabase, mở **SQL Editor** và chạy lần lượt các file trong `supabase/migrations/` (hoặc một file gộp `supabase/setup_all.sql` rồi `0004`, `0005`, `0006`, `0007`, `0008`, `0009`). **`0005` phải chạy riêng, trước `0006`.** `0008_admissions.sql` thêm mục Tuyển sinh và Website trường; `0009_calendar.sql` nâng cấp mục Lịch.
+1. Tạo dự án Supabase, mở **SQL Editor** và chạy lần lượt các file trong `supabase/migrations/` (hoặc một file gộp `supabase/setup_all.sql` rồi `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`). **`0005` phải chạy riêng, trước `0006`.** `0008_admissions.sql` thêm mục Tuyển sinh và Website trường; `0009_calendar.sql` nâng cấp mục Lịch.
 2. (Tùy chọn) Dữ liệu demo: sửa mật khẩu ở dòng `demo_password` trong `supabase/seed/demo_seed.sql` rồi chạy. Tài khoản Chủ đầu tư, Kế toán và sổ thu/chi demo: `supabase/seed/demo_owner_finance.sql`. Xóa demo: `supabase/seed/reset_demo.sql`.
 3. Sao chép `.env.example` thành `.env.local` và điền:
 
@@ -114,11 +114,12 @@ Các bước của hồ sơ: Mới đăng ký → Đang tư vấn → Hẹn tham
 
 Ghi công: mỗi học sinh nhập học = 1 phần công, chia % giữa người giới thiệu và người tư vấn chốt (mặc định 50/50, Chủ đầu tư đổi được; Văn phòng/BGH sửa từng hồ sơ). BGH/Chủ đầu tư xác nhận, sau đó Kế toán hoặc Chủ đầu tư bấm "Ghi chi" để tạo khoản chi "Thưởng tuyển sinh" trong Tài chính (theo quy trình duyệt có sẵn).
 
-| Thao tác | Chủ đầu tư | BGH | Văn phòng | Quản trị | Giáo viên / nhân viên | Kế toán | Hội đồng trường |
-|---|---|---|---|---|---|---|---|
-| Xem mọi hồ sơ, phân công, nhập học, sửa % ghi công | ✓ | ✓ | ✓ | ✓ | ✗ | ✗ | ✗ |
-| Thêm hồ sơ mình giới thiệu, chăm sóc hồ sơ được giao | ✓ | ✓ | ✓ | ✓ | ✓ (chỉ hồ sơ của mình) | ✗ | ✗ |
-| Số liệu tổng hợp (không có thông tin cá nhân) | ✓ | ✓ | ✓ | ✓ | Chỉ kết quả của mình | Bảng kết quả | ✓ |
-| Đặt chỉ tiêu, xác nhận ghi công | ✓ | ✓ | ✗ | ✓ (chỉ tiêu) | ✗ | ✗ | ✗ |
-| Ghi khoản chi thưởng | ✓ (tự duyệt) | ✗ | ✗ | ✗ | ✗ | ✓ (chờ duyệt) | ✗ |
-| Mức thưởng, tỷ lệ chia % mặc định | ✓ | ✗ | ✗ | ✗ | ✗ | ✗ | ✗ |
+Quyền vào mục Tuyển sinh **không theo vai trò** mà do Chủ đầu tư chọn từng người ở thẻ *Đội tuyển sinh* (bảng `admission_team`, migration `0010`), giống Tài chính chỉ dành cho Kế toán và Chủ đầu tư.
+
+| Thao tác | Chủ đầu tư | Đội tuyển sinh: duyệt | Đội tuyển sinh: làm | Kế toán | Cán bộ khác |
+|---|---|---|---|---|---|
+| Thấy menu Tuyển sinh, xem mọi hồ sơ, nhập, chăm sóc, phân công, nhập học, sửa % ghi công | ✓ | ✓ | ✓ | ✗ | ✗ |
+| Duyệt ghi công, đặt chỉ tiêu | ✓ | ✓ | ✗ | ✗ | ✗ |
+| Thêm / bớt người trong đội, mức thưởng, tỷ lệ chia % mặc định | ✓ | ✗ | ✗ | ✗ | ✗ |
+| Ghi khoản chi thưởng (trong mục Tài chính) | ✓ (tự duyệt) | ✗ | ✗ | ✓ (chờ duyệt) | ✗ |
+| Link giới thiệu riêng + kết quả của mình (trang Tài khoản) | ✓ | ✓ | ✓ | ✓ | ✓ |

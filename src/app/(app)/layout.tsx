@@ -28,7 +28,7 @@ const NAV: { key: ModuleKey; href: string; label: string }[] = [
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getCtx();
   const isOwner = ctx.role === "owner";
-  const allowed = NAV.filter((n) => can(ctx.role, MODULE_ACCESS[n.key])) as NavItem[];
+  const allowed = NAV.filter((n) => (n.key === "admissions" ? !!ctx.admissionsRole : can(ctx.role, MODULE_ACCESS[n.key]))) as NavItem[];
   const groups: NavGroup[] = isOwner
     ? [
         {

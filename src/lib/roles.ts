@@ -35,8 +35,8 @@ export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
   finance: ["principal", "accountant"],
   owner: ["owner"],
   search: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
-  /** Mọi cán bộ vào được để giới thiệu học sinh; mỗi trang con tự giới hạn dữ liệu theo vai trò */
-  admissions: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
+  /** Không dùng theo vai trò: chỉ Chủ đầu tư và người trong đội tuyển sinh (ctx.admissionsRole) */
+  admissions: [],
   website: ["admin", "principal", "head", "teacher", "office"],
 };
 
@@ -63,13 +63,7 @@ export const PERMS = {
   financeApprove: ["principal"] as AppRole[],
   /** Quản lý hạng mục, sửa/xóa khoản đã duyệt: chỉ Chủ đầu tư */
   financeAdmin: ["owner"] as AppRole[],
-  /** Tuyển sinh: xem mọi hồ sơ, phân công, xác nhận nhập học, ghi công */
-  manageAdmissions: ["admin", "principal", "office"] as AppRole[],
-  /** Xác nhận ghi công, đặt chỉ tiêu: BGH và Chủ đầu tư */
-  confirmCredits: ["principal"] as AppRole[],
-  /** Xem số liệu tổng hợp tuyển sinh (không có thông tin cá nhân) */
-  admissionStats: ["admin", "principal", "office", "board"] as AppRole[],
-  /** Tạo khoản chi thưởng tuyển sinh */
+  /** Tạo khoản chi thưởng tuyển sinh (quyền vào mục Tuyển sinh do Chủ đầu tư gán theo người: bảng admission_team) */
   admissionPayout: ["owner", "accountant"] as AppRole[],
   /** Quản lý kế hoạch đăng bài website trường */
   manageWebsite: ["admin", "principal", "office"] as AppRole[],

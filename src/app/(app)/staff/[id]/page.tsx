@@ -64,14 +64,14 @@ export default async function StaffDetail({ params }: { params: Promise<{ id: st
           </Card>
         )}
         {showAdm && (
-          <Card title={`Kết quả tuyển sinh${ctx.year ? ` · năm học ${ctx.year.name}` : ""}`} actions={<Link className="link text-sm" href="/admissions/results">Xem bảng tổng hợp</Link>}>
+          <Card title={`Kết quả tuyển sinh${ctx.year ? ` · năm học ${ctx.year.name}` : ""}`} actions={ctx.admissionsRole ? <Link className="link text-sm" href="/admissions/results">Xem bảng tổng hợp</Link> : undefined}>
             <dl className="grid gap-3 text-sm sm:grid-cols-4">
               <div><dt className="text-muted">Hồ sơ giới thiệu / phụ trách</dt><dd className="text-xl font-semibold">{admRow?.leads_total ?? 0}</dd></div>
               <div><dt className="text-muted">Công giới thiệu (HS)</dt><dd className="text-xl font-semibold">{fmtCount(admRow?.referred ?? 0)}</dd></div>
               <div><dt className="text-muted">Công tư vấn (HS)</dt><dd className="text-xl font-semibold">{fmtCount(admRow?.consulted ?? 0)}</dd></div>
               <div><dt className="text-muted">Đã được xác nhận</dt><dd className="text-xl font-semibold">{fmtCount(admRow?.confirmed ?? 0)}</dd></div>
             </dl>
-            {s.referral_code && (ctx.staffId === id || can(ctx.role, PERMS.manageAdmissions)) && (
+            {s.referral_code && (ctx.staffId === id || !!ctx.admissionsRole) && (
               <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
                 <span className="text-muted">Link giới thiệu:</span>
                 <code className="rounded border border-line bg-page px-2 py-1">{referralLink(s.referral_code)}</code>
