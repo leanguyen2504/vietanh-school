@@ -9,6 +9,7 @@ import { chooseYear } from "./shell-actions";
 
 const NAV: { key: ModuleKey; href: string; label: string }[] = [
   { key: "dashboard", href: "/", label: "Tổng quan" },
+  { key: "admissions", href: "/admissions", label: "Tuyển sinh" },
   { key: "students", href: "/students", label: "Học sinh" },
   { key: "classes", href: "/classes", label: "Lớp học" },
   { key: "staff", href: "/staff", label: "Nhân sự" },
@@ -18,6 +19,7 @@ const NAV: { key: ModuleKey; href: string; label: string }[] = [
   { key: "tasks", href: "/tasks", label: "Công việc" },
   { key: "documents", href: "/documents", label: "Tài liệu" },
   { key: "menus", href: "/menus", label: "Thực đơn" },
+  { key: "website", href: "/website", label: "Website trường" },
   { key: "finance", href: "/finance", label: "Tài chính" },
   { key: "reports", href: "/reports", label: "Báo cáo" },
   { key: "settings", href: "/settings", label: "Cấu hình" },
@@ -35,9 +37,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           items: [
             { key: "owner", href: "/owner", label: "Tổng quan điều hành" },
             { key: "finance", href: "/finance", label: "Tài chính" },
+            { key: "admissions", href: "/admissions", label: "Tuyển sinh" },
           ],
         },
-        { title: "Nghiệp vụ nhà trường", items: allowed.filter((i) => i.key !== "dashboard" && i.key !== "finance") },
+        { title: "Nghiệp vụ nhà trường", items: allowed.filter((i) => i.key !== "dashboard" && i.key !== "finance" && i.key !== "admissions") },
       ]
     : [{ items: allowed }];
   const readOnly = ctx.year && ctx.year.status !== "active" && ctx.year.status !== "draft";

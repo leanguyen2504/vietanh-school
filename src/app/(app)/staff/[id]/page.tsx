@@ -5,6 +5,8 @@ import { requireModule } from "@/lib/auth";
 import { can, PERMS } from "@/lib/roles";
 import { STAFF_STATUS } from "@/lib/labels";
 import { fmtDate } from "@/lib/format";
+import { fmtCount, referralLink } from "@/lib/admissions";
+import { CopyButton } from "@/components/copy-button";
 import { Badge, Card, PageHeader } from "@/components/ui";
 import { StaffForm } from "../staff-form";
 
@@ -14,12 +16,16 @@ export default async function StaffDetail({ params }: { params: Promise<{ id: st
   const { supabase } = ctx;
   const { data: s } = await supabase.from("staff").select("*, departments(name)").eq("id", id).maybeSingle();
   if (!s) notFound();
-  const [{ data: departments }, { data: ta }, { data: pv }] = await Promise.all([
+  const [{ data: departments }, { data: ta }, { data: pv }, { data: adm }] = await Promise.all([
     supabase.from("departments").select("id, name").order("name"),
     supabase.from("teaching_assignments").select("id, subject, is_homeroom, academic_years(name), classes(id, name)").eq("staff_id", id),
     // RLS chỉ trả dòng này cho Chủ đầu tư, Quản trị, BGH, Văn phòng, Kế toán hoặc chính người đó
     supabase.from("staff_private").select("*").eq("staff_id", id).maybeSingle(),
+    // Kết quả tuyển sinh: hàm chỉ trả dòng của chính mình, trừ BGH / Văn phòng / Kế toán / HĐT
+    supabase.rpc("admission_leaderboard", { p_year: ctx.year?.id ?? null }),
   ]);
+  const admRow = ((adm ?? []) as any[]).find((r) => r.staff_id === id);
+  const showAdm = !!admRow || ctx.staffId === id;
   const rows: [string, React.ReactNode][] = pv ? [
     ["Ngày sinh", fmtDate(pv.date_of_birth)],
     ["Giới tính", pv.gender],
@@ -55,6 +61,23 @@ export default async function StaffDetail({ params }: { params: Promise<{ id: st
                 </div>
               ))}
             </dl>
+          </Card>
+        )}
+        {showAdm && (
+          <Card title={`Kết quả tuyển sinh${ctx.year ? ` · năm học ${ctx.year.name}` : ""}`} actions={<Link className="link text-sm" href="/admissions/results">Xem bảng tổng hợp</Link>}>
+            <dl className="grid gap-3 text-sm sm:grid-cols-4">
+              <div><dt className="text-muted">Hồ sơ giới thiệu / phụ trách</dt><dd className="text-xl font-semibold">{admRow?.leads_total ?? 0}</dd></div>
+              <div><dt className="text-muted">Công giới thiệu (HS)</dt><dd className="text-xl font-semibold">{fmtCount(admRow?.referred ?? 0)}</dd></div>
+              <div><dt className="text-muted">Công tư vấn (HS)</dt><dd className="text-xl font-semibold">{fmtCount(admRow?.consulted ?? 0)}</dd></div>
+              <div><dt className="text-muted">Đã được xác nhận</dt><dd className="text-xl font-semibold">{fmtCount(admRow?.confirmed ?? 0)}</dd></div>
+            </dl>
+            {s.referral_code && (ctx.staffId === id || can(ctx.role, PERMS.manageAdmissions)) && (
+              <div className="mt-3 flex flex-wrap items-center gap-2 text-sm">
+                <span className="text-muted">Link giới thiệu:</span>
+                <code className="rounded border border-line bg-page px-2 py-1">{referralLink(s.referral_code)}</code>
+                <CopyButton text={referralLink(s.referral_code)} />
+              </div>
+            )}
           </Card>
         )}
         <Card title="Phân công chủ nhiệm / giảng dạy">
