@@ -24,7 +24,7 @@ supabase/seed         Dữ liệu demo + script xóa demo
 
 ## Cài đặt
 
-1. Tạo dự án Supabase, mở **SQL Editor** và chạy lần lượt các file trong `supabase/migrations/` (hoặc một file gộp `supabase/setup_all.sql` rồi `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`). **`0005` phải chạy riêng, trước `0006`.** `0008_admissions.sql` thêm mục Tuyển sinh và Website trường; `0009_calendar.sql` nâng cấp mục Lịch; `0011_chat.sql` thêm mục Tin nhắn nội bộ.
+1. Tạo dự án Supabase, mở **SQL Editor** và chạy lần lượt các file trong `supabase/migrations/` (hoặc một file gộp `supabase/setup_all.sql` rồi `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`). **`0005` phải chạy riêng, trước `0006`.** `0008_admissions.sql` thêm mục Tuyển sinh và Website trường; `0009_calendar.sql` nâng cấp mục Lịch; `0011_chat.sql` thêm mục Tin nhắn nội bộ; `0012_ai_assistant.sql` thêm hạn mức cho Trợ lý AI.
 2. (Tùy chọn) Dữ liệu demo: sửa mật khẩu ở dòng `demo_password` trong `supabase/seed/demo_seed.sql` rồi chạy. Tài khoản Chủ đầu tư, Kế toán và sổ thu/chi demo: `supabase/seed/demo_owner_finance.sql`. Xóa demo: `supabase/seed/reset_demo.sql`.
 3. Sao chép `.env.example` thành `.env.local` và điền:
 
@@ -34,6 +34,9 @@ supabase/seed         Dữ liệu demo + script xóa demo
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Có | Publishable key (`sb_publishable_…`) hoặc anon key |
 | `NEXT_PUBLIC_SITE_URL` | Nên có | URL website, dùng cho liên kết đặt lại mật khẩu / lời mời |
 | `SUPABASE_SERVICE_ROLE_KEY` | Không | Chỉ để gửi lời mời tài khoản từ trang Cấu hình. Chỉ đặt ở server, không commit |
+| `ANTHROPIC_API_KEY` | Không | Bật mục **Trợ lý AI**. Khóa Claude API (platform.claude.com → API Keys). Chỉ đặt ở server |
+| `AI_MODEL` | Không | Mặc định `claude-opus-5-5`; đặt `claude-haiku-5-5` để rẻ hơn nhiều |
+| `AI_DAILY_LIMIT_PER_USER` / `AI_DAILY_LIMIT_SCHOOL` | Không | Số câu hỏi tối đa mỗi người / toàn trường mỗi ngày (mặc định 20 / 300) |
 
 4. Trong Supabase → Authentication → URL Configuration: đặt **Site URL** và thêm `https://<domain>/auth/callback` vào Redirect URLs.
 5. Chạy local:
@@ -54,6 +57,14 @@ Tạo quản trị viên đầu tiên (SQL Editor):
 ```sql
 update public.profiles set role = 'admin', is_active = true where email = 'email-cua-ban@truong.edu.vn';
 ```
+
+## Trợ lý AI
+
+Trang **Trợ lý AI** (`/assistant`) cho mọi cán bộ hỏi nhanh bằng tiếng Việt (“Hôm nay tôi có việc gì?”, “Lịch tuần này”, “Hồ sơ tuyển sinh mới”…), có sẵn danh sách câu hỏi gợi ý theo vai trò.
+
+- Trợ lý dùng Claude API qua *tool use*: AI chọn công cụ tra cứu, server chạy truy vấn **bằng phiên đăng nhập của chính người hỏi**, nên RLS quyết định dữ liệu họ thấy, đúng như khi mở các trang. Chỉ đưa cho AI công cụ thuộc mục mà vai trò đó được vào (`src/lib/assistant/tools.ts`).
+- Chỉ đọc, không thêm/sửa/xóa. Không gửi số điện thoại, email, địa chỉ phụ huynh hay nội dung tin nhắn cho AI. Không lưu câu hỏi/câu trả lời; bảng `ai_usage` chỉ đếm số câu hỏi và token mỗi người mỗi ngày.
+- Giới hạn chi phí: mỗi người tối đa `AI_DAILY_LIMIT_PER_USER` câu/ngày, toàn trường `AI_DAILY_LIMIT_SCHOOL` câu/ngày; nên đặt thêm hạn mức chi tiêu tháng trong Claude Console.
 
 ## Phân quyền
 

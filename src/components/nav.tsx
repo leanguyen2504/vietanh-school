@@ -6,7 +6,7 @@ import { useState } from "react";
 import clsx from "clsx";
 import {
   BarChart3, Bell, BookOpen, Briefcase, CalendarDays, ClipboardCheck, FileText, GraduationCap, LayoutDashboard,
-  Globe, ListChecks, Menu, MessageCircle, Settings, UserPlus, UserSquare2, Utensils, Wallet, X,
+  Globe, ListChecks, Menu, MessageCircle, Settings, Sparkles, UserPlus, UserSquare2, Utensils, Wallet, X,
 } from "lucide-react";
 import { SchoolMark } from "@/components/brand";
 
@@ -14,7 +14,7 @@ const ICONS = {
   dashboard: LayoutDashboard, students: GraduationCap, classes: BookOpen, staff: UserSquare2,
   attendance: ClipboardCheck, events: CalendarDays, announcements: Bell, tasks: ListChecks,
   documents: FileText, menus: Utensils, reports: BarChart3, settings: Settings,
-  owner: Briefcase, finance: Wallet, admissions: UserPlus, website: Globe, chat: MessageCircle,
+  owner: Briefcase, finance: Wallet, admissions: UserPlus, website: Globe, chat: MessageCircle, assistant: Sparkles,
 };
 
 export type NavItem = { key: keyof typeof ICONS; href: string; label: string };
