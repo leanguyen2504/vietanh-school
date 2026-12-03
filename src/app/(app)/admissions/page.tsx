@@ -71,6 +71,25 @@ export default async function AdmissionsOverview({ searchParams }: { searchParam
       <AdmissionsTabs ctx={ctx} active="overview" />
       {sp.denied && <div className="mb-4"><Alert tone="warning">Bạn không có quyền xem trang đó.</Alert></div>}
 
+      <Card title="Link đăng ký tuyển sinh" className="mb-4" actions={<a href={referralLink(null)} target="_blank" rel="noreferrer" className="link text-sm">Xem form</a>}>
+        <p className="mb-3 text-sm text-muted">
+          Link chung của nhà trường để gắn lên website, fanpage, tờ rơi. Phụ huynh điền form thì hồ sơ vào thẳng mục này và đội tuyển sinh nhận thông báo.
+        </p>
+        <ul className="space-y-2">
+          {[
+            { label: "Gắn lên website trường", url: `${referralLink(null)}?src=website` },
+            { label: "Đăng lên fanpage / mạng xã hội", url: `${referralLink(null)}?src=facebook` },
+            { label: "Dùng ở hội thảo, sự kiện tuyển sinh", url: `${referralLink(null)}?src=event` },
+          ].map((r) => (
+            <li key={r.url} className="flex flex-wrap items-center gap-2">
+              <span className="w-full text-sm text-ink sm:w-56">{r.label}</span>
+              <code className="min-w-0 break-all rounded-lg border border-line bg-page px-3 py-2 text-sm">{r.url}</code>
+              <CopyButton text={r.url} label="Sao chép" />
+            </li>
+          ))}
+        </ul>
+      </Card>
+
       {code && (
         <Card title="Link giới thiệu của bạn" className="mb-4">
           <p className="mb-3 text-sm text-muted">
