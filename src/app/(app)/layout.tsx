@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bell, LogOut, Search, UserCircle2 } from "lucide-react";
-import { getCtx } from "@/lib/auth";
-import { MODULE_ACCESS, ROLE_LABELS, can, type ModuleKey } from "@/lib/roles";
+import { ctxCanSee, getCtx } from "@/lib/auth";
+import { ROLE_LABELS, can, type ModuleKey } from "@/lib/roles";
 import { Sidebar, YearSelect, type NavGroup, type NavItem } from "@/components/nav";
 import { Badge } from "@/components/ui";
 import { signOut } from "@/app/(auth)/actions";
@@ -34,7 +34,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const ctx = await getCtx();
   const isOwner = ctx.role === "owner";
   const readOnly = ctx.year && ctx.year.status !== "active" && ctx.year.status !== "draft";
-  const canChat = can(ctx.role, MODULE_ACCESS.chat);
+  const canChat = ctxCanSee(ctx, "chat");
   const canApprove = can(ctx.role, ["head", "principal"]);
   const [{ count: unread }, { data: chatUnread }, { data: approvalInbox }] = await Promise.all([
     ctx.supabase
@@ -48,7 +48,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     canApprove ? ctx.supabase.rpc("doc_approval_inbox_count") : Promise.resolve({ data: 0 }),
   ]);
   const approvalCount = typeof approvalInbox === "number" ? approvalInbox : 0;
-  const allowed = NAV.filter((n) => (n.key === "admissions" ? !!ctx.admissionsRole : can(ctx.role, MODULE_ACCESS[n.key])))
+  const allowed = NAV.filter((n) => ctxCanSee(ctx, n.key))
     .map((n) => (n.key === "approvals" ? { ...n, count: approvalCount } : n)) as NavItem[];
   const groups: NavGroup[] = isOwner
     ? [

@@ -2,8 +2,8 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { dbError, guard, isErr, type ActionState } from "@/lib/auth";
-import { can, MODULE_ACCESS, PERMS } from "@/lib/roles";
+import { dbError, guardModule, isErr, type ActionState } from "@/lib/auth";
+import { can, PERMS } from "@/lib/roles";
 import { PUBLIC_SITE } from "@/lib/admissions";
 import { makeSlug } from "@/lib/slug";
 import { SITE_CONTENT_KEYS } from "./content-keys";
@@ -27,7 +27,7 @@ function revalidate() {
 }
 
 export async function saveWebPost(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(MODULE_ACCESS.website);
+  const ctx = await guardModule("website");
   if (isErr(ctx)) return ctx;
   const p = Schema.safeParse(Object.fromEntries(fd));
   if (!p.success) return { error: p.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
@@ -60,7 +60,7 @@ export async function saveWebPost(_: ActionState, fd: FormData): Promise<ActionS
 
 /** Gỡ bài khỏi website (đưa về Chờ duyệt), không xóa nội dung */
 export async function unpublishWebPost(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(PERMS.manageWebsite);
+  const ctx = await guardModule("website", PERMS.manageWebsite);
   if (isErr(ctx)) return ctx;
   const { error, count } = await ctx.supabase.from("web_posts").update({ status: "review" }, { count: "exact" }).eq("id", String(fd.get("id")));
   if (error) return { error: dbError(error) };
@@ -70,7 +70,7 @@ export async function unpublishWebPost(_: ActionState, fd: FormData): Promise<Ac
 }
 
 export async function deleteWebPost(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(MODULE_ACCESS.website);
+  const ctx = await guardModule("website");
   if (isErr(ctx)) return ctx;
   const { error, count } = await ctx.supabase.from("web_posts").delete({ count: "exact" }).eq("id", String(fd.get("id")));
   if (error) return { error: dbError(error) };
@@ -81,7 +81,7 @@ export async function deleteWebPost(_: ActionState, fd: FormData): Promise<Actio
 
 /** Lưu nội dung các trang tĩnh của website (Giới thiệu, Liên hệ, Tuyển sinh, Trang chủ) */
 export async function saveSiteContent(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(PERMS.manageWebsite);
+  const ctx = await guardModule("website", PERMS.manageWebsite);
   if (isErr(ctx)) return ctx;
   const rows = SITE_CONTENT_KEYS
     .filter((k) => fd.has(k.key))

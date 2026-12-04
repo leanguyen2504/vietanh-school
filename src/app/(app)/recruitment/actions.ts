@@ -2,8 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
-import { dbError, guard, isErr, type ActionState } from "@/lib/auth";
-import { MODULE_ACCESS } from "@/lib/roles";
+import { dbError, guardModule, isErr, type ActionState } from "@/lib/auth";
 import { makeSlug } from "@/lib/slug";
 
 const text = (max: number) => z.string().trim().max(max).optional().transform((v) => v || null);
@@ -24,7 +23,7 @@ const JobSchema = z.object({
 });
 
 export async function saveJob(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(MODULE_ACCESS.recruitment);
+  const ctx = await guardModule("recruitment");
   if (isErr(ctx)) return ctx;
   const p = JobSchema.safeParse(Object.fromEntries(fd));
   if (!p.success) return { error: p.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
@@ -49,7 +48,7 @@ export async function saveJob(_: ActionState, fd: FormData): Promise<ActionState
 }
 
 export async function deleteJob(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(MODULE_ACCESS.recruitment);
+  const ctx = await guardModule("recruitment");
   if (isErr(ctx)) return ctx;
   const { error, count } = await ctx.supabase.from("job_postings").delete({ count: "exact" }).eq("id", String(fd.get("id")));
   if (error) return { error: dbError(error) };
@@ -59,7 +58,7 @@ export async function deleteJob(_: ActionState, fd: FormData): Promise<ActionSta
 }
 
 export async function updateApplication(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(MODULE_ACCESS.recruitment);
+  const ctx = await guardModule("recruitment");
   if (isErr(ctx)) return ctx;
   const p = z.object({
     id: z.string().regex(/^[0-9a-f-]{36}$/i),
@@ -76,7 +75,7 @@ export async function updateApplication(_: ActionState, fd: FormData): Promise<A
 }
 
 export async function deleteApplication(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(MODULE_ACCESS.recruitment);
+  const ctx = await guardModule("recruitment");
   if (isErr(ctx)) return ctx;
   const { error, count } = await ctx.supabase.from("job_applications").delete({ count: "exact" }).eq("id", String(fd.get("id")));
   if (error) return { error: dbError(error) };

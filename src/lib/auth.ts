@@ -3,7 +3,7 @@ import { cache } from "react";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
-import { can, MODULE_ACCESS, type AppRole, type ModuleKey } from "@/lib/roles";
+import { can, canSee, workUnit, type AppRole, type ModuleKey, type WorkUnit } from "@/lib/roles";
 
 export type Year = { id: string; name: string; status: string; start_date: string; end_date: string };
 
@@ -16,6 +16,10 @@ export type Ctx = {
   staffId: string | null;
   departmentId: string | null;
   departmentName: string | null;
+  /** Nhóm bộ phận dùng để lọc thẻ menu (giáo viên, văn phòng, bếp, kế toán) */
+  unit: WorkUnit | null;
+  /** Thẻ được bật thêm cho riêng người này (bảng profile_modules) */
+  moduleGrants: string[];
   years: Year[];
   year: Year | null;
   /** Quyền trong mục Tuyển sinh: Chủ đầu tư, người duyệt, thành viên đội tuyển sinh, hoặc không có */
@@ -33,7 +37,7 @@ export const getCtx = cache(async (): Promise<Ctx> => {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, email, full_name, role, is_active, staff_id, staff:staff_id(department_id, departments(name))")
+    .select("id, email, full_name, role, is_active, staff_id, staff:staff_id(department_id, departments(name, code))")
     .eq("id", user.id)
     .single();
 
@@ -57,25 +61,43 @@ export const getCtx = cache(async (): Promise<Ctx> => {
     if (team) admissionsRole = team.role === "approver" ? "approver" : "member";
   }
 
+  // Thẻ bổ sung theo người. Chưa chạy migration 0015 thì bảng chưa có: coi như không có thẻ bổ sung.
+  const { data: grants } = await supabase.from("profile_modules").select("module").eq("profile_id", user.id);
+  const role = profile.role as AppRole;
+
   return {
     supabase,
     userId: user.id,
     email: user.email ?? "",
     fullName: profile.full_name ?? user.email ?? "",
-    role: profile.role as AppRole,
+    role,
     staffId: profile.staff_id,
     departmentId: staff?.department_id ?? null,
     departmentName: staff?.departments?.name ?? null,
+    unit: workUnit(role, staff?.departments?.code ?? null),
+    moduleGrants: (grants ?? []).map((g: any) => String(g.module)),
     years: list,
     year,
     admissionsRole,
   };
 });
 
-/** Dùng trong trang: chặn vai trò không được phép vào module */
+/** Người dùng hiện tại có thấy / vào được mục m không (theo vai trò + tổ/bộ phận + thẻ bổ sung) */
+export function ctxCanSee(ctx: Ctx, m: ModuleKey) {
+  return canSee({ role: ctx.role, unit: ctx.unit, grants: ctx.moduleGrants, admissionsRole: ctx.admissionsRole }, m);
+}
+
+/** Dùng trong trang: chặn người không được phép hoặc không thuộc bộ phận dùng module này */
 export async function requireModule(m: ModuleKey) {
   const ctx = await getCtx();
-  if (!can(ctx.role, MODULE_ACCESS[m])) redirect("/?denied=1");
+  if (!ctxCanSee(ctx, m)) redirect(m === "dashboard" ? "/chat" : "/?denied=1");
+  return ctx;
+}
+
+/** Dùng trong server action của một mục: vừa kiểm tra mục có hiện với người này, vừa kiểm tra vai trò thao tác */
+export async function guardModule(m: ModuleKey, roles?: AppRole[]): Promise<Ctx | ActionState> {
+  const ctx = await getCtx();
+  if (!ctxCanSee(ctx, m) || (roles && !can(ctx.role, roles))) return { error: "Bạn không có quyền thực hiện thao tác này." };
   return ctx;
 }
 

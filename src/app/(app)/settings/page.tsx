@@ -1,17 +1,18 @@
 import Link from "next/link";
 import clsx from "clsx";
 import { requireModule } from "@/lib/auth";
-import { ROLE_LABELS } from "@/lib/roles";
+import { COMMON_MODULES, DEPARTMENT_UNITS, GRANTABLE_MODULES, LEADER_ROLES, ROLE_LABELS, UNIT_LABELS, UNIT_MODULES, workUnit, type AppRole, type WorkUnit } from "@/lib/roles";
 import { fmtDate, fmtDateTime } from "@/lib/format";
 import { YEAR_STATUS } from "@/lib/labels";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { Badge, Card, Field, PageHeader, TableWrap } from "@/components/ui";
-import { addDepartment, createYear, inviteUser, setYearStatus, toggleLevel, updateSetting, updateUser } from "./actions";
+import { addDepartment, createYear, inviteUser, setModuleGrants, setYearStatus, toggleLevel, updateSetting, updateUser } from "./actions";
 
 const TABS = [
   { k: "years", label: "Năm học & cấp học" },
   { k: "users", label: "Tài khoản & vai trò" },
   { k: "departments", label: "Tổ / bộ phận" },
+  { k: "menu", label: "Thẻ menu theo bộ phận" },
   { k: "system", label: "Cấu hình chung" },
   { k: "audit", label: "Nhật ký hệ thống" },
 ];
@@ -33,6 +34,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {tab === "years" && <Years ctx={ctx} />}
       {tab === "users" && <Users s={s} me={ctx.userId} />}
       {tab === "departments" && <Departments s={s} />}
+      {tab === "menu" && <MenuCards s={s} />}
       {tab === "system" && <System s={s} />}
       {tab === "audit" && <Audit s={s} />}
     </>
@@ -167,6 +169,85 @@ async function System({ s }: { s: any }) {
         <SubmitButton>Lưu cấu hình</SubmitButton>
       </ActionForm>
     </Card>
+  );
+}
+
+const MODULE_LABELS: Record<string, string> = {
+  dashboard: "Tổng quan", assistant: "Trợ lý tra cứu", chat: "Tin nhắn", events: "Lịch công tác", announcements: "Thông báo",
+  tasks: "Công việc", approvals: "Trình duyệt văn bản", documents: "Tài liệu", search: "Tìm kiếm",
+  students: "Học sinh", classes: "Lớp học", staff: "Nhân sự", attendance: "Điểm danh", reports: "Báo cáo",
+  menus: "Thực đơn", finance: "Tài chính", website: "Truyền thông", recruitment: "Tuyển dụng",
+};
+
+async function MenuCards({ s }: { s: any }) {
+  const [{ data: users }, { data: grants }, { data: deps }] = await Promise.all([
+    s.from("profiles").select("id, email, full_name, role, is_active, staff:staff_id(position, departments(code, name))").eq("is_active", true).order("full_name"),
+    s.from("profile_modules").select("profile_id, module"),
+    s.from("departments").select("code, name").order("name"),
+  ]);
+  const byUser = new Map<string, Set<string>>();
+  for (const g of (grants ?? []) as any[]) {
+    if (!byUser.has(g.profile_id)) byUser.set(g.profile_id, new Set());
+    byUser.get(g.profile_id)!.add(g.module);
+  }
+  const units = Object.keys(UNIT_LABELS) as WorkUnit[];
+  const staffUsers = ((users ?? []) as any[]).filter((u) => u.role && u.role !== "parent");
+  return (
+    <div className="space-y-4">
+      <Card title="Cách chia thẻ">
+        <ul className="space-y-1 text-sm">
+          <li><span className="font-medium">Thấy tất cả:</span> {LEADER_ROLES.map((r) => ROLE_LABELS[r]).join(", ")}.</li>
+          <li><span className="font-medium">Thẻ chung cho mọi cán bộ:</span> {COMMON_MODULES.filter((m) => m !== "search").map((m) => MODULE_LABELS[m]).join(", ")}.</li>
+          {units.map((u) => (
+            <li key={u}>
+              <span className="font-medium">{UNIT_LABELS[u]}:</span> thêm {UNIT_MODULES[u].map((m) => MODULE_LABELS[m]).join(", ")}
+              <span className="text-muted"> (tổ: {(deps ?? []).filter((d: any) => DEPARTMENT_UNITS[String(d.code).toUpperCase()] === u).map((d: any) => d.name).join(", ") || "—"})</span>
+            </li>
+          ))}
+          <li><span className="font-medium">Tuyển sinh:</span> chỉ Chủ đầu tư và đội tuyển sinh (thêm người ở mục Tuyển sinh → Đội tuyển sinh).</li>
+          <li><span className="font-medium">Truyền thông, Tuyển dụng</span> và các thẻ khác: bật thêm cho từng người ở bảng dưới.</li>
+        </ul>
+        <p className="mt-2 text-xs text-muted">Kế toán và Nhân viên y tế / bán trú được xếp theo vai trò. Người chưa gắn tổ được xếp theo vai trò (Giáo viên, Tổ trưởng → nhóm giáo viên; Nhân viên văn phòng → Tổ Văn phòng). Thẻ bổ sung chỉ hiện khi vai trò của người đó được phép dùng mục ấy. Thẻ bị ẩn thì trang tương ứng cũng bị chặn.</p>
+      </Card>
+      <Card title={`Thẻ bổ sung theo người (${staffUsers.length})`}>
+        <ul className="divide-y divide-line">
+          {staffUsers.map((u) => {
+            const role = u.role as AppRole;
+            const leader = LEADER_ROLES.includes(role);
+            const dep = u.staff?.departments;
+            const unit = workUnit(role, dep?.code ?? null);
+            const mine = byUser.get(u.id) ?? new Set<string>();
+            return (
+              <li key={u.id} className="py-3">
+                <ActionForm action={setModuleGrants} className="flex flex-wrap items-center gap-x-4 gap-y-2">
+                  <input type="hidden" name="profile_id" value={u.id} />
+                  <div className="min-w-56 text-sm">
+                    <p className="font-medium">{u.full_name ?? u.email}</p>
+                    <p className="text-xs text-muted">{ROLE_LABELS[role]}{dep ? ` · ${dep.name}` : ""}{u.staff?.position ? ` · ${u.staff.position}` : ""}</p>
+                    <p className="text-xs text-muted">{leader ? "Thấy tất cả thẻ" : unit ? `Nhóm: ${UNIT_LABELS[unit]}` : "Chỉ thẻ chung"}</p>
+                  </div>
+                  {leader ? null : (
+                    <>
+                      {GRANTABLE_MODULES.map((m) => {
+                        const inUnit = !!unit && UNIT_MODULES[unit].includes(m.key);
+                        return (
+                          <label key={m.key} className={clsx("flex items-center gap-1.5 text-sm", inUnit && "text-muted")}>
+                            <input type="checkbox" name="module" value={m.key} defaultChecked={inUnit || mine.has(m.key)} disabled={inUnit} />
+                            {m.label}
+                          </label>
+                        );
+                      })}
+                      <SubmitButton variant="secondary">Lưu</SubmitButton>
+                    </>
+                  )}
+                </ActionForm>
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-2 text-xs text-muted">Ô mờ là thẻ đã có sẵn theo bộ phận. Nếu bảng này báo lỗi, cần chạy <code>supabase/migrations/0015_module_grants.sql</code>.</p>
+      </Card>
+    </div>
   );
 }
 

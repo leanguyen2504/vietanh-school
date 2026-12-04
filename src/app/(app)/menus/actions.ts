@@ -1,12 +1,12 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { dbError, guard, isErr, type ActionState } from "@/lib/auth";
+import { dbError, guardModule, isErr, type ActionState } from "@/lib/auth";
 import { PERMS } from "@/lib/roles";
 import { WEEKDAYS, mondayOf } from "@/lib/format";
 
 export async function saveMenu(_: ActionState, fd: FormData): Promise<ActionState> {
-  const ctx = await guard(PERMS.editMenus);
+  const ctx = await guardModule("menus", PERMS.editMenus);
   if (isErr(ctx)) return ctx;
   const week = String(fd.get("week_start") ?? "");
   if (!/^\d{4}-\d{2}-\d{2}$/.test(week) || mondayOf(week) !== week) return { error: "Tuần không hợp lệ." };

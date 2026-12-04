@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getCtx } from "@/lib/auth";
+import { ctxCanSee, getCtx } from "@/lib/auth";
 import { can, PERMS } from "@/lib/roles";
 import { cleanSearch } from "@/lib/queries";
 import { toCSV } from "@/lib/format";
@@ -7,7 +7,7 @@ import { STAFF_STATUS } from "@/lib/labels";
 
 export async function GET(req: NextRequest) {
   const ctx = await getCtx();
-  if (!can(ctx.role, PERMS.exportPersonal)) return NextResponse.json({ error: "Không có quyền" }, { status: 403 });
+  if (!can(ctx.role, PERMS.exportPersonal) || !ctxCanSee(ctx, "staff")) return NextResponse.json({ error: "Không có quyền" }, { status: 403 });
   const sp = req.nextUrl.searchParams;
   let q = ctx.supabase.from("staff").select("code, full_name, work_email, work_phone, position, status, departments(name)");
   const s = cleanSearch(sp.get("q") ?? "");

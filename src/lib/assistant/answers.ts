@@ -1,6 +1,6 @@
 import "server-only";
-import type { Ctx } from "@/lib/auth";
-import { can, MODULE_ACCESS, PERMS, type ModuleKey } from "@/lib/roles";
+import { ctxCanSee, type Ctx } from "@/lib/auth";
+import { can, PERMS, type ModuleKey } from "@/lib/roles";
 import { addDays, fmtMoney, mondayOf, todayVN, WEEKDAYS } from "@/lib/format";
 import { kindOf, vnDay } from "@/lib/calendar";
 import { OPEN_STAGES, STAGE_LABEL } from "@/lib/admissions";
@@ -90,7 +90,7 @@ function intentOf(q: string): Intent | null {
 
 // ---------- Tiện ích ----------
 
-const allow = (ctx: Ctx, m: ModuleKey) => can(ctx.role, MODULE_ACCESS[m]);
+const allow = (ctx: Ctx, m: ModuleKey) => ctxCanSee(ctx, m);
 const vnStart = (day: string) => new Date(day + "T00:00:00+07:00").toISOString();
 const hm = (iso?: string | null) =>
   iso ? new Date(iso).toLocaleTimeString("vi-VN", { timeZone: "Asia/Ho_Chi_Minh", hour: "2-digit", minute: "2-digit" }) : "";
