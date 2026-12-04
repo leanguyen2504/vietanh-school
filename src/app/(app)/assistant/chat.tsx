@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import clsx from "clsx";
 import { Loader2, RotateCcw, Send, Sparkles } from "lucide-react";
 import { Badge, btn } from "@/components/ui";
@@ -9,24 +9,23 @@ import type { SuggestionGroup } from "@/lib/assistant/suggestions";
 import type { Answer } from "@/lib/assistant/answers";
 import { askAssistant } from "./actions";
 
-type Msg = { role: "user"; text: string } | { role: "bot"; answer: Answer } | { role: "error"; text: string };
+/** Mỗi lượt hỏi: câu hỏi + câu trả lời (chưa có khi đang tra cứu). Lượt mới nhất hiện trên cùng. */
+type Turn = { id: number; q: string; answer?: Answer; error?: string };
 
 export function AssistantChat({ firstName, groups }: { firstName: string; groups: SuggestionGroup[] }) {
-  const [msgs, setMsgs] = useState<Msg[]>([]);
+  const [turns, setTurns] = useState<Turn[]>([]);
   const [input, setInput] = useState("");
   const [pending, start] = useTransition();
-  const endRef = useRef<HTMLDivElement>(null);
-
-  // Dùng khối {} để không trả về gì: Chrome mới trả về Promise từ scrollIntoView, React sẽ tưởng là hàm dọn dẹp và báo lỗi
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
-  }, [msgs, pending]);
+  const nextId = useRef(1);
 
   const ask = (q: string) => {
     const question = q.trim();
     if (!question || pending) return;
-    setMsgs((m) => [...m, { role: "user", text: question }]);
+    const id = nextId.current++;
+    setTurns((t) => [{ id, q: question }, ...t]);
     setInput("");
+    // Câu trả lời mới hiện ở đầu khung: cuộn lên để thấy ngay (khi bấm câu gợi ý ở cuối trang)
+    window.scrollTo({ top: 0, behavior: "smooth" });
     start(async () => {
       const res = await askAssistant(question).catch((e: unknown) => {
         console.error("assistant", e);
@@ -35,40 +34,15 @@ export function AssistantChat({ firstName, groups }: { firstName: string; groups
         if (/Server Action|failed-to-find|not found/i.test(detail)) return { ok: false as const, error: "Web vừa được cập nhật. Bạn tải lại trang (F5) rồi hỏi lại nhé." };
         return { ok: false as const, error: `Không gửi được câu hỏi, bạn thử lại nhé.${detail ? ` (Chi tiết: ${detail.slice(0, 200)})` : ""}` };
       });
-      setMsgs((m) => [...m, res.ok ? { role: "bot", answer: res.answer } : { role: "error", text: res.error }]);
+      setTurns((t) => t.map((x) => (x.id === id ? (res.ok ? { ...x, answer: res.answer } : { ...x, error: res.error }) : x)));
     });
   };
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_300px]">
       <section className="flex min-h-[60vh] flex-col rounded-xl border border-line bg-surface">
-        <div className="flex-1 space-y-4 overflow-y-auto p-4">
-          {msgs.length === 0 && (
-            <div className="rounded-lg bg-brand-soft/60 p-4 text-sm text-ink">
-              <p className="flex items-center gap-2 font-semibold text-brand-dark"><Sparkles className="h-4 w-4" aria-hidden /> Chào {firstName}!</p>
-              <p className="mt-1">Bấm một câu hỏi gợi ý hoặc tự gõ câu hỏi ngắn, ví dụ “Hôm nay tôi có việc gì?”, “Lịch tuần sau”, “Tìm Nguyễn Văn A”.</p>
-            </div>
-          )}
-          {msgs.map((m, i) =>
-            m.role === "user" ? (
-              <div key={i} className="flex justify-end">
-                <div className="max-w-[90%] rounded-2xl bg-brand px-4 py-2.5 text-sm text-white">{m.text}</div>
-              </div>
-            ) : m.role === "error" ? (
-              <div key={i} className="max-w-[90%] rounded-2xl border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm text-danger">{m.text}</div>
-            ) : (
-              <AnswerView key={i} a={m.answer} onAsk={ask} groups={groups} />
-            ),
-          )}
-          {pending && (
-            <div className="flex items-center gap-2 text-sm text-muted">
-              <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Đang tra cứu…
-            </div>
-          )}
-          <div ref={endRef} />
-        </div>
         <form
-          className="flex items-end gap-2 border-t border-line p-3"
+          className="flex items-end gap-2 border-b border-line p-3"
           onSubmit={(e) => {
             e.preventDefault();
             ask(input);
@@ -83,16 +57,41 @@ export function AssistantChat({ firstName, groups }: { firstName: string; groups
             placeholder="Nhập câu hỏi rồi bấm Enter…"
             className="input flex-1"
             autoComplete="off"
+            autoFocus
           />
           <button type="submit" className={btn("primary")} disabled={pending || !input.trim()} aria-label="Gửi câu hỏi">
             <Send className="h-4 w-4" aria-hidden />
           </button>
-          {msgs.length > 0 && (
-            <button type="button" onClick={() => setMsgs([])} className={btn("ghost")} disabled={pending} title="Xóa cuộc hỏi">
+          {turns.length > 0 && (
+            <button type="button" onClick={() => setTurns([])} className={btn("ghost")} disabled={pending} title="Xóa các câu đã hỏi">
               <RotateCcw className="h-4 w-4" aria-hidden />
             </button>
           )}
         </form>
+        <div className="flex-1 space-y-5 p-4">
+          {turns.length === 0 && (
+            <div className="rounded-lg bg-brand-soft/60 p-4 text-sm text-ink">
+              <p className="flex items-center gap-2 font-semibold text-brand-dark"><Sparkles className="h-4 w-4" aria-hidden /> Chào {firstName}!</p>
+              <p className="mt-1">Bấm một câu hỏi gợi ý hoặc tự gõ câu hỏi ngắn, ví dụ “Hôm nay tôi có việc gì?”, “Lịch tuần sau”, “Tìm Nguyễn Văn A”. Câu hỏi mới nhất luôn hiện ở trên cùng.</p>
+            </div>
+          )}
+          {turns.map((t, i) => (
+            <div key={t.id} className={clsx("space-y-2", i > 0 && "border-t border-line pt-5 opacity-90")}>
+              <div className="flex justify-end">
+                <div className="max-w-[90%] rounded-2xl bg-brand px-4 py-2.5 text-sm text-white">{t.q}</div>
+              </div>
+              {t.answer ? (
+                <AnswerView a={t.answer} onAsk={ask} groups={groups} />
+              ) : t.error ? (
+                <div className="max-w-[90%] rounded-2xl border border-danger/30 bg-danger/10 px-4 py-2.5 text-sm text-danger">{t.error}</div>
+              ) : (
+                <div className="flex items-center gap-2 text-sm text-muted">
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden /> Đang tra cứu…
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
       </section>
 
       <aside className="space-y-3">
