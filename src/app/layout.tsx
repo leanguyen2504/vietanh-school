@@ -11,8 +11,8 @@ const font = Be_Vietnam_Pro({
 
 
 export const metadata: Metadata = {
-  title: "Cổng quản trị nội bộ — Trường Tiểu học & THCS Việt Anh",
-  description: "Hệ thống quản trị nội bộ Trường Việt Anh",
+  title: "Cổng quản trị nội bộ — Trường Tiểu học & THCS Việt-Anh",
+  description: "Hệ thống quản trị nội bộ Trường Việt-Anh",
   robots: { index: false, follow: false },
   icons: { icon: `/_next/image?url=${encodeURIComponent(LOGO_URL)}&w=64&q=75` },
 };

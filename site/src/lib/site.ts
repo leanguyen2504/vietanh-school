@@ -25,12 +25,12 @@ export const categorySlug = (name: string) => CATEGORIES.find((c) => c.name === 
 
 export type SiteContent = Record<string, string>;
 const DEFAULTS: SiteContent = {
-  school_name: "Trường Tiểu học và THCS Việt Anh",
+  school_name: "Trường Tiểu học và THCS Việt-Anh",
   address: "751 Nguyễn Văn Linh, An Biên, Hải Phòng",
   phone: "0904 399 929",
   email: "hethonggiaoducvas@gmail.com",
   facebook: "https://www.facebook.com/vietanhschoolhaiphong",
-  hero_title: "Trường Tiểu học và THCS Việt Anh",
+  hero_title: "Trường Tiểu học và THCS Việt-Anh",
 };
 
 /** Nội dung các trang (Giới thiệu, Liên hệ…) do nhà trường sửa trong mục Website trường */

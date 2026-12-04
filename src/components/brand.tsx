@@ -9,7 +9,7 @@ export function SchoolLogo({ size = 40, className }: { size?: number; className?
   return (
     <Image
       src={LOGO_URL}
-      alt="Logo Trường Tiểu học & THCS Việt Anh"
+      alt="Logo Trường Tiểu học & THCS Việt-Anh"
       width={size}
       height={size}
       priority
@@ -23,7 +23,7 @@ export function SchoolMark({ size = "md" }: { size?: "md" | "lg" }) {
     <div className="flex items-center gap-2.5">
       <SchoolLogo size={size === "lg" ? 52 : 40} />
       <div className="leading-tight text-left">
-        <p className={clsx("font-semibold text-ink", size === "lg" ? "text-base" : "text-sm")}>Trường TH & THCS Việt Anh</p>
+        <p className={clsx("font-semibold text-ink", size === "lg" ? "text-base" : "text-sm")}>Trường TH & THCS Việt-Anh</p>
         <p className="text-xs text-muted">Hải Phòng</p>
       </div>
     </div>

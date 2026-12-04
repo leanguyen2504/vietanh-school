@@ -24,7 +24,7 @@ export function Header({ c }: { c: SiteContent }) {
       </div>
       <div className="container-x flex h-16 items-center justify-between gap-4">
         <Link href="/" className="flex min-w-0 items-center gap-3">
-          <img src={LOGO_URL} alt="Logo Trường Việt Anh" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full" />
+          <img src={LOGO_URL} alt="Logo Trường Việt-Anh" width={44} height={44} className="h-11 w-11 shrink-0 rounded-full" />
           <span className="min-w-0 leading-tight">
             <span className="block truncate text-sm font-bold text-navy sm:text-base">{c.school_name}</span>
             <span className="block text-xs text-muted">Hải Phòng</span>

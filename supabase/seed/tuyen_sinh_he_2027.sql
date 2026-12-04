@@ -24,9 +24,9 @@ values
 ('tuyen-sinh-khoa-he-2027',
  'Tuyển sinh Khóa hè 2027: Toán bằng tiếng Anh, Khoa học, Bơi lội, Giao tiếp, Mỹ thuật – Âm nhạc, MC tiếng Anh',
  'Tuyển sinh',
- 'Mùa hè 2027, Trường Việt Anh mở các lớp hè cho học sinh: Toán bằng tiếng Anh, Khoa học tự nhiên, Bơi lội, Giao tiếp tiếng Anh, Mỹ thuật – Âm nhạc và MC bằng tiếng Anh. Phụ huynh đăng ký tư vấn ngay để giữ chỗ.',
+ 'Mùa hè 2027, Trường Việt-Anh mở các lớp hè cho học sinh: Toán bằng tiếng Anh, Khoa học tự nhiên, Bơi lội, Giao tiếp tiếng Anh, Mỹ thuật – Âm nhạc và MC bằng tiếng Anh. Phụ huynh đăng ký tư vấn ngay để giữ chỗ.',
  'https://truong-vietanh.vercel.app/images/truong/phong-studio-1.jpg',
- $c$Mùa hè là quãng thời gian quý để các con vừa nghỉ ngơi, vừa học thêm kỹ năng mới. Hè 2027, Trường Tiểu học và THCS Việt Anh mở các lớp hè dành cho học sinh, chú trọng tiếng Anh, khoa học, thể chất và năng khiếu.
+ $c$Mùa hè là quãng thời gian quý để các con vừa nghỉ ngơi, vừa học thêm kỹ năng mới. Hè 2027, Trường Tiểu học và THCS Việt-Anh mở các lớp hè dành cho học sinh, chú trọng tiếng Anh, khoa học, thể chất và năng khiếu.
 
 ## Các lớp hè 2027
 - Toán bằng tiếng Anh: củng cố tư duy toán học và làm quen thuật ngữ toán tiếng Anh
@@ -53,11 +53,11 @@ Lịch khai giảng, thời lượng và học phí từng lớp sẽ được n
  'review', null, true),
 
 ('tuyen-sinh-lop-luyen-thi-ielts',
- 'Tuyển sinh lớp Luyện thi IELTS tại Trường Việt Anh',
+ 'Tuyển sinh lớp Luyện thi IELTS tại Trường Việt-Anh',
  'Tuyển sinh',
- 'Trường Việt Anh tuyển sinh lớp Luyện thi IELTS, giúp học sinh xây dựng nền tảng vững chắc cả bốn kỹ năng Nghe, Nói, Đọc, Viết và tự tin bước vào kỳ thi.',
+ 'Trường Việt-Anh tuyển sinh lớp Luyện thi IELTS, giúp học sinh xây dựng nền tảng vững chắc cả bốn kỹ năng Nghe, Nói, Đọc, Viết và tự tin bước vào kỳ thi.',
  'https://truong-vietanh.vercel.app/images/truong/phong-tieng-anh-2.jpg',
- $c$Học sinh Trường Việt Anh đã đạt thành tích tại các kỳ thi tiếng Anh như IELTS, PET, KET, Flyers, Movers. Tiếp nối truyền thống đó, nhà trường tuyển sinh lớp Luyện thi IELTS.
+ $c$Học sinh Trường Việt-Anh đã đạt thành tích tại các kỳ thi tiếng Anh như IELTS, PET, KET, Flyers, Movers. Tiếp nối truyền thống đó, nhà trường tuyển sinh lớp Luyện thi IELTS.
 
 ## Lớp học dành cho
 - Học sinh THCS muốn có chứng chỉ IELTS sớm
@@ -76,11 +76,11 @@ Lịch khai giảng, trình độ đầu vào và học phí sẽ được nhà 
  'review', null, false),
 
 ('hoc-sinh-viet-anh-thi-thu-tieng-anh-on-thi-toan-tieng-viet',
- 'Học sinh Việt Anh được thi thử tiếng Anh và ôn thi Toán, Tiếng Việt trực tuyến',
+ 'Học sinh Việt-Anh được thi thử tiếng Anh và ôn thi Toán, Tiếng Việt trực tuyến',
  'Tuyển sinh',
  'Nhà trường xây dựng hệ thống thi thử tiếng Anh các cấp độ Tiểu học, THCS, IELTS và ôn thi Toán, Tiếng Việt trực tuyến, dành riêng cho học sinh đang theo học tại trường.',
  'https://truong-vietanh.vercel.app/images/truong/phong-ict-1.jpg',
- $c$Trường Tiểu học và THCS Việt Anh đang xây dựng hệ thống học tập trực tuyến dành riêng cho học sinh của trường. Mỗi học sinh có tài khoản riêng để luyện tập ở trường và ở nhà.
+ $c$Trường Tiểu học và THCS Việt-Anh đang xây dựng hệ thống học tập trực tuyến dành riêng cho học sinh của trường. Mỗi học sinh có tài khoản riêng để luyện tập ở trường và ở nhà.
 
 ## Học sinh sẽ được
 - Thi thử tiếng Anh theo cấp độ Tiểu học và THCS
@@ -88,7 +88,7 @@ Lịch khai giảng, trình độ đầu vào và học phí sẽ được nhà 
 - Ôn thi Toán và Tiếng Việt
 - Xem lại kết quả để biết mình cần cố gắng ở đâu, phụ huynh cùng theo dõi tiến bộ của con
 
-## Dành riêng cho học sinh Việt Anh
+## Dành riêng cho học sinh Việt-Anh
 Hệ thống chỉ mở cho học sinh đang theo học tại trường. Nhà trường sẽ thông báo thời điểm ra mắt và cách đăng nhập tới phụ huynh.
 
 Quý phụ huynh muốn con được học trong môi trường này, vui lòng đăng ký tư vấn tuyển sinh năm học 2027–2028 trên website hoặc gọi hotline 0904 399 929.$c$,
@@ -97,16 +97,16 @@ Quý phụ huynh muốn con được học trong môi trường này, vui lòng 
 ('tuyen-sinh-nam-hoc-2027-2028',
  'Tuyển sinh năm học 2027–2028: Tiểu học và Trung học cơ sở',
  'Tuyển sinh',
- 'Trường Tiểu học và THCS Việt Anh nhận đăng ký tư vấn tuyển sinh năm học 2027–2028 cho lớp 1, lớp 6 và học sinh chuyển trường các khối lớp khác.',
+ 'Trường Tiểu học và THCS Việt-Anh nhận đăng ký tư vấn tuyển sinh năm học 2027–2028 cho lớp 1, lớp 6 và học sinh chuyển trường các khối lớp khác.',
  'https://truong-vietanh.vercel.app/images/truong/gioi-thieu-1.jpg',
- $c$Trường Tiểu học và THCS Việt Anh nhận đăng ký tư vấn tuyển sinh năm học 2027–2028.
+ $c$Trường Tiểu học và THCS Việt-Anh nhận đăng ký tư vấn tuyển sinh năm học 2027–2028.
 
 ## Đối tượng tuyển sinh
 - Học sinh vào lớp 1
 - Học sinh vào lớp 6
 - Học sinh chuyển trường các khối lớp khác (theo số chỗ còn nhận)
 
-## Vì sao chọn Việt Anh
+## Vì sao chọn Việt-Anh
 - Mỗi lớp Tiểu học có giáo viên chủ nhiệm toàn thời gian
 - Chú trọng tiếng Anh: học sinh đạt thành tích tại các kỳ thi IELTS, PET, KET, Flyers, Movers
 - Phòng học chuyên môn: tiếng Anh, khoa học, ICT, mỹ thuật, âm nhạc, thư viện

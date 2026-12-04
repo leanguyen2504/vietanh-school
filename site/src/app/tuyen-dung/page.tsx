@@ -5,13 +5,13 @@ import { RichText } from "@/components/rich-text";
 import { fmtDay, getContent, listJobs, telHref } from "@/lib/site";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "Tuyển dụng", description: "Các vị trí Trường Tiểu học và THCS Việt Anh đang tuyển dụng." };
+export const metadata: Metadata = { title: "Tuyển dụng", description: "Các vị trí Trường Tiểu học và THCS Việt-Anh đang tuyển dụng." };
 
 export default async function JobsPage() {
   const [c, jobs] = await Promise.all([getContent(), listJobs()]);
   return (
     <>
-      <PageHero title="Tuyển dụng" subtitle="Cùng đồng hành với Trường Việt Anh" />
+      <PageHero title="Tuyển dụng" subtitle="Cùng đồng hành với Trường Việt-Anh" />
       <div className="container-x space-y-8 py-10">
         {c.recruitment_banner && (
           <p className="rounded-2xl bg-brand-soft p-5 text-lg font-semibold text-navy">{c.recruitment_banner}</p>
@@ -42,7 +42,7 @@ export default async function JobsPage() {
         )}
         {c.recruitment_info && (
           <div>
-            <h2 className="section-title mb-4">Làm việc tại Trường Việt Anh</h2>
+            <h2 className="section-title mb-4">Làm việc tại Trường Việt-Anh</h2>
             <RichText text={c.recruitment_info} />
           </div>
         )}

@@ -55,7 +55,7 @@ export default async function Home() {
       <section className="border-b border-line bg-brand-soft">
         <div className="container-x grid gap-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
           <QuickLink href="/tuyen-sinh" title="Tuyển sinh" text="Thông tin tuyển sinh và đăng ký tư vấn trực tuyến" />
-          <QuickLink href="/tuyen-dung" title="Tuyển dụng" text={hiring ? "Nhà trường đang tuyển giáo viên, ứng tuyển trực tuyến" : "Cơ hội làm việc tại Trường Việt Anh"} />
+          <QuickLink href="/tuyen-dung" title="Tuyển dụng" text={hiring ? "Nhà trường đang tuyển giáo viên, ứng tuyển trực tuyến" : "Cơ hội làm việc tại Trường Việt-Anh"} />
           <QuickLink href="/tin-tuc?muc=thong-bao" title="Thông báo" text="Thông báo mới nhất của nhà trường tới phụ huynh" />
           <QuickLink href="/lien-he" title="Liên hệ" text={c.phone ? `Hotline ${c.phone}` : "Địa chỉ và cách liên hệ với nhà trường"} />
         </div>
@@ -106,7 +106,7 @@ export default async function Home() {
           <div className="mb-6 flex items-end justify-between gap-4">
             <div>
               <h2 className="section-title">Tuyển dụng giáo viên</h2>
-              <p className="mt-1 text-muted">{c.recruitment_banner || "Cùng đồng hành với Trường Việt Anh"}</p>
+              <p className="mt-1 text-muted">{c.recruitment_banner || "Cùng đồng hành với Trường Việt-Anh"}</p>
             </div>
             <Link href="/tuyen-dung" className="link shrink-0 text-sm font-medium">Xem tất cả</Link>
           </div>

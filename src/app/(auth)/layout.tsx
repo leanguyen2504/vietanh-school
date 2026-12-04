@@ -17,7 +17,7 @@ export default function AuthLayout({ children }: { children: React.ReactNode }) 
         <div className="relative flex items-center gap-3">
           <span className="rounded-full bg-white p-1 shadow-sm"><SchoolLogo size={56} /></span>
           <div>
-            <p className="font-semibold">Trường Tiểu học & THCS Việt Anh</p>
+            <p className="font-semibold">Trường Tiểu học & THCS Việt-Anh</p>
             <p className="text-sm text-white/80">Hải Phòng</p>
           </div>
         </div>
