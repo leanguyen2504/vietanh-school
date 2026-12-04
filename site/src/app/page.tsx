@@ -110,6 +110,13 @@ export default async function Home() {
             </div>
             <Link href="/tuyen-dung" className="link shrink-0 text-sm font-medium">Xem tất cả</Link>
           </div>
+          {jobs.length > 0 && (
+            <form action="/tuyen-dung" role="search" className="mb-6 flex flex-col gap-2 sm:flex-row">
+              <label className="sr-only" htmlFor="job-q">Tìm vị trí tuyển dụng</label>
+              <input id="job-q" name="q" type="search" placeholder="Tìm vị trí: tiếng anh, toán, trợ giảng…" className="input flex-1" autoComplete="off" />
+              <button type="submit" className="btn btn-primary">Tìm việc</button>
+            </form>
+          )}
           {jobs.length ? (
             <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {jobs.slice(0, 6).map((j) => (
@@ -117,7 +124,7 @@ export default async function Home() {
                   <p className="text-xs font-semibold uppercase tracking-wide text-brand-dark">{j.category}</p>
                   <h3 className="mt-1 font-semibold text-navy group-hover:text-brand-dark">{j.title}</h3>
                   <p className="mt-2 text-sm text-muted">
-                    {[j.quantity ? `${j.quantity} người` : null, j.employment_type, j.deadline ? `Hạn nộp ${fmtDay(j.deadline)}` : null].filter(Boolean).join(" · ")}
+                    {[j.quantity ? `${j.quantity} người` : null, j.employment_type, j.work_mode, j.deadline ? `Hạn nộp ${fmtDay(j.deadline)}` : null].filter(Boolean).join(" · ")}
                   </p>
                   <span className="mt-3 inline-block text-sm font-semibold text-brand-dark">Ứng tuyển ›</span>
                 </Link>
