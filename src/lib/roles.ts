@@ -40,7 +40,7 @@ export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
   website: ["admin", "principal", "head", "teacher", "office"],
   /** Tin nhắn nội bộ: mọi cán bộ (Chủ đầu tư có qua quyền BGH) */
   chat: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
-  /** Trợ lý AI tra cứu nhanh: mọi cán bộ; trợ lý chỉ đọc bằng phiên của người hỏi nên RLS vẫn quyết định họ thấy gì */
+  /** Trợ lý tra cứu nhanh (trả lời tự động, không dùng AI): mọi cán bộ; chỉ đọc bằng phiên của người hỏi nên RLS vẫn quyết định họ thấy gì */
   assistant: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
 };
 
