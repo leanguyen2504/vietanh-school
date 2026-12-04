@@ -17,7 +17,10 @@ export function AssistantChat({ firstName, groups }: { firstName: string; groups
   const [pending, start] = useTransition();
   const endRef = useRef<HTMLDivElement>(null);
 
-  useEffect(() => endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), [msgs, pending]);
+  // Dùng khối {} để không trả về gì: Chrome mới trả về Promise từ scrollIntoView, React sẽ tưởng là hàm dọn dẹp và báo lỗi
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth", block: "end" });
+  }, [msgs, pending]);
 
   const ask = (q: string) => {
     const question = q.trim();
