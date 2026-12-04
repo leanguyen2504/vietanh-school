@@ -10,6 +10,7 @@ import { ChatBell } from "./chat/chat-bell";
 
 const NAV: { key: ModuleKey; href: string; label: string }[] = [
   { key: "dashboard", href: "/", label: "Tổng quan" },
+  { key: "assistant", href: "/assistant", label: "Trợ lý tra cứu" },
   { key: "admissions", href: "/admissions", label: "Tuyển sinh" },
   { key: "students", href: "/students", label: "Học sinh" },
   { key: "classes", href: "/classes", label: "Lớp học" },
@@ -39,11 +40,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           highlight: true,
           items: [
             { key: "owner", href: "/owner", label: "Tổng quan điều hành" },
+            { key: "assistant", href: "/assistant", label: "Trợ lý tra cứu" },
             { key: "finance", href: "/finance", label: "Tài chính" },
             { key: "admissions", href: "/admissions", label: "Tuyển sinh" },
           ],
         },
-        { title: "Nghiệp vụ nhà trường", items: allowed.filter((i) => i.key !== "dashboard" && i.key !== "finance" && i.key !== "admissions") },
+        { title: "Nghiệp vụ nhà trường", items: allowed.filter((i) => i.key !== "dashboard" && i.key !== "finance" && i.key !== "admissions" && i.key !== "assistant") },
       ]
     : [{ items: allowed }];
   const readOnly = ctx.year && ctx.year.status !== "active" && ctx.year.status !== "draft";

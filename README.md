@@ -67,6 +67,13 @@ Tạo quản trị viên đầu tiên (SQL Editor):
 update public.profiles set role = 'admin', is_active = true where email = 'email-cua-ban@truong.edu.vn';
 ```
 
+## Trợ lý tra cứu
+
+Trang **Trợ lý tra cứu** (`/assistant`) cho mọi cán bộ hỏi nhanh bằng tiếng Việt (“Hôm nay tôi có việc gì?”, “Lịch tuần sau”, “Tuần này có bao nhiêu hồ sơ tuyển sinh mới?”, “Tìm Nguyễn Văn A”…), có sẵn câu hỏi gợi ý theo vai trò.
+
+- **Không dùng AI, không tốn phí**: câu hỏi được nhận diện bằng từ khóa (không dấu cũng được) và khoảng thời gian (hôm nay, ngày mai, tuần này/sau, tháng này/trước, dd/mm), rồi chạy truy vấn có sẵn (`src/lib/assistant/answers.ts`).
+- Truy vấn chạy **bằng phiên đăng nhập của chính người hỏi**, nên RLS quyết định dữ liệu họ thấy, đúng như khi mở các trang; mục nào vai trò không được vào thì trợ lý báo không có quyền. Chỉ đọc, không lưu câu hỏi, không cần thay đổi database.
+
 ## Phân quyền
 
 | Vai trò | Phạm vi mặc định |
