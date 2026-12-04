@@ -102,7 +102,8 @@ export function telHref(phone: string) {
 
 export type JobSummary = {
   slug: string; title: string; category: string; quantity: number | null; employment_type: string | null;
-  salary: string | null; work_location: string | null; deadline: string | null; published_at: string;
+  salary: string | null; work_location: string | null;
+  subject: string | null; school_level: string | null; work_mode: string | null; deadline: string | null; published_at: string;
 };
 export type Job = JobSummary & {
   description: string | null; requirements: string | null; benefits: string | null; how_to_apply: string | null; is_open: boolean;

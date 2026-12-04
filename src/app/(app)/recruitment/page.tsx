@@ -4,7 +4,7 @@ import { ExternalLink } from "lucide-react";
 import { requireModule } from "@/lib/auth";
 import { fmtDate } from "@/lib/format";
 import { PUBLIC_SITE } from "@/lib/admissions";
-import { APP_STATUS, APP_STATUS_TONE, JOB_CATEGORIES, JOB_STATUS, JOB_STATUS_TONE, JOB_TYPES } from "@/lib/recruitment";
+import { APP_STATUS, APP_STATUS_TONE, JOB_CATEGORIES, JOB_LEVELS, JOB_MODES, JOB_STATUS, JOB_STATUS_TONE, JOB_SUBJECTS, JOB_TYPES } from "@/lib/recruitment";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { Alert, Badge, Card, EmptyState, Field, PageHeader, btn } from "@/components/ui";
 import { deleteApplication, deleteJob, saveJob, updateApplication } from "./actions";
@@ -51,6 +51,11 @@ export default async function RecruitmentPage({ searchParams }: { searchParams: 
       </Field>
       <Field label="Mức lương"><input name="salary" defaultValue={j?.salary ?? ""} placeholder="Ví dụ: Thỏa thuận" className="input" /></Field>
       <Field label="Hạn nộp hồ sơ"><input name="deadline" type="date" defaultValue={j?.deadline ?? ""} className="input" /></Field>
+      <Field label="Môn dạy" hint="Để trống nếu không phải vị trí giảng dạy"><input name="subject" list="job-subjects" defaultValue={j?.subject ?? ""} className="input" /></Field>
+      <Field label="Cấp học"><input name="school_level" list="job-levels" defaultValue={j?.school_level ?? ""} className="input" /></Field>
+      <Field label="Làm việc">
+        <select name="work_mode" defaultValue={j?.work_mode ?? "Trực tiếp"} className="input"><option value="">Chưa chọn</option>{JOB_MODES.map((m) => <option key={m}>{m}</option>)}</select>
+      </Field>
       <Field label="Nơi làm việc" className="sm:col-span-2 lg:col-span-4"><input name="work_location" defaultValue={j?.work_location ?? ""} className="input" /></Field>
       <Field label="Mô tả công việc" hint={FORMAT_HINT} className="sm:col-span-2"><textarea name="description" rows={6} defaultValue={j?.description ?? ""} className="input" /></Field>
       <Field label="Yêu cầu" className="sm:col-span-2"><textarea name="requirements" rows={6} defaultValue={j?.requirements ?? ""} className="input" /></Field>
@@ -77,6 +82,8 @@ export default async function RecruitmentPage({ searchParams }: { searchParams: 
         actions={<a href={`${PUBLIC_SITE}/tuyen-dung`} target="_blank" rel="noreferrer" className={btn("secondary")}><ExternalLink className="h-4 w-4" /> Xem trang Tuyển dụng</a>}
       />
       <datalist id="job-types">{JOB_TYPES.map((t) => <option key={t} value={t} />)}</datalist>
+      <datalist id="job-subjects">{JOB_SUBJECTS.map((t) => <option key={t} value={t} />)}</datalist>
+      <datalist id="job-levels">{JOB_LEVELS.map((t) => <option key={t} value={t} />)}</datalist>
       <nav className="mb-5 flex gap-1 border-b border-line">
         {tabLink("jobs", "Tin tuyển dụng")}
         {tabLink("applications", `Hồ sơ ứng viên${newCount ? ` (${newCount} mới)` : ""}`)}

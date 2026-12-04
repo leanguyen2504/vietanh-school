@@ -1,5 +1,8 @@
 export const JOB_CATEGORIES = ["Giáo viên", "Nhân viên văn phòng", "Kế toán", "Y tế / Bán trú", "Bếp ăn / Phụ bếp", "Bảo vệ", "Lao công / Vệ sinh", "Khác"];
 export const JOB_TYPES = ["Toàn thời gian", "Bán thời gian", "Thời vụ", "Thỉnh giảng"];
+export const JOB_SUBJECTS = ["Toán", "Ngữ văn", "Tiếng Anh", "Khoa học tự nhiên", "Lịch sử và Địa lý", "GDCD", "Tin học", "Công nghệ", "Âm nhạc", "Mỹ thuật", "Giáo dục thể chất", "Chủ nhiệm, văn hóa Tiểu học", "Trợ giảng Tiếng Anh"];
+export const JOB_LEVELS = ["Tiểu học", "THCS", "Tiểu học và THCS"];
+export const JOB_MODES = ["Trực tiếp", "Online", "Kết hợp"];
 export const JOB_STATUS: Record<string, string> = { draft: "Bản nháp", open: "Đang tuyển", closed: "Đã đóng" };
 export const JOB_STATUS_TONE: Record<string, any> = { draft: "neutral", open: "success", closed: "warning" };
 export const APP_STATUS: Record<string, string> = {
