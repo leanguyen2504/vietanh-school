@@ -20,6 +20,7 @@ const NAV: { key: ModuleKey; href: string; label: string }[] = [
   { key: "events", href: "/events", label: "Lịch công tác" },
   { key: "announcements", href: "/announcements", label: "Thông báo" },
   { key: "tasks", href: "/tasks", label: "Công việc" },
+  { key: "approvals", href: "/approvals", label: "Trình duyệt văn bản" },
   { key: "documents", href: "/documents", label: "Tài liệu" },
   { key: "menus", href: "/menus", label: "Thực đơn" },
   { key: "website", href: "/website", label: "Website trường" },
@@ -32,7 +33,23 @@ const NAV: { key: ModuleKey; href: string; label: string }[] = [
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getCtx();
   const isOwner = ctx.role === "owner";
-  const allowed = NAV.filter((n) => (n.key === "admissions" ? !!ctx.admissionsRole : can(ctx.role, MODULE_ACCESS[n.key]))) as NavItem[];
+  const readOnly = ctx.year && ctx.year.status !== "active" && ctx.year.status !== "draft";
+  const canChat = can(ctx.role, MODULE_ACCESS.chat);
+  const canApprove = can(ctx.role, ["head", "principal"]);
+  const [{ count: unread }, { data: chatUnread }, { data: approvalInbox }] = await Promise.all([
+    ctx.supabase
+      .from("notifications")
+      .select("id", { count: "exact", head: true })
+      .eq("recipient_id", ctx.userId)
+      .is("read_at", null),
+    // Chưa chạy migration 0011 thì hàm chưa có: coi như 0 tin
+    canChat ? ctx.supabase.rpc("chat_unread_total") : Promise.resolve({ data: 0 }),
+    // Số văn bản đang chờ mình duyệt (chưa chạy migration 0013 thì coi như 0)
+    canApprove ? ctx.supabase.rpc("doc_approval_inbox_count") : Promise.resolve({ data: 0 }),
+  ]);
+  const approvalCount = typeof approvalInbox === "number" ? approvalInbox : 0;
+  const allowed = NAV.filter((n) => (n.key === "admissions" ? !!ctx.admissionsRole : can(ctx.role, MODULE_ACCESS[n.key])))
+    .map((n) => (n.key === "approvals" ? { ...n, count: approvalCount } : n)) as NavItem[];
   const groups: NavGroup[] = isOwner
     ? [
         {
@@ -43,22 +60,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             { key: "assistant", href: "/assistant", label: "Trợ lý tra cứu" },
             { key: "finance", href: "/finance", label: "Tài chính" },
             { key: "admissions", href: "/admissions", label: "Tuyển sinh" },
+            { key: "approvals", href: "/approvals", label: "Trình duyệt văn bản", count: approvalCount },
           ],
         },
-        { title: "Nghiệp vụ nhà trường", items: allowed.filter((i) => i.key !== "dashboard" && i.key !== "finance" && i.key !== "admissions" && i.key !== "assistant") },
+        { title: "Nghiệp vụ nhà trường", items: allowed.filter((i) => i.key !== "dashboard" && i.key !== "finance" && i.key !== "admissions" && i.key !== "assistant" && i.key !== "approvals") },
       ]
     : [{ items: allowed }];
-  const readOnly = ctx.year && ctx.year.status !== "active" && ctx.year.status !== "draft";
-  const canChat = can(ctx.role, MODULE_ACCESS.chat);
-  const [{ count: unread }, { data: chatUnread }] = await Promise.all([
-    ctx.supabase
-      .from("notifications")
-      .select("id", { count: "exact", head: true })
-      .eq("recipient_id", ctx.userId)
-      .is("read_at", null),
-    // Chưa chạy migration 0011 thì hàm chưa có: coi như 0 tin
-    canChat ? ctx.supabase.rpc("chat_unread_total") : Promise.resolve({ data: 0 }),
-  ]);
 
   return (
     <div className="min-h-screen">

@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import clsx from "clsx";
 import {
-  BarChart3, Bell, BookOpen, Briefcase, CalendarDays, ClipboardCheck, FileText, GraduationCap, LayoutDashboard,
+  BarChart3, Bell, BookOpen, Briefcase, CalendarDays, ClipboardCheck, FileCheck2, FileText, GraduationCap, LayoutDashboard,
   Globe, IdCard, ListChecks, Menu, MessageCircle, Settings, Sparkles, UserPlus, UserSquare2, Utensils, Wallet, X,
 } from "lucide-react";
 import { SchoolMark } from "@/components/brand";
@@ -15,10 +15,10 @@ const ICONS = {
   dashboard: LayoutDashboard, students: GraduationCap, classes: BookOpen, staff: UserSquare2,
   attendance: ClipboardCheck, events: CalendarDays, announcements: Bell, tasks: ListChecks,
   documents: FileText, menus: Utensils, reports: BarChart3, settings: Settings,
-  owner: Briefcase, finance: Wallet, admissions: UserPlus, website: Globe, chat: MessageCircle, assistant: Sparkles, recruitment: IdCard,
+  owner: Briefcase, finance: Wallet, admissions: UserPlus, website: Globe, chat: MessageCircle, assistant: Sparkles, recruitment: IdCard, approvals: FileCheck2,
 };
 
-export type NavItem = { key: keyof typeof ICONS; href: string; label: string };
+export type NavItem = { key: keyof typeof ICONS; href: string; label: string; count?: number };
 export type NavGroup = { title?: string; highlight?: boolean; items: NavItem[] };
 
 export function Sidebar({ groups, meId }: { groups: NavGroup[]; meId: string }) {
@@ -41,6 +41,11 @@ export function Sidebar({ groups, meId }: { groups: NavGroup[]; meId: string }) 
       >
         <Icon className={clsx("h-4 w-4", active && "text-brand")} aria-hidden />
         {it.label}
+        {!!it.count && (
+          <span className="ml-auto rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white" aria-label={`${it.count} đang chờ`}>
+            {it.count > 99 ? "99+" : it.count}
+          </span>
+        )}
       </Link>
     );
   };

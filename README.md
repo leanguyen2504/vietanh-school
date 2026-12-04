@@ -24,7 +24,7 @@ supabase/seed         Dữ liệu demo + script xóa demo
 
 ## Cài đặt
 
-1. Tạo dự án Supabase, mở **SQL Editor** và chạy lần lượt các file trong `supabase/migrations/` (hoặc một file gộp `supabase/setup_all.sql` rồi `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`). **`0005` phải chạy riêng, trước `0006`.** `0008_admissions.sql` thêm mục Tuyển sinh và Website trường; `0009_calendar.sql` nâng cấp mục Lịch; `0011_chat.sql` thêm mục Tin nhắn nội bộ; `0012_public_site.sql` thêm website truyền thông.
+1. Tạo dự án Supabase, mở **SQL Editor** và chạy lần lượt các file trong `supabase/migrations/` (hoặc một file gộp `supabase/setup_all.sql` rồi `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`, `0013`). **`0005` phải chạy riêng, trước `0006`.** `0008_admissions.sql` thêm mục Tuyển sinh và Website trường; `0009_calendar.sql` nâng cấp mục Lịch; `0011_chat.sql` thêm mục Tin nhắn nội bộ; `0012_public_site.sql` thêm website truyền thông; `0013_doc_approvals.sql` thêm mục Trình duyệt văn bản.
 2. (Tùy chọn) Dữ liệu demo: sửa mật khẩu ở dòng `demo_password` trong `supabase/seed/demo_seed.sql` rồi chạy. Tài khoản Chủ đầu tư, Kế toán và sổ thu/chi demo: `supabase/seed/demo_owner_finance.sql`. Xóa demo: `supabase/seed/reset_demo.sql`.
 3. Sao chép `.env.example` thành `.env.local` và điền:
 
@@ -150,3 +150,12 @@ Quyền vào mục Tuyển sinh **không theo vai trò** mà do Chủ đầu tư
 - Chỉ thành viên cuộc trò chuyện mới đọc được tin (RLS). Mọi thao tác tạo nhóm, thêm/mời ra, đổi tên đi qua hàm trong database.
 - Tin mới hiện ngay nhờ Supabase Realtime; biểu tượng Tin nhắn trên thanh đầu trang có số tin chưa đọc; có thể bật thông báo của trình duyệt.
 - **Tin cũ hơn 6 tháng tự xóa**: lịch `pg_cron` chạy 3 giờ sáng (giờ Việt Nam) mỗi ngày, gọi `app.chat_purge_old()`. Nếu không bật được pg_cron, tin cũ của một cuộc trò chuyện vẫn được dọn mỗi khi có tin mới trong đó. Kiểm tra lịch: `select * from cron.job;`
+
+## Trình duyệt văn bản (`0013_doc_approvals.sql`)
+
+- Mọi cán bộ trình văn bản lên cấp trên. Thứ tự cấp: **Tổ trưởng / Trưởng bộ phận → Ban Giám hiệu → Chủ đầu tư**. Người gửi chọn cấp duyệt cuối cùng (mặc định là Ban Giám hiệu).
+- Hệ thống tự bỏ qua các cấp bằng hoặc thấp hơn người gửi (Tổ trưởng gửi thì bắt đầu từ BGH; BGH gửi thì lên thẳng Chủ đầu tư) và bỏ qua cấp Tổ trưởng nếu tổ của người gửi chưa có tài khoản Tổ trưởng.
+- Mỗi cấp: **Duyệt** (tự chuyển lên cấp tiếp theo), **Trả lại để sửa** (về người gửi, người gửi sửa rồi gửi lại từ cấp đầu) hoặc **Không duyệt**. Trả lại / không duyệt bắt buộc ghi lý do. Mọi bước có nhật ký.
+- Người duyệt nhận thông báo ở chuông thông báo; mục "Trình duyệt văn bản" trên menu có số văn bản đang chờ mình duyệt. Người gửi được báo mỗi khi văn bản qua một cấp, bị trả lại hoặc có kết quả.
+- Văn bản: ưu tiên **dán đường link** (Google Drive / Docs). Có thể đính kèm **1 tệp nhỏ** (PDF, Word, Excel, tối đa 3 MB) lưu trong kho riêng tư `documents/approvals/`. Thay tệp khi gửi lại hoặc xóa văn bản đã rút lại thì tệp cũ bị xóa để tiết kiệm dung lượng.
+- Ai xem được: người gửi; Tổ trưởng của tổ người gửi (khi văn bản có qua cấp Tổ trưởng); Ban Giám hiệu và Chủ đầu tư. Mọi thao tác ghi đi qua hàm trong database.
