@@ -15,7 +15,8 @@ export async function askAssistant(question: string): Promise<AskResult> {
   try {
     return { ok: true, answer: await answerQuestion(ctx, q) };
   } catch (e) {
-    console.error("assistant error", e);
-    return { ok: false, error: "Có lỗi khi tra cứu, bạn thử lại nhé." };
+    console.error("assistant error", q, e);
+    const detail = e instanceof Error ? e.message : String(e);
+    return { ok: false, error: `Có lỗi khi tra cứu, bạn thử lại nhé. (Chi tiết: ${detail.slice(0, 200)})` };
   }
 }
