@@ -15,6 +15,9 @@ export default async function AdmissionsPage() {
       <PageHero title="Tuyển sinh" subtitle="Thông tin tuyển sinh và đăng ký tư vấn trực tuyến" />
       <div className="container-x grid gap-10 py-10 lg:grid-cols-[1fr_440px]">
         <div className="space-y-8">
+          {c.admissions_banner && (
+            <p className="rounded-2xl bg-brand-soft p-5 text-lg font-semibold text-navy">{c.admissions_banner}</p>
+          )}
           {c.admissions_info ? <RichText text={c.admissions_info} /> : (
             <p className="text-muted">Thông tin tuyển sinh năm học mới đang được nhà trường cập nhật. Quý phụ huynh vui lòng để lại thông tin hoặc gọi{" "}
               {c.phone ? <a href={telHref(c.phone)} className="link font-semibold">{c.phone}</a> : "cho nhà trường"} để được tư vấn.</p>
