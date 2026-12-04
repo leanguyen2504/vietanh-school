@@ -89,24 +89,43 @@ export function AssistantChat({ firstName, groups }: { firstName: string; groups
       <aside className="space-y-3">
         <h2 className="text-sm font-semibold text-ink">Câu hỏi gợi ý</h2>
         {groups.map((g) => (
-          <div key={g.title} className="rounded-xl border border-line bg-surface p-3">
-            <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{g.title}</p>
-            <div className="flex flex-col gap-1.5">
-              {g.questions.map((q) => (
-                <button
-                  key={q}
-                  type="button"
-                  onClick={() => ask(q)}
-                  disabled={pending}
-                  className="rounded-lg border border-line bg-white px-3 py-1.5 text-left text-sm text-ink transition hover:border-brand hover:bg-brand-soft disabled:opacity-50"
-                >
-                  {q}
-                </button>
-              ))}
-            </div>
-          </div>
+          <SuggestionCard key={g.title} g={g} onAsk={ask} disabled={pending} />
         ))}
+        <div className="rounded-xl border border-dashed border-line p-3 text-xs text-muted">
+          <p className="mb-1 font-semibold uppercase tracking-wide">Tìm người</p>
+          Gõ “Tìm” và tên hoặc mã, ví dụ “Tìm Nguyễn Văn An”, “Tìm HS0123”, để xem học sinh (lớp, ngày sinh) hoặc cán bộ (chức vụ, tổ, liên hệ).
+        </div>
       </aside>
+    </div>
+  );
+}
+
+const SHOWN = 3;
+
+function SuggestionCard({ g, onAsk, disabled }: { g: SuggestionGroup; onAsk: (q: string) => void; disabled: boolean }) {
+  const [open, setOpen] = useState(false);
+  const list = open ? g.questions : g.questions.slice(0, SHOWN);
+  return (
+    <div className="rounded-xl border border-line bg-surface p-3">
+      <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-muted">{g.title}</p>
+      <div className="flex flex-col gap-1.5">
+        {list.map((q) => (
+          <button
+            key={q}
+            type="button"
+            onClick={() => onAsk(q)}
+            disabled={disabled}
+            className="rounded-lg border border-line bg-white px-3 py-1.5 text-left text-sm text-ink transition hover:border-brand hover:bg-brand-soft disabled:opacity-50"
+          >
+            {q}
+          </button>
+        ))}
+      </div>
+      {g.questions.length > SHOWN && (
+        <button type="button" onClick={() => setOpen(!open)} className="link mt-2 text-xs">
+          {open ? "Thu gọn" : `Xem thêm ${g.questions.length - SHOWN} câu`}
+        </button>
+      )}
     </div>
   );
 }

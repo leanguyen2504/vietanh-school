@@ -76,6 +76,7 @@ function intentOf(q: string): Intent | null {
   if (has(q, "diem danh", "vang", "nghi hoc", "chuyen can", "co mat")) return "attendance";
   if (has(q, "thu chi", "tong thu", "tong chi", "tai chinh", "doanh thu", "chi phi", "khoan thu", "khoan chi", "bao nhieu tien", "thu/chi")) return "finance";
   if (has(q, "thong bao")) return "announcements";
+  if (has(q, "nhan su", "bao nhieu giao vien", "bao nhieu lop", "si so", "bao nhieu hoc sinh")) return "stats";
   if (has(q, "giao cho", "toi giao", "da giao")) return "tasks_assigned";
   if (has(q, "lich", "hop", "cuoc hop", "su kien", "cong tac")) return "calendar";
   if (has(q, "viec", "cong viec", "nhiem vu", "qua han", "den han", "deadline", "han")) {
@@ -321,6 +322,12 @@ async function answerAdmissions(ctx: Ctx, q: string, r: Range | null): Promise<A
     };
   }
   const open = rows.filter((l) => OPEN_STAGES.includes(l.stage) && (!mine || l.owner_id === ctx.userId));
+  if (mine) {
+    return {
+      title: `Bạn đang phụ trách ${open.length} hồ sơ tuyển sinh đang chăm sóc.`,
+      blocks: [{ heading: "Hồ sơ tôi phụ trách (đang chăm sóc)", items: open.slice(0, 40).map((l) => leadItem(l, l.next_follow_up ? `Hẹn ${dm(l.next_follow_up)}` : undefined)), empty: "Bạn chưa phụ trách hồ sơ nào đang chăm sóc.", more: { label: "Mở hồ sơ của tôi", href: "/admissions/leads?owner=me" } }],
+    };
+  }
   return {
     title: `Có tổng cộng ${rows.length} hồ sơ tuyển sinh, ${open.length} hồ sơ đang chăm sóc${mine ? " do bạn phụ trách" : ""}.`,
     blocks: [summary, await followUps(ctx)],
