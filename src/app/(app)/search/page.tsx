@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bell, BookOpen, CalendarDays, FileText, GraduationCap, ListChecks, UserSquare2, Wallet } from "lucide-react";
-import { getCtx } from "@/lib/auth";
-import { can, MODULE_ACCESS, type ModuleKey } from "@/lib/roles";
+import { ctxCanSee, getCtx } from "@/lib/auth";
+import { type ModuleKey } from "@/lib/roles";
 import { cleanSearch } from "@/lib/queries";
 import { fmtDate, fmtDateTime, fmtMoney } from "@/lib/format";
 import { Card, EmptyState, PageHeader } from "@/components/ui";
@@ -14,10 +14,10 @@ const LIMIT = 8;
 export default async function SearchPage({ searchParams }: { searchParams: Promise<{ q?: string }> }) {
   const sp = await searchParams;
   const ctx = await getCtx();
-  const { supabase, role, year } = ctx;
+  const { supabase, year } = ctx;
   const q = cleanSearch(sp.q);
   const like = `%${q}%`;
-  const allow = (m: ModuleKey) => can(role, MODULE_ACCESS[m]);
+  const allow = (m: ModuleKey) => ctxCanSee(ctx, m);
   const none = Promise.resolve({ data: [] as any[] });
 
   if (q.length < 2) {

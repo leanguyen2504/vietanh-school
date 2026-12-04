@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { dbError, guard, isErr, type ActionState } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
+import { GRANTABLE_MODULES } from "@/lib/roles";
 
 const ADMIN = ["admin"] as const;
 
@@ -113,4 +114,22 @@ export async function updateSetting(_: ActionState, fd: FormData): Promise<Actio
   }
   revalidatePath("/settings");
   return { ok: true, message: "Đã lưu cấu hình." };
+}
+
+/** Bật / tắt thẻ menu bổ sung cho một người (bảng profile_modules) */
+export async function setModuleGrants(_: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await guard([...ADMIN]);
+  if (isErr(ctx)) return ctx;
+  const id = z.string().uuid().safeParse(String(fd.get("profile_id") ?? ""));
+  if (!id.success) return { error: "Tài khoản không hợp lệ." };
+  const allowed = new Set<string>(GRANTABLE_MODULES.map((m) => m.key));
+  const wanted = Array.from(new Set(fd.getAll("module").map(String))).filter((m) => allowed.has(m));
+  const { error: delErr } = await ctx.supabase.from("profile_modules").delete().eq("profile_id", id.data);
+  if (delErr) return { error: dbError(delErr) };
+  if (wanted.length) {
+    const { error } = await ctx.supabase.from("profile_modules").insert(wanted.map((module) => ({ profile_id: id.data, module })));
+    if (error) return { error: dbError(error) };
+  }
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Đã lưu thẻ menu." };
 }

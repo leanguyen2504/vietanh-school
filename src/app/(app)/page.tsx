@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Bell, BookOpen, ClipboardCheck, GraduationCap, ListChecks, UserSquare2 } from "lucide-react";
 import { redirect } from "next/navigation";
-import { requireModule } from "@/lib/auth";
+import { ctxCanSee, requireModule } from "@/lib/auth";
 import { can, PERMS, ROLE_LABELS } from "@/lib/roles";
 import { addDays, fmtDate, fmtDateTime, todayVN } from "@/lib/format";
 import { ATT_SESSION } from "@/lib/labels";
@@ -13,6 +13,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
   if (ctx.role === "owner") redirect(sp.denied ? "/owner?denied=1" : "/owner");
   const { supabase, year, role } = ctx;
   const today = todayVN();
+  const see = (m: Parameters<typeof ctxCanSee>[1]) => ctxCanSee(ctx, m);
 
   if (!year) {
     return (
@@ -63,17 +64,17 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {firstError && <div className="mb-4"><Alert tone="danger">Một phần số liệu không tải được: {firstError.message}. Hãy tải lại trang.</Alert></div>}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
-        <StatCard label="Học sinh" value={totalStudents} hint="Đang ghi danh" icon={<GraduationCap className="h-5 w-5" />} href={can(role, PERMS.manageStudents) || role === "teacher" || role === "head" ? "/students" : undefined} />
-        <StatCard label="Lớp học" value={classes.length} icon={<BookOpen className="h-5 w-5" />} href="/classes" />
-        <StatCard label="Nhân sự" value={staffCount.count ?? 0} hint="Đang làm việc" icon={<UserSquare2 className="h-5 w-5" />} href="/staff" />
-        <StatCard label="Chuyên cần hôm nay" value={recorded ? `${Math.round((present / recorded) * 100)}%` : "—"} hint={`${attRows.length - notDone.length}/${attRows.length} lớp đã xác nhận`} icon={<ClipboardCheck className="h-5 w-5" />} href={role === "board" ? "/reports" : "/attendance"} />
+        <StatCard label="Học sinh" value={totalStudents} hint="Đang ghi danh" icon={<GraduationCap className="h-5 w-5" />} href={see("students") ? "/students" : undefined} />
+        <StatCard label="Lớp học" value={classes.length} icon={<BookOpen className="h-5 w-5" />} href={see("classes") ? "/classes" : undefined} />
+        <StatCard label="Nhân sự" value={staffCount.count ?? 0} hint="Đang làm việc" icon={<UserSquare2 className="h-5 w-5" />} href={see("staff") ? "/staff" : undefined} />
+        <StatCard label="Chuyên cần hôm nay" value={recorded ? `${Math.round((present / recorded) * 100)}%` : "—"} hint={`${attRows.length - notDone.length}/${attRows.length} lớp đã xác nhận`} icon={<ClipboardCheck className="h-5 w-5" />} href={see("attendance") ? "/attendance" : see("reports") ? "/reports" : undefined} />
         <StatCard label="Thông báo mới" value={anns.data?.length ?? 0} hint="7 ngày qua" icon={<Bell className="h-5 w-5" />} href="/announcements" />
         <StatCard label="Việc sắp đến hạn" value={myTasks.data?.length ?? 0} hint={overdue.length ? `${overdue.length} việc quá hạn` : "Trong 7 ngày tới"} icon={<ListChecks className="h-5 w-5" />} href="/tasks" />
       </div>
 
       <h2 className="mb-3 mt-8 text-lg font-semibold">Việc cần chú ý</h2>
       <div className="grid gap-4 lg:grid-cols-2">
-        {role !== "board" && role !== "health" && (
+        {see("attendance") && role !== "board" && (
           <Card title={`Lớp chưa hoàn tất điểm danh hôm nay (${notDone.length})`} actions={<Link className="link text-sm" href="/attendance">Điểm danh</Link>}>
             {notDone.length === 0 ? (
               <p className="text-sm text-muted">Tất cả các lớp trong phạm vi của bạn đã xác nhận điểm danh.</p>
@@ -108,7 +109,7 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
           </Card>
         )}
 
-        {can(role, PERMS.manageStudents) && (
+        {can(role, PERMS.manageStudents) && see("students") && (
           <Card title={`Hồ sơ học sinh thiếu thông tin (${incomplete.length})`}>
             {incomplete.length === 0 ? <p className="text-sm text-muted">Không có hồ sơ thiếu ngày sinh hoặc người giám hộ.</p> : (
               <ul className="space-y-1 text-sm">

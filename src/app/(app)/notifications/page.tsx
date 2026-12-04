@@ -1,8 +1,8 @@
 import Link from "next/link";
 import clsx from "clsx";
-import { getCtx } from "@/lib/auth";
+import { ctxCanSee, getCtx } from "@/lib/auth";
 import { fmtDateTime } from "@/lib/format";
-import { Card, EmptyState, PageHeader } from "@/components/ui";
+import { Card, EmptyState, NoticeSwitch, PageHeader } from "@/components/ui";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { markAllRead } from "./actions";
 
@@ -18,8 +18,9 @@ export default async function NotificationsPage() {
   const unread = list.filter((n) => !n.read_at).length;
   return (
     <>
+      <NoticeSwitch active="mine" showBoard={ctxCanSee(ctx, "announcements")} />
       <PageHeader
-        title="Thông báo hệ thống"
+        title="Thông báo của tôi"
         description="Thông báo tự động khi có thay đổi liên quan đến bạn (100 thông báo gần nhất). Chưa gửi qua email hay Zalo."
         actions={unread > 0 && <ActionForm action={markAllRead}><SubmitButton variant="secondary" pendingText="Đang cập nhật…">Đánh dấu đã đọc tất cả</SubmitButton></ActionForm>}
       />

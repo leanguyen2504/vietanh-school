@@ -160,3 +160,19 @@ Quyền vào mục Tuyển sinh **không theo vai trò** mà do Chủ đầu tư
 - Người duyệt nhận thông báo ở chuông thông báo; mục "Trình duyệt văn bản" trên menu có số văn bản đang chờ mình duyệt. Người gửi được báo mỗi khi văn bản qua một cấp, bị trả lại hoặc có kết quả.
 - Văn bản: ưu tiên **dán đường link** (Google Drive / Docs). Có thể đính kèm **1 tệp nhỏ** (PDF, Word, Excel, tối đa 3 MB) lưu trong kho riêng tư `documents/approvals/`. Thay tệp khi gửi lại hoặc xóa văn bản đã rút lại thì tệp cũ bị xóa để tiết kiệm dung lượng.
 - Ai xem được: người gửi; Tổ trưởng của tổ người gửi (khi văn bản có qua cấp Tổ trưởng); Ban Giám hiệu và Chủ đầu tư. Mọi thao tác ghi đi qua hàm trong database.
+
+## Thẻ menu theo tổ / bộ phận (`0015_module_grants.sql`)
+
+Thanh menu bên trái chỉ hiện thẻ liên quan tới bộ phận của từng người; thẻ bị ẩn thì trang và thao tác tương ứng cũng bị chặn.
+
+- **Thấy tất cả** (theo vai trò): Quản trị hệ thống, Chủ đầu tư, Ban Giám hiệu, Hội đồng trường.
+- **Thanh trên cùng (ai cũng thấy)**: Trợ lý tra cứu, Tin nhắn, chuông Thông báo (gồm "Thông báo của tôi" và "Bảng tin nhà trường"). Các mục này không lặp lại ở menu bên trái.
+- **Thẻ chung ở menu trái**: Tổng quan, Lịch công tác, Công việc, Trình duyệt văn bản, Tài liệu.
+- **Giáo viên / tổ chuyên môn** (TH, THCS, NT): thêm Học sinh, Lớp học, Nhân sự, Điểm danh, Báo cáo (Báo cáo chỉ Tổ trưởng).
+- **Tổ Văn phòng** (VP): thêm Học sinh, Lớp học, Nhân sự, Điểm danh, Báo cáo.
+- **Bếp / bán trú / y tế** (BTB, vai trò Nhân viên y tế / bán trú): thêm Thực đơn.
+- **Kế toán** (vai trò Kế toán): thêm Tài chính.
+- **Tuyển sinh**: chỉ Chủ đầu tư và đội tuyển sinh (như cũ).
+- **Truyền thông, Tuyển dụng** và thẻ khác: Quản trị viên bật cho từng người ở **Cấu hình → Thẻ menu theo bộ phận**. Migration bật sẵn hai thẻ này cho nhân viên văn phòng làm Marketing / Truyền thông / Tuyển sinh.
+
+Ma trận nằm ở `src/lib/roles.ts` (`UNIT_MODULES`, `DEPARTMENT_UNITS`). Tổ mới có mã chưa có trong danh sách thì xếp theo vai trò.

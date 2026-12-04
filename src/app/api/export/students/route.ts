@@ -1,5 +1,5 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getCtx } from "@/lib/auth";
+import { ctxCanSee, getCtx } from "@/lib/auth";
 import { can, PERMS } from "@/lib/roles";
 import { cleanSearch } from "@/lib/queries";
 import { toCSV } from "@/lib/format";
@@ -7,7 +7,7 @@ import { GENDER, STUDENT_STATUS } from "@/lib/labels";
 
 export async function GET(req: NextRequest) {
   const ctx = await getCtx();
-  if (!can(ctx.role, PERMS.exportPersonal)) return NextResponse.json({ error: "Không có quyền xuất dữ liệu" }, { status: 403 });
+  if (!can(ctx.role, PERMS.exportPersonal) || !ctxCanSee(ctx, "students")) return NextResponse.json({ error: "Không có quyền xuất dữ liệu" }, { status: 403 });
   if (!ctx.year) return NextResponse.json({ error: "Chưa có năm học" }, { status: 400 });
   const sp = req.nextUrl.searchParams;
   let q = ctx.supabase

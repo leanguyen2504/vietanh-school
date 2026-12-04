@@ -1,12 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getCtx } from "@/lib/auth";
-import { can, MODULE_ACCESS } from "@/lib/roles";
+import { ctxCanSee, getCtx } from "@/lib/auth";
 import { toCSV, todayVN } from "@/lib/format";
 import { TASK_STATUS } from "@/lib/labels";
 
 export async function GET(req: NextRequest) {
   const ctx = await getCtx();
-  if (!can(ctx.role, MODULE_ACCESS.reports)) return NextResponse.json({ error: "Không có quyền" }, { status: 403 });
+  if (!ctxCanSee(ctx, "reports")) return NextResponse.json({ error: "Không có quyền" }, { status: 403 });
   if (!ctx.year) return NextResponse.json({ error: "Chưa có năm học" }, { status: 400 });
   const type = req.nextUrl.searchParams.get("type");
   let csv = "";

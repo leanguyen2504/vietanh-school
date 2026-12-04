@@ -13,7 +13,7 @@ export default async function AssistantPage() {
         title="Trợ lý tra cứu"
         description="Hỏi nhanh về công việc, lịch, tuyển sinh, học sinh... Trợ lý tự tổng hợp từ dữ liệu bạn được phép xem và không thay đổi gì trên web."
       />
-      <AssistantChat firstName={ctx.fullName.split(" ").pop() ?? ctx.fullName} groups={suggestionsFor(ctx.role, !!ctx.admissionsRole)} />
+      <AssistantChat firstName={ctx.fullName.split(" ").pop() ?? ctx.fullName} groups={suggestionsFor({ role: ctx.role, unit: ctx.unit, grants: ctx.moduleGrants, admissionsRole: ctx.admissionsRole })} />
     </>
   );
 }

@@ -76,3 +76,88 @@ export const PERMS = {
   /** Quản lý kế hoạch đăng bài website trường */
   manageWebsite: ["admin", "principal", "office"] as AppRole[],
 };
+
+// ---------------------------------------------------------------------
+// Thẻ menu theo tổ / bộ phận
+// ---------------------------------------------------------------------
+// Vai trò (MODULE_ACCESS) quyết định người đó ĐƯỢC PHÉP dùng mục nào.
+// Tổ / bộ phận quyết định họ CẦN thấy mục nào: thẻ không liên quan sẽ bị ẩn khỏi menu
+// và trang tương ứng cũng bị chặn (requireModule / guardModule).
+
+/** Lãnh đạo thấy mọi thẻ vai trò cho phép, không lọc theo bộ phận */
+export const LEADER_ROLES: AppRole[] = ["admin", "owner", "principal", "board"];
+
+/** Thẻ chung: mọi cán bộ đều thấy */
+export const COMMON_MODULES: ModuleKey[] = [
+  "dashboard", "assistant", "chat", "events", "announcements", "tasks", "approvals", "documents", "search",
+];
+
+export type WorkUnit = "teaching" | "office" | "kitchen" | "accounting";
+
+export const UNIT_LABELS: Record<WorkUnit, string> = {
+  teaching: "Giáo viên / tổ chuyên môn",
+  office: "Tổ Văn phòng",
+  kitchen: "Bếp / bán trú / y tế",
+  accounting: "Kế toán",
+};
+
+/** Thẻ riêng của từng nhóm bộ phận (cộng thêm vào thẻ chung) */
+export const UNIT_MODULES: Record<WorkUnit, ModuleKey[]> = {
+  teaching: ["students", "classes", "staff", "attendance", "reports"],
+  office: ["students", "classes", "staff", "attendance", "reports"],
+  kitchen: ["menus"],
+  accounting: ["finance"],
+};
+
+/** Mã tổ / bộ phận → nhóm. Tổ mới chưa có trong danh sách thì xếp theo vai trò. */
+export const DEPARTMENT_UNITS: Record<string, WorkUnit> = {
+  TH: "teaching",
+  THCS: "teaching",
+  THPT: "teaching",
+  NT: "teaching",
+  VP: "office",
+  BTB: "kitchen",
+  KT: "accounting",
+};
+
+/** Thẻ có thể bật thêm cho từng người (bảng profile_modules) */
+export const GRANTABLE_MODULES: { key: ModuleKey; label: string }[] = [
+  { key: "website", label: "Truyền thông" },
+  { key: "recruitment", label: "Tuyển dụng" },
+  { key: "menus", label: "Thực đơn" },
+  { key: "students", label: "Học sinh" },
+  { key: "classes", label: "Lớp học" },
+  { key: "staff", label: "Nhân sự" },
+  { key: "attendance", label: "Điểm danh" },
+  { key: "reports", label: "Báo cáo" },
+];
+
+/** Nhóm bộ phận của một người: Kế toán và Y tế/bán trú theo vai trò, còn lại theo tổ, thiếu tổ thì theo vai trò */
+export function workUnit(role: AppRole | null | undefined, departmentCode: string | null | undefined): WorkUnit | null {
+  if (role === "accountant") return "accounting";
+  if (role === "health") return "kitchen";
+  const byDept = departmentCode ? DEPARTMENT_UNITS[departmentCode.toUpperCase()] : undefined;
+  if (byDept) return byDept;
+  if (role === "teacher" || role === "head") return "teaching";
+  if (role === "office") return "office";
+  return null;
+}
+
+export type Visibility = {
+  role: AppRole;
+  unit: WorkUnit | null;
+  /** Thẻ bổ sung theo người */
+  grants: string[];
+  /** Quyền trong mục Tuyển sinh (đội tuyển sinh) */
+  admissionsRole?: string | null;
+};
+
+/** Người này có thấy / vào được mục m không */
+export function canSee(v: Visibility, m: ModuleKey): boolean {
+  if (m === "admissions") return !!v.admissionsRole;
+  if (!can(v.role, MODULE_ACCESS[m])) return false;
+  if (LEADER_ROLES.includes(v.role)) return true;
+  if (COMMON_MODULES.includes(m)) return true;
+  if (v.unit && UNIT_MODULES[v.unit].includes(m)) return true;
+  return v.grants.includes(m);
+}

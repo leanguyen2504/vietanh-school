@@ -1,4 +1,4 @@
-import { can, MODULE_ACCESS, type AppRole, type ModuleKey } from "@/lib/roles";
+import { canSee, type ModuleKey, type Visibility } from "@/lib/roles";
 
 /** Câu hỏi gợi ý sẵn, nhóm theo chủ đề. Chỉ hiện nhóm thuộc mục mà người dùng được vào. */
 export type SuggestionGroup = { title: string; questions: string[] };
@@ -103,8 +103,8 @@ const GROUPS: { title: string; module: ModuleKey | "admissions"; questions: stri
   },
 ];
 
-export function suggestionsFor(role: AppRole, hasAdmissions: boolean): SuggestionGroup[] {
-  return GROUPS.filter((g) => (g.module === "admissions" ? hasAdmissions : can(role, MODULE_ACCESS[g.module]))).map(({ title, questions }) => ({
+export function suggestionsFor(v: Visibility): SuggestionGroup[] {
+  return GROUPS.filter((g) => canSee(v, g.module)).map(({ title, questions }) => ({
     title,
     questions,
   }));

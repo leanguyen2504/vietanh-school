@@ -1,12 +1,11 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { getCtx } from "@/lib/auth";
-import { can, MODULE_ACCESS } from "@/lib/roles";
+import { ctxCanSee, getCtx } from "@/lib/auth";
 import { toCSV } from "@/lib/format";
 import { FIN_STATUS } from "@/lib/finance";
 
 export async function GET(req: NextRequest) {
   const ctx = await getCtx();
-  if (!can(ctx.role, MODULE_ACCESS.finance)) return NextResponse.json({ error: "Không có quyền" }, { status: 403 });
+  if (!ctxCanSee(ctx, "finance")) return NextResponse.json({ error: "Không có quyền" }, { status: 403 });
   const from = req.nextUrl.searchParams.get("from") ?? "";
   const to = req.nextUrl.searchParams.get("to") ?? "";
   if (!/^\d{4}-\d{2}-\d{2}$/.test(from) || !/^\d{4}-\d{2}-\d{2}$/.test(to)) return NextResponse.json({ error: "Khoảng thời gian không hợp lệ" }, { status: 400 });
