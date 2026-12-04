@@ -1,4 +1,4 @@
-# Cổng quản trị nội bộ — Trường Tiểu học & THCS Việt Anh (MVP)
+# Cổng quản trị nội bộ — Trường Tiểu học & THCS Việt-Anh (MVP)
 
 Hệ thống quản trị nội bộ: năm học, lớp, học sinh, nhân sự, điểm danh, thông báo, lịch công tác, công việc, tài liệu, thực đơn và báo cáo — phân quyền theo vai trò và phạm vi dữ liệu, kiểm tra ở cả server và database (Supabase RLS).
 

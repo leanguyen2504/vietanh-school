@@ -5,8 +5,8 @@ import { PUBLIC_SITE } from "@/lib/admissions";
 import { RegistrationForm } from "./form";
 
 export const metadata: Metadata = {
-  title: "Đăng ký tuyển sinh · Trường Tiểu học & THCS Việt Anh",
-  description: "Đăng ký tư vấn tuyển sinh Trường Tiểu học & THCS Việt Anh, Hải Phòng.",
+  title: "Đăng ký tuyển sinh · Trường Tiểu học & THCS Việt-Anh",
+  description: "Đăng ký tư vấn tuyển sinh Trường Tiểu học & THCS Việt-Anh, Hải Phòng.",
 };
 
 type Opts = { grades: { id: string; name: string; level: string }[]; programs: { id: string; name: string; description: string | null; tuition_note: string | null }[] };
@@ -29,7 +29,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
         <div className="mb-6 flex flex-col items-center text-center">
           <SchoolLogo size={80} />
           <h1 className="mt-3 text-2xl font-semibold text-ink">Đăng ký tuyển sinh</h1>
-          <p className="mt-1 text-muted">Trường Tiểu học & THCS Việt Anh · Hải Phòng</p>
+          <p className="mt-1 text-muted">Trường Tiểu học & THCS Việt-Anh · Hải Phòng</p>
           {referrer && <p className="mt-3 rounded-full bg-brand-soft px-3 py-1 text-sm text-brand-dark">Giới thiệu bởi thầy/cô {referrer}</p>}
         </div>
 

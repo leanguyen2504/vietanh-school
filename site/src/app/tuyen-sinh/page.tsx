@@ -6,7 +6,7 @@ import { admissionOptions, getContent, listPosts, telHref } from "@/lib/site";
 import { RegistrationForm } from "./form";
 
 export const revalidate = 60;
-export const metadata: Metadata = { title: "Tuyển sinh", description: "Thông tin tuyển sinh và đăng ký tư vấn trực tuyến Trường Tiểu học và THCS Việt Anh, Hải Phòng." };
+export const metadata: Metadata = { title: "Tuyển sinh", description: "Thông tin tuyển sinh và đăng ký tư vấn trực tuyến Trường Tiểu học và THCS Việt-Anh, Hải Phòng." };
 
 export default async function AdmissionsPage() {
   const [c, o, posts] = await Promise.all([getContent(), admissionOptions(), listPosts("Tuyển sinh", 6)]);
