@@ -5,8 +5,8 @@ import { ROLE_LABELS } from "@/lib/roles";
 import { todayVN, addDays, mondayOf } from "@/lib/format";
 import { toolsFor } from "./tools";
 
-/** Mô hình mặc định; đổi bằng biến môi trường AI_MODEL (vd claude-haiku-5-5 cho rẻ hơn). */
-export const AI_MODEL = process.env.AI_MODEL || "claude-opus-5-5";
+/** Mô hình mặc định: Haiku 5.5 (rẻ nhất). Đổi bằng biến môi trường AI_MODEL (vd claude-opus-5-5 cho thông minh hơn). */
+export const AI_MODEL = process.env.AI_MODEL || "claude-haiku-5-5";
 const MAX_ROUNDS = 6;
 
 export type Turn = { role: "user" | "assistant"; text: string };

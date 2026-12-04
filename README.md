@@ -35,7 +35,7 @@ supabase/seed         Dữ liệu demo + script xóa demo
 | `NEXT_PUBLIC_SITE_URL` | Nên có | URL website, dùng cho liên kết đặt lại mật khẩu / lời mời |
 | `SUPABASE_SERVICE_ROLE_KEY` | Không | Chỉ để gửi lời mời tài khoản từ trang Cấu hình. Chỉ đặt ở server, không commit |
 | `ANTHROPIC_API_KEY` | Không | Bật mục **Trợ lý AI**. Khóa Claude API (platform.claude.com → API Keys). Chỉ đặt ở server |
-| `AI_MODEL` | Không | Mặc định `claude-opus-5-5`; đặt `claude-haiku-5-5` để rẻ hơn nhiều |
+| `AI_MODEL` | Không | Mặc định `claude-haiku-5-5` (rẻ nhất); đặt `claude-opus-5-5` nếu cần trả lời câu phức tạp tốt hơn |
 | `AI_DAILY_LIMIT_PER_USER` / `AI_DAILY_LIMIT_SCHOOL` | Không | Số câu hỏi tối đa mỗi người / toàn trường mỗi ngày (mặc định 20 / 300) |
 
 4. Trong Supabase → Authentication → URL Configuration: đặt **Site URL** và thêm `https://<domain>/auth/callback` vào Redirect URLs.
