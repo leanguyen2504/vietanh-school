@@ -25,7 +25,13 @@ export function AssistantChat({ firstName, groups }: { firstName: string; groups
     setMsgs((m) => [...m, { role: "user", text: question }]);
     setInput("");
     start(async () => {
-      const res = await askAssistant(question).catch(() => ({ ok: false as const, error: "Mất kết nối, bạn thử lại nhé." }));
+      const res = await askAssistant(question).catch((e: unknown) => {
+        console.error("assistant", e);
+        const detail = e instanceof Error ? e.message : "";
+        // Web vừa cập nhật phiên bản mới: trang đang mở là bản cũ, cần tải lại
+        if (/Server Action|failed-to-find|not found/i.test(detail)) return { ok: false as const, error: "Web vừa được cập nhật. Bạn tải lại trang (F5) rồi hỏi lại nhé." };
+        return { ok: false as const, error: `Không gửi được câu hỏi, bạn thử lại nhé.${detail ? ` (Chi tiết: ${detail.slice(0, 200)})` : ""}` };
+      });
       setMsgs((m) => [...m, res.ok ? { role: "bot", answer: res.answer } : { role: "error", text: res.error }]);
     });
   };
