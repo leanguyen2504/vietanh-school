@@ -23,6 +23,7 @@ const NAV: { key: ModuleKey; href: string; label: string }[] = [
   { key: "documents", href: "/documents", label: "Tài liệu" },
   { key: "menus", href: "/menus", label: "Thực đơn" },
   { key: "website", href: "/website", label: "Website trường" },
+  { key: "recruitment", href: "/recruitment", label: "Tuyển dụng" },
   { key: "finance", href: "/finance", label: "Tài chính" },
   { key: "reports", href: "/reports", label: "Báo cáo" },
   { key: "settings", href: "/settings", label: "Cấu hình" },
