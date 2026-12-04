@@ -16,7 +16,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
 export type ModuleKey =
   | "dashboard" | "students" | "classes" | "staff" | "attendance" | "events" | "announcements"
   | "tasks" | "documents" | "menus" | "reports" | "settings" | "finance" | "owner" | "search"
-  | "admissions" | "website" | "chat";
+  | "admissions" | "website" | "chat" | "assistant";
 
 /** Module hiển thị theo vai trò. Chủ đầu tư có mọi quyền của Ban Giám hiệu (xem hàm can). Quyền thật được kiểm tra ở database (RLS) và server action. */
 export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
@@ -40,6 +40,8 @@ export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
   website: ["admin", "principal", "head", "teacher", "office"],
   /** Tin nhắn nội bộ: mọi cán bộ (Chủ đầu tư có qua quyền BGH) */
   chat: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
+  /** Trợ lý tra cứu nhanh (trả lời tự động, không dùng AI): mọi cán bộ; chỉ đọc bằng phiên của người hỏi nên RLS vẫn quyết định họ thấy gì */
+  assistant: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
 };
 
 /** Chủ đầu tư được coi như Ban Giám hiệu ở mọi chỗ kiểm tra quyền (giống hàm app.is_role trong database). */
