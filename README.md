@@ -52,6 +52,7 @@ Website công khai cho phụ huynh: Trang chủ, Giới thiệu, Tin tức, Tuy�
 - Form đăng ký trên trang Tuyển sinh gửi hồ sơ vào mục Tuyển sinh với nguồn "Website".
 - Cài đặt: chạy `supabase/migrations/0012_public_site.sql` (sau 0011). Triển khai `site/` thành một dự án Vercel riêng (Root Directory = `site`) với `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (khóa publishable), và `NEXT_PUBLIC_SITE_URL` khi có tên miền riêng.
 - Khi đổi tên miền: thêm tên miền vào dự án Vercel của website, đặt `NEXT_PUBLIC_SITE_URL` cho website và `NEXT_PUBLIC_PUBLIC_SITE_URL` cho hệ thống quản trị.
+- Mục **Tuyển dụng** (Quản trị, BGH, Chủ đầu tư, Văn phòng): đăng tin tuyển dụng; tin "Đang tuyển" hiện ở trang `/tuyen-dung` của website, ứng viên nộp hồ sơ qua form (kèm link CV), hồ sơ về mục Tuyển dụng và BGH, Văn phòng nhận thông báo.
 - Cổng thông tin của Sở GD&ĐT Hải Phòng vẫn dùng cho các nội dung công khai bắt buộc.
 
 ## Tài khoản demo

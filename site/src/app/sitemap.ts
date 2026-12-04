@@ -1,13 +1,14 @@
 import type { MetadataRoute } from "next";
-import { listPosts, siteUrl } from "@/lib/site";
+import { listJobs, listPosts, siteUrl } from "@/lib/site";
 
 export const revalidate = 3600;
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = siteUrl();
-  const posts = await listPosts(null, 50);
+  const [posts, jobs] = await Promise.all([listPosts(null, 50), listJobs()]);
   return [
-    ...["", "/gioi-thieu", "/tin-tuc", "/tuyen-sinh", "/lien-he"].map((p) => ({ url: base + p })),
+    ...["", "/gioi-thieu", "/tin-tuc", "/tuyen-sinh", "/tuyen-dung", "/lien-he"].map((p) => ({ url: base + p })),
     ...posts.map((p) => ({ url: `${base}/tin-tuc/${p.slug}`, lastModified: p.published_at })),
+    ...jobs.map((j) => ({ url: `${base}/tuyen-dung/${j.slug}`, lastModified: j.published_at })),
   ];
 }

@@ -5,6 +5,7 @@ import { z } from "zod";
 import { dbError, guard, isErr, type ActionState } from "@/lib/auth";
 import { can, MODULE_ACCESS, PERMS } from "@/lib/roles";
 import { PUBLIC_SITE } from "@/lib/admissions";
+import { makeSlug } from "@/lib/slug";
 import { SITE_CONTENT_KEYS } from "./content-keys";
 
 const Schema = z.object({
@@ -20,13 +21,6 @@ const Schema = z.object({
   assignee_id: z.string().optional().transform((v) => (v && /^[0-9a-f-]{36}$/i.test(v) ? v : null)),
   pinned: z.string().optional().transform((v) => v === "on"),
 });
-
-/** Tạo đường dẫn bài từ tiêu đề: "Lễ khai giảng 2026" -> "le-khai-giang-2026-ab12" */
-function makeSlug(title: string) {
-  const base = title.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[đĐ]/g, "d").toLowerCase()
-    .replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 80).replace(/-+$/, "");
-  return `${base || "bai-viet"}-${crypto.randomUUID().slice(0, 4)}`;
-}
 
 function revalidate() {
   revalidatePath("/website");

@@ -1,0 +1,8 @@
+export const JOB_CATEGORIES = ["Giáo viên", "Nhân viên văn phòng", "Kế toán", "Y tế / Bán trú", "Bếp ăn / Phụ bếp", "Bảo vệ", "Lao công / Vệ sinh", "Khác"];
+export const JOB_TYPES = ["Toàn thời gian", "Bán thời gian", "Thời vụ", "Thỉnh giảng"];
+export const JOB_STATUS: Record<string, string> = { draft: "Bản nháp", open: "Đang tuyển", closed: "Đã đóng" };
+export const JOB_STATUS_TONE: Record<string, any> = { draft: "neutral", open: "success", closed: "warning" };
+export const APP_STATUS: Record<string, string> = {
+  new: "Mới nhận", contacted: "Đã liên hệ", interview: "Hẹn phỏng vấn", hired: "Đã tuyển", rejected: "Không phù hợp",
+};
+export const APP_STATUS_TONE: Record<string, any> = { new: "brand", contacted: "info", interview: "warning", hired: "success", rejected: "neutral" };

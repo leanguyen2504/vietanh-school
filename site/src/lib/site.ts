@@ -99,3 +99,37 @@ export function fmtDate(iso: string | null | undefined) {
 export function telHref(phone: string) {
   return "tel:" + phone.replace(/[^0-9+]/g, "");
 }
+
+export type JobSummary = {
+  slug: string; title: string; category: string; quantity: number | null; employment_type: string | null;
+  salary: string | null; work_location: string | null; deadline: string | null; published_at: string;
+};
+export type Job = JobSummary & {
+  description: string | null; requirements: string | null; benefits: string | null; how_to_apply: string | null; is_open: boolean;
+};
+
+export async function listJobs(): Promise<JobSummary[]> {
+  try {
+    const { data, error } = await db().rpc("site_jobs");
+    if (error) return [];
+    return (data ?? []) as JobSummary[];
+  } catch {
+    return [];
+  }
+}
+
+export const getJob = cache(async (slug: string): Promise<Job | null> => {
+  try {
+    const { data } = await db().rpc("site_job", { p_slug: slug });
+    return ((data ?? [])[0] as Job) ?? null;
+  } catch {
+    return null;
+  }
+});
+
+/** Ngày dạng YYYY-MM-DD -> dd/mm/yyyy */
+export function fmtDay(d: string | null | undefined) {
+  if (!d) return "";
+  const [y, m, day] = d.slice(0, 10).split("-");
+  return `${day}/${m}/${y}`;
+}

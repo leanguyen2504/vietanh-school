@@ -6,6 +6,7 @@ export const NAV = [
   { href: "/gioi-thieu", label: "Giới thiệu" },
   { href: "/tin-tuc", label: "Tin tức" },
   { href: "/tuyen-sinh", label: "Tuyển sinh" },
+  { href: "/tuyen-dung", label: "Tuyển dụng" },
   { href: "/lien-he", label: "Liên hệ" },
 ];
 
@@ -29,13 +30,13 @@ export function Header({ c }: { c: SiteContent }) {
             <span className="block text-xs text-muted">Hải Phòng</span>
           </span>
         </Link>
-        <nav className="hidden items-center gap-1 md:flex">
+        <nav className="hidden items-center gap-1 lg:flex">
           {NAV.map((n) => (
             <Link key={n.href} href={n.href} className="rounded-full px-3 py-2 text-sm font-medium text-ink hover:bg-brand-soft hover:text-brand-dark">{n.label}</Link>
           ))}
           <Link href="/tuyen-sinh#dang-ky" className="btn btn-primary ml-2">Đăng ký tư vấn</Link>
         </nav>
-        <details className="relative md:hidden">
+        <details className="relative lg:hidden">
           <summary className="list-none rounded-lg border border-line px-3 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">Menu</summary>
           <div className="absolute right-0 mt-2 w-56 rounded-xl border border-line bg-white p-2 shadow-lg">
             {NAV.map((n) => (
