@@ -68,7 +68,7 @@ export default async function WebsitePage({ searchParams }: { searchParams: Prom
   return (
     <>
       <PageHeader
-        title="Website trường"
+        title="Truyền thông"
         description="Soạn và đăng tin tức, thông báo, tuyển sinh lên website của trường; sửa nội dung các trang Giới thiệu, Tuyển sinh, Liên hệ."
         actions={<>
           <a href={SCHOOL_SITE} target="_blank" rel="noreferrer" className={btn("secondary")}><ExternalLink className="h-4 w-4" /> Cổng thông tin của Sở</a>

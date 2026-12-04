@@ -47,7 +47,7 @@ npm run dev     # http://localhost:3000
 
 Website công khai cho phụ huynh: Trang chủ, Giới thiệu, Tin tức, Tuyển sinh (kèm form đăng ký), Liên hệ. Dùng chung database Supabase với hệ thống quản trị.
 
-- Cán bộ soạn bài trong mục **Website trường** của hệ thống quản trị. Bài ở trạng thái "Đã đăng" hiện trên website sau khoảng 1 phút. Chỉ Quản trị, BGH (và Chủ đầu tư), Văn phòng được đăng; người khác gửi "Chờ duyệt".
+- Cán bộ soạn bài trong mục **Truyền thông** của hệ thống quản trị. Bài ở trạng thái "Đã đăng" hiện trên website sau khoảng 1 phút. Chỉ Quản trị, BGH (và Chủ đầu tư), Văn phòng được đăng; người khác gửi "Chờ duyệt".
 - Nội dung trang Giới thiệu, Tuyển sinh, Liên hệ, ảnh nền trang chủ sửa ở cùng mục, phần "Nội dung các trang trên website".
 - Form đăng ký trên trang Tuyển sinh gửi hồ sơ vào mục Tuyển sinh với nguồn "Website".
 - Cài đặt: chạy `supabase/migrations/0012_public_site.sql` (sau 0011). Triển khai `site/` thành một dự án Vercel riêng (Root Directory = `site`) với `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (khóa publishable), và `NEXT_PUBLIC_SITE_URL` khi có tên miền riêng.
@@ -125,7 +125,7 @@ Vercel: import repo, thêm các biến môi trường ở trên, deploy. Sau đ�
 7. THPT có cần bật ngay không?
 8. Logo và mã màu chính thức; chính sách sao lưu và thời hạn lưu hồ sơ.
 
-### Tuyển sinh (`/admissions`) và Website trường (`/website`)
+### Tuyển sinh (`/admissions`) và Truyền thông (`/website`)
 
 Website chính của trường (th-thcsvietanh.haiphong.edu.vn) là Cổng thông tin do Sở GD&ĐT Hải Phòng cung cấp, không có API để đăng bài. Web nội bộ vì vậy chỉ: lên kế hoạch bài đăng, mở nhanh trang quản trị của Sở để đăng, đọc danh sách bài mới nhất từ website, và cung cấp **link đăng ký tuyển sinh** (`/dang-ky`, không cần đăng nhập) để gắn lên website / fanpage. Mỗi cán bộ có link giới thiệu riêng `/dang-ky?ref=<mã>`: phụ huynh đăng ký qua link đó thì hồ sơ tự ghi người giới thiệu.
 
