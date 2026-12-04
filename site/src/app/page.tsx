@@ -1,16 +1,19 @@
 import Link from "next/link";
 import { PostCard } from "@/components/post-card";
-import { getContent, listPosts, telHref } from "@/lib/site";
+import { fmtDay, getContent, listJobs, listPosts, telHref } from "@/lib/site";
 
 export const revalidate = 60;
 
 export default async function Home() {
-  const [c, posts, notices, admissions] = await Promise.all([
+  const [c, posts, notices, admissions, jobs] = await Promise.all([
     getContent(),
     listPosts(null, 7),
     listPosts("Thông báo", 5),
     listPosts("Tuyển sinh", 3),
+    listJobs(),
   ]);
+  // Mục tuyển dụng chỉ hiện khi có tin đang tuyển hoặc nhà trường đã ghi dòng thông báo tuyển dụng
+  const hiring = jobs.length > 0 || !!c.recruitment_banner;
   const pinned = posts.filter((p) => p.pinned);
   const featured = [...pinned, ...posts.filter((p) => !p.pinned)].slice(0, 6);
 
@@ -30,9 +33,29 @@ export default async function Home() {
         </div>
       </section>
 
+      <section className="border-t border-white/15 bg-navy text-white">
+        <div className={`container-x grid md:gap-10 ${hiring ? "md:grid-cols-2" : ""}`}>
+          <Highlight
+            href="/tuyen-sinh#dang-ky"
+            tag="Tuyển sinh"
+            text={c.admissions_banner || "Nhà trường đang nhận đăng ký tư vấn tuyển sinh năm học mới"}
+            cta="Đăng ký tư vấn"
+          />
+          {hiring && (
+            <Highlight
+              href="/tuyen-dung"
+              tag="Tuyển dụng"
+              text={c.recruitment_banner || `Nhà trường đang tuyển ${jobs.length} vị trí, mời quý thầy cô ứng tuyển`}
+              cta="Xem vị trí và ứng tuyển"
+            />
+          )}
+        </div>
+      </section>
+
       <section className="border-b border-line bg-brand-soft">
-        <div className="container-x grid gap-4 py-6 sm:grid-cols-3">
+        <div className="container-x grid gap-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
           <QuickLink href="/tuyen-sinh" title="Tuyển sinh" text="Thông tin tuyển sinh và đăng ký tư vấn trực tuyến" />
+          <QuickLink href="/tuyen-dung" title="Tuyển dụng" text={hiring ? "Nhà trường đang tuyển giáo viên, ứng tuyển trực tuyến" : "Cơ hội làm việc tại Trường Việt Anh"} />
           <QuickLink href="/tin-tuc?muc=thong-bao" title="Thông báo" text="Thông báo mới nhất của nhà trường tới phụ huynh" />
           <QuickLink href="/lien-he" title="Liên hệ" text={c.phone ? `Hotline ${c.phone}` : "Địa chỉ và cách liên hệ với nhà trường"} />
         </div>
@@ -77,7 +100,48 @@ export default async function Home() {
           </div>
         </div>
       </section>
+
+      {hiring && (
+        <section className="container-x py-12">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <h2 className="section-title">Tuyển dụng giáo viên</h2>
+              <p className="mt-1 text-muted">{c.recruitment_banner || "Cùng đồng hành với Trường Việt Anh"}</p>
+            </div>
+            <Link href="/tuyen-dung" className="link shrink-0 text-sm font-medium">Xem tất cả</Link>
+          </div>
+          {jobs.length ? (
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {jobs.slice(0, 6).map((j) => (
+                <Link key={j.slug} href={`/tuyen-dung/${j.slug}`} className="group rounded-2xl border border-line p-5 transition hover:border-brand hover:shadow-md">
+                  <p className="text-xs font-semibold uppercase tracking-wide text-brand-dark">{j.category}</p>
+                  <h3 className="mt-1 font-semibold text-navy group-hover:text-brand-dark">{j.title}</h3>
+                  <p className="mt-2 text-sm text-muted">
+                    {[j.quantity ? `${j.quantity} người` : null, j.employment_type, j.deadline ? `Hạn nộp ${fmtDay(j.deadline)}` : null].filter(Boolean).join(" · ")}
+                  </p>
+                  <span className="mt-3 inline-block text-sm font-semibold text-brand-dark">Ứng tuyển ›</span>
+                </Link>
+              ))}
+            </div>
+          ) : (
+            <p className="rounded-xl border border-dashed border-line bg-page p-6 text-center text-muted">
+              Thông tin chi tiết các vị trí đang được cập nhật.{" "}
+              <Link href="/tuyen-dung" className="link">Xem trang Tuyển dụng</Link>
+            </p>
+          )}
+        </section>
+      )}
     </>
+  );
+}
+
+function Highlight({ href, tag, text, cta }: { href: string; tag: string; text: string; cta: string }) {
+  return (
+    <Link href={href} className="group flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
+      <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">{tag}</span>
+      <span className="min-w-0 flex-1 text-sm text-white/90">{text}</span>
+      <span className="text-sm font-semibold text-brand-soft group-hover:underline">{cta} ›</span>
+    </Link>
   );
 }
 
