@@ -7,7 +7,8 @@ import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { loadPeople } from "../../events/data";
 import { PeoplePicker } from "../../events/people-picker";
 import { addMembers, removeMember, renameGroup } from "../actions";
-import { Conversation, type Msg } from "../conversation";
+import { Conversation } from "../conversation";
+import { MSG_COLS, MSG_COLS_OLD, type Msg } from "../shared";
 
 const PAGE = 50;
 
@@ -15,14 +16,20 @@ export default async function ChatRoomPage({ params }: { params: Promise<{ id: s
   const { id } = await params;
   if (!/^[0-9a-f-]{36}$/.test(id)) notFound();
   const ctx = await requireModule("chat");
-  const [{ data: room }, { data: members }, { data: msgs }, people] = await Promise.all([
+  const latest = (cols: string) => ctx.supabase.from("chat_messages").select(cols).eq("room_id", id)
+    .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(PAGE + 1);
+  const [{ data: room }, { data: members }, latestRes, { data: pins }, people] = await Promise.all([
     ctx.supabase.from("chat_rooms").select("id, kind, name").eq("id", id).maybeSingle(),
     ctx.supabase.from("chat_members").select("profile_id, is_admin, profiles(full_name, email)").eq("room_id", id),
-    ctx.supabase.from("chat_messages").select("id, sender_id, body, created_at").eq("room_id", id)
-      .order("created_at", { ascending: false }).order("id", { ascending: false }).limit(PAGE + 1),
+    latest(MSG_COLS),
+    ctx.supabase.from("chat_messages").select(MSG_COLS).eq("room_id", id).not("pinned_at", "is", null)
+      .order("pinned_at", { ascending: false }).limit(10),
     loadPeople(ctx),
   ]);
   if (!room) notFound();
+  // Chưa chạy 0014_chat_pins.sql: chưa có cột ghim, vẫn hiện tin bình thường
+  const canPin = !latestRes.error;
+  const msgs = canPin ? latestRes.data : (await latest(MSG_COLS_OLD)).data;
 
   const list = ((members ?? []) as any[]).map((m) => ({
     id: m.profile_id as string,
@@ -37,7 +44,7 @@ export default async function ChatRoomPage({ params }: { params: Promise<{ id: s
   const other = list.find((m) => m.id !== ctx.userId);
   const title = isGroup ? room.name : other?.name ?? "Đồng nghiệp";
   const amAdmin = list.some((m) => m.id === ctx.userId && m.isAdmin);
-  const rows = (msgs ?? []) as Msg[];
+  const rows = (msgs ?? []) as unknown as Msg[];
   const hasMore = rows.length > PAGE;
   const initial = rows.slice(0, PAGE).reverse();
   const memberIds = new Set(list.map((m) => m.id));
@@ -90,7 +97,7 @@ export default async function ChatRoomPage({ params }: { params: Promise<{ id: s
           </details>
         )}
       </div>
-      <Conversation key={id} roomId={id} meId={ctx.userId} isGroup={isGroup} names={names} initial={initial} hasMore={hasMore} />
+      <Conversation key={id} roomId={id} meId={ctx.userId} isGroup={isGroup} names={names} initial={initial} pinned={(pins ?? []) as unknown as Msg[]} canPin={canPin} hasMore={hasMore} />
     </section>
   );
 }

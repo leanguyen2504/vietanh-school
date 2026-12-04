@@ -149,4 +149,5 @@ Quyền vào mục Tuyển sinh **không theo vai trò** mà do Chủ đầu tư
 - **Chỉ tin nhắn chữ**, tối đa 2.000 ký tự mỗi tin. Không có ảnh, không có tệp đính kèm.
 - Chỉ thành viên cuộc trò chuyện mới đọc được tin (RLS). Mọi thao tác tạo nhóm, thêm/mời ra, đổi tên đi qua hàm trong database.
 - Tin mới hiện ngay nhờ Supabase Realtime; biểu tượng Tin nhắn trên thanh đầu trang có số tin chưa đọc; có thể bật thông báo của trình duyệt.
+- **Ghim tin nhắn** (`0014_chat_pins.sql`): mọi thành viên ghim / bỏ ghim được, tối đa 10 tin mỗi cuộc trò chuyện, hiện ở thanh đầu khung chat. Tin đã ghim không bị tự xóa.
 - **Tin cũ hơn 6 tháng tự xóa**: lịch `pg_cron` chạy 3 giờ sáng (giờ Việt Nam) mỗi ngày, gọi `app.chat_purge_old()`. Nếu không bật được pg_cron, tin cũ của một cuộc trò chuyện vẫn được dọn mỗi khi có tin mới trong đó. Kiểm tra lịch: `select * from cron.job;`
