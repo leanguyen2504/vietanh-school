@@ -166,7 +166,8 @@ Quyền vào mục Tuyển sinh **không theo vai trò** mà do Chủ đầu tư
 Thanh menu bên trái chỉ hiện thẻ liên quan tới bộ phận của từng người; thẻ bị ẩn thì trang và thao tác tương ứng cũng bị chặn.
 
 - **Thấy tất cả** (theo vai trò): Quản trị hệ thống, Chủ đầu tư, Ban Giám hiệu, Hội đồng trường.
-- **Thẻ chung cho mọi cán bộ**: Tổng quan, Trợ lý tra cứu, Tin nhắn, Lịch công tác, Thông báo, Công việc, Trình duyệt văn bản, Tài liệu.
+- **Thanh trên cùng (ai cũng thấy)**: Trợ lý tra cứu, Tin nhắn, chuông Thông báo (gồm "Thông báo của tôi" và "Bảng tin nhà trường"). Các mục này không lặp lại ở menu bên trái.
+- **Thẻ chung ở menu trái**: Tổng quan, Lịch công tác, Công việc, Trình duyệt văn bản, Tài liệu.
 - **Giáo viên / tổ chuyên môn** (TH, THCS, NT): thêm Học sinh, Lớp học, Nhân sự, Điểm danh, Báo cáo (Báo cáo chỉ Tổ trưởng).
 - **Tổ Văn phòng** (VP): thêm Học sinh, Lớp học, Nhân sự, Điểm danh, Báo cáo.
 - **Bếp / bán trú / y tế** (BTB, vai trò Nhân viên y tế / bán trú): thêm Thực đơn.

@@ -2,6 +2,20 @@ import Link from "next/link";
 import clsx from "clsx";
 import { AlertCircle, CheckCircle2, Inbox, Info, TriangleAlert } from "lucide-react";
 
+/** Chuyển giữa "Thông báo của tôi" (chuông trên thanh đầu trang) và "Bảng tin nhà trường" */
+export function NoticeSwitch({ active, showBoard = true }: { active: "mine" | "board"; showBoard?: boolean }) {
+  const item = (k: "mine" | "board", href: string, label: string) => (
+    <Link href={href} aria-current={active === k ? "page" : undefined}
+      className={clsx("rounded-full px-3 py-1 text-sm font-medium", active === k ? "bg-brand text-white" : "bg-page text-muted hover:text-ink")}>{label}</Link>
+  );
+  return (
+    <div className="mb-3 flex gap-2">
+      {item("mine", "/notifications", "Thông báo của tôi")}
+      {showBoard && item("board", "/announcements", "Bảng tin nhà trường")}
+    </div>
+  );
+}
+
 export function PageHeader({ title, description, actions }: { title: string; description?: string; actions?: React.ReactNode }) {
   return (
     <div className="mb-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">

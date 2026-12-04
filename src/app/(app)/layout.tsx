@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bell, LogOut, Search, UserCircle2 } from "lucide-react";
+import { Bell, LogOut, Search, Sparkles, UserCircle2 } from "lucide-react";
 import { ctxCanSee, getCtx } from "@/lib/auth";
 import { ROLE_LABELS, can, type ModuleKey } from "@/lib/roles";
 import { Sidebar, YearSelect, type NavGroup, type NavItem } from "@/components/nav";
@@ -8,17 +8,15 @@ import { signOut } from "@/app/(auth)/actions";
 import { chooseYear } from "./shell-actions";
 import { ChatBell } from "./chat/chat-bell";
 
+/** Thẻ chung (Trợ lý tra cứu, Tin nhắn, Thông báo) nằm ở thanh trên cùng, không lặp lại ở menu bên trái */
 const NAV: { key: ModuleKey; href: string; label: string }[] = [
   { key: "dashboard", href: "/", label: "Tổng quan" },
-  { key: "assistant", href: "/assistant", label: "Trợ lý tra cứu" },
   { key: "admissions", href: "/admissions", label: "Tuyển sinh" },
   { key: "students", href: "/students", label: "Học sinh" },
   { key: "classes", href: "/classes", label: "Lớp học" },
   { key: "staff", href: "/staff", label: "Nhân sự" },
   { key: "attendance", href: "/attendance", label: "Điểm danh" },
-  { key: "chat", href: "/chat", label: "Tin nhắn" },
   { key: "events", href: "/events", label: "Lịch công tác" },
-  { key: "announcements", href: "/announcements", label: "Thông báo" },
   { key: "tasks", href: "/tasks", label: "Công việc" },
   { key: "approvals", href: "/approvals", label: "Trình duyệt văn bản" },
   { key: "documents", href: "/documents", label: "Tài liệu" },
@@ -35,6 +33,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const isOwner = ctx.role === "owner";
   const readOnly = ctx.year && ctx.year.status !== "active" && ctx.year.status !== "draft";
   const canChat = ctxCanSee(ctx, "chat");
+  const canAssistant = ctxCanSee(ctx, "assistant");
   const canApprove = can(ctx.role, ["head", "principal"]);
   const [{ count: unread }, { data: chatUnread }, { data: approvalInbox }] = await Promise.all([
     ctx.supabase
@@ -57,13 +56,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           highlight: true,
           items: [
             { key: "owner", href: "/owner", label: "Tổng quan điều hành" },
-            { key: "assistant", href: "/assistant", label: "Trợ lý tra cứu" },
             { key: "finance", href: "/finance", label: "Tài chính" },
             { key: "admissions", href: "/admissions", label: "Tuyển sinh" },
             { key: "approvals", href: "/approvals", label: "Trình duyệt văn bản", count: approvalCount },
           ],
         },
-        { title: "Nghiệp vụ nhà trường", items: allowed.filter((i) => i.key !== "dashboard" && i.key !== "finance" && i.key !== "admissions" && i.key !== "assistant" && i.key !== "approvals") },
+        { title: "Nghiệp vụ nhà trường", items: allowed.filter((i) => i.key !== "dashboard" && i.key !== "finance" && i.key !== "admissions" && i.key !== "approvals") },
       ]
     : [{ items: allowed }];
 
@@ -88,8 +86,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </form>
           </div>
           <div className="flex items-center gap-1">
+            {canAssistant && (
+              <Link href="/assistant" className="rounded-lg p-2 text-muted hover:bg-page hover:text-ink" aria-label="Trợ lý tra cứu" title="Trợ lý tra cứu">
+                <Sparkles className="h-5 w-5" aria-hidden />
+              </Link>
+            )}
             {canChat && <ChatBell meId={ctx.userId} initial={typeof chatUnread === "number" ? chatUnread : 0} />}
-            <Link href="/notifications" className="relative rounded-lg p-2 text-muted hover:bg-page hover:text-ink" aria-label={`Thông báo hệ thống${unread ? `, ${unread} chưa đọc` : ""}`}>
+            <Link href="/notifications" className="relative rounded-lg p-2 text-muted hover:bg-page hover:text-ink" aria-label={`Thông báo${unread ? `, ${unread} chưa đọc` : ""}`} title="Thông báo">
               <Bell className="h-5 w-5" aria-hidden />
               {!!unread && (
                 <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">

@@ -6,7 +6,7 @@ import { can, PERMS } from "@/lib/roles";
 import { pageOf, PAGE_SIZE } from "@/lib/queries";
 import { fmtDateTime } from "@/lib/format";
 import { ANN_STATUS, PRIORITY } from "@/lib/labels";
-import { Alert, Badge, ButtonLink, Card, EmptyState, PageHeader, Pagination } from "@/components/ui";
+import { Alert, Badge, ButtonLink, Card, EmptyState, NoticeSwitch, PageHeader, Pagination } from "@/components/ui";
 
 const tone = (s: string) => (s === "published" ? "success" : s === "pending" ? "warning" : s === "scheduled" ? "info" : "neutral") as any;
 
@@ -38,7 +38,8 @@ export default async function Announcements({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PageHeader title="Thông báo" description="Thông báo nội bộ trong hệ thống. Email/SMS/Zalo chưa được tích hợp." actions={compose && <ButtonLink href="/announcements/new"><Plus className="h-4 w-4" /> Soạn thông báo</ButtonLink>} />
+      <NoticeSwitch active="board" />
+      <PageHeader title="Bảng tin nhà trường" description="Thông báo chung của nhà trường. Email/SMS/Zalo chưa được tích hợp." actions={compose && <ButtonLink href="/announcements/new"><Plus className="h-4 w-4" /> Soạn thông báo</ButtonLink>} />
       <div className="mb-4 flex gap-1 overflow-x-auto border-b border-line" role="tablist">
         {tabs.map((t) => (
           <Link key={t.k} href={`?tab=${t.k}`} role="tab" aria-selected={tab === t.k}
