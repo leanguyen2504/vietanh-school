@@ -16,7 +16,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
 export type ModuleKey =
   | "dashboard" | "students" | "classes" | "staff" | "attendance" | "events" | "announcements"
   | "tasks" | "documents" | "menus" | "reports" | "settings" | "finance" | "owner" | "search"
-  | "admissions" | "website" | "chat" | "assistant" | "approvals";
+  | "admissions" | "website" | "chat" | "assistant" | "recruitment" | "approvals";
 
 /** Module hiển thị theo vai trò. Chủ đầu tư có mọi quyền của Ban Giám hiệu (xem hàm can). Quyền thật được kiểm tra ở database (RLS) và server action. */
 export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
@@ -42,6 +42,8 @@ export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
   chat: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
   /** Trợ lý tra cứu nhanh (trả lời tự động, không dùng AI): mọi cán bộ; chỉ đọc bằng phiên của người hỏi nên RLS vẫn quyết định họ thấy gì */
   assistant: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
+  /** Tuyển dụng: đăng tin lên website, xem hồ sơ ứng viên (Chủ đầu tư có qua quyền BGH) */
+  recruitment: ["admin", "principal", "office"],
   /** Trình duyệt văn bản nhiều cấp: mọi cán bộ gửi; người duyệt theo cấp (Tổ trưởng → BGH → Chủ đầu tư) do database quyết định */
   approvals: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
 };

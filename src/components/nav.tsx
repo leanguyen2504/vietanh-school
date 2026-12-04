@@ -6,22 +6,24 @@ import { useState } from "react";
 import clsx from "clsx";
 import {
   BarChart3, Bell, BookOpen, Briefcase, CalendarDays, ClipboardCheck, FileCheck2, FileText, GraduationCap, LayoutDashboard,
-  Globe, ListChecks, Menu, MessageCircle, Settings, Sparkles, UserPlus, UserSquare2, Utensils, Wallet, X,
+  Globe, IdCard, ListChecks, Menu, MessageCircle, Settings, Sparkles, UserPlus, UserSquare2, Utensils, Wallet, X,
 } from "lucide-react";
 import { SchoolMark } from "@/components/brand";
+import { OnlineBadge, useOnlineCount } from "@/components/online-count";
 
 const ICONS = {
   dashboard: LayoutDashboard, students: GraduationCap, classes: BookOpen, staff: UserSquare2,
   attendance: ClipboardCheck, events: CalendarDays, announcements: Bell, tasks: ListChecks,
   documents: FileText, menus: Utensils, reports: BarChart3, settings: Settings,
-  owner: Briefcase, finance: Wallet, admissions: UserPlus, website: Globe, chat: MessageCircle, assistant: Sparkles, approvals: FileCheck2,
+  owner: Briefcase, finance: Wallet, admissions: UserPlus, website: Globe, chat: MessageCircle, assistant: Sparkles, recruitment: IdCard, approvals: FileCheck2,
 };
 
 export type NavItem = { key: keyof typeof ICONS; href: string; label: string; count?: number };
 export type NavGroup = { title?: string; highlight?: boolean; items: NavItem[] };
 
-export function Sidebar({ groups }: { groups: NavGroup[] }) {
+export function Sidebar({ groups, meId }: { groups: NavGroup[]; meId: string }) {
   const path = usePathname();
+  const online = useOnlineCount(meId);
   const [open, setOpen] = useState(false);
   const link = (it: NavItem) => {
     const Icon = ICONS[it.key];
@@ -64,19 +66,21 @@ export function Sidebar({ groups }: { groups: NavGroup[] }) {
       <button className="rounded-lg p-2 text-ink hover:bg-page lg:hidden" onClick={() => setOpen(true)} aria-label="Mở menu">
         <Menu className="h-5 w-5" />
       </button>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 overflow-y-auto border-r border-line bg-surface lg:block">
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface lg:flex">
         <div className="border-b border-line px-4 py-3"><SchoolMark /></div>
-        {list}
+        <div className="flex-1 overflow-y-auto">{list}</div>
+        <OnlineBadge online={online} />
       </aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/30" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 w-64 overflow-y-auto bg-surface shadow-xl">
+          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col bg-surface shadow-xl">
             <div className="flex items-center justify-between border-b border-line px-4 py-3">
               <SchoolMark />
               <button onClick={() => setOpen(false)} aria-label="Đóng menu" className="rounded p-1 hover:bg-page"><X className="h-5 w-5" /></button>
             </div>
-            {list}
+            <div className="flex-1 overflow-y-auto">{list}</div>
+            <OnlineBadge online={online} />
           </aside>
         </div>
       )}

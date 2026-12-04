@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { createClient } from "@/lib/supabase/server";
 import { SchoolLogo } from "@/components/brand";
-import { SCHOOL_SITE } from "@/lib/admissions";
+import { PUBLIC_SITE } from "@/lib/admissions";
 import { RegistrationForm } from "./form";
 
 export const metadata: Metadata = {
@@ -49,7 +49,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           <RegistrationForm grades={o.grades} programs={o.programs} refCode={referrer ? ref : ""} source={source} />
         </section>
         <p className="mt-4 text-center text-sm text-muted">
-          Thông tin của quý phụ huynh chỉ dùng để nhà trường liên hệ tư vấn. Xem thêm tại <a className="link" href={SCHOOL_SITE} target="_blank" rel="noreferrer">website nhà trường</a>.
+          Thông tin của quý phụ huynh chỉ dùng để nhà trường liên hệ tư vấn. Xem thêm tại <a className="link" href={PUBLIC_SITE} target="_blank" rel="noreferrer">website nhà trường</a>.
         </p>
       </div>
     </main>
