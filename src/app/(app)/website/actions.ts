@@ -87,7 +87,8 @@ export async function saveSiteContent(_: ActionState, fd: FormData): Promise<Act
     .filter((k) => fd.has(k.key))
     .map((k) => ({ key: k.key, value: String(fd.get(k.key) ?? "").trim().slice(0, k.long ? 20000 : 500) }));
   for (const r of rows) {
-    if (["facebook", "hero_image"].includes(r.key) && r.value && !/^https?:\/\//.test(r.value)) return { error: "Link phải bắt đầu bằng http:// hoặc https://" };
+    if (r.key === "facebook" && r.value && !/^https?:\/\//.test(r.value)) return { error: "Link fanpage phải bắt đầu bằng http:// hoặc https://" };
+    if (r.key === "hero_image" && r.value && !/^(https?:\/\/|\/)/.test(r.value)) return { error: "Link ảnh nền không hợp lệ" };
   }
   if (!rows.length) return { error: "Không có gì để lưu." };
   const { error } = await ctx.supabase.from("site_content").upsert(rows, { onConflict: "key" });
