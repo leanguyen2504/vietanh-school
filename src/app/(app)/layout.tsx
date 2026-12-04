@@ -64,7 +64,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <div className="min-h-screen">
       <div className="lg:pl-60">
         <header className="sticky top-0 z-20 flex flex-wrap items-center gap-2 border-b border-line bg-surface px-4 py-2">
-          <Sidebar groups={groups} />
+          <Sidebar groups={groups} meId={ctx.userId} />
           <div className="flex flex-1 flex-wrap items-center gap-2">
             {ctx.years.length > 0 && <YearSelect years={ctx.years} current={ctx.year?.id} action={chooseYear} />}
             {readOnly && <Badge tone="warning">Năm học chỉ đọc</Badge>}
