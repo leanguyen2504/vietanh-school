@@ -24,7 +24,7 @@ supabase/seed         Dữ liệu demo + script xóa demo
 
 ## Cài đặt
 
-1. Tạo dự án Supabase, mở **SQL Editor** và chạy lần lượt các file trong `supabase/migrations/` (hoặc một file gộp `supabase/setup_all.sql` rồi `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`). **`0005` phải chạy riêng, trước `0006`.** `0008_admissions.sql` thêm mục Tuyển sinh và Website trường; `0009_calendar.sql` nâng cấp mục Lịch; `0011_chat.sql` thêm mục Tin nhắn nội bộ.
+1. Tạo dự án Supabase, mở **SQL Editor** và chạy lần lượt các file trong `supabase/migrations/` (hoặc một file gộp `supabase/setup_all.sql` rồi `0004`, `0005`, `0006`, `0007`, `0008`, `0009`, `0010`, `0011`, `0012`). **`0005` phải chạy riêng, trước `0006`.** `0008_admissions.sql` thêm mục Tuyển sinh và Website trường; `0009_calendar.sql` nâng cấp mục Lịch; `0011_chat.sql` thêm mục Tin nhắn nội bộ; `0012_public_site.sql` thêm website truyền thông.
 2. (Tùy chọn) Dữ liệu demo: sửa mật khẩu ở dòng `demo_password` trong `supabase/seed/demo_seed.sql` rồi chạy. Tài khoản Chủ đầu tư, Kế toán và sổ thu/chi demo: `supabase/seed/demo_owner_finance.sql`. Xóa demo: `supabase/seed/reset_demo.sql`.
 3. Sao chép `.env.example` thành `.env.local` và điền:
 
@@ -42,6 +42,17 @@ supabase/seed         Dữ liệu demo + script xóa demo
 npm install
 npm run dev     # http://localhost:3000
 ```
+
+## Website truyền thông của trường (thư mục `site/`)
+
+Website công khai cho phụ huynh: Trang chủ, Giới thiệu, Tin tức, Tuyển sinh (kèm form đăng ký), Liên hệ. Dùng chung database Supabase với hệ thống quản trị.
+
+- Cán bộ soạn bài trong mục **Website trường** của hệ thống quản trị. Bài ở trạng thái "Đã đăng" hiện trên website sau khoảng 1 phút. Chỉ Quản trị, BGH (và Chủ đầu tư), Văn phòng được đăng; người khác gửi "Chờ duyệt".
+- Nội dung trang Giới thiệu, Tuyển sinh, Liên hệ, ảnh nền trang chủ sửa ở cùng mục, phần "Nội dung các trang trên website".
+- Form đăng ký trên trang Tuyển sinh gửi hồ sơ vào mục Tuyển sinh với nguồn "Website".
+- Cài đặt: chạy `supabase/migrations/0012_public_site.sql` (sau 0011). Triển khai `site/` thành một dự án Vercel riêng (Root Directory = `site`) với `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` (khóa publishable), và `NEXT_PUBLIC_SITE_URL` khi có tên miền riêng.
+- Khi đổi tên miền: thêm tên miền vào dự án Vercel của website, đặt `NEXT_PUBLIC_SITE_URL` cho website và `NEXT_PUBLIC_PUBLIC_SITE_URL` cho hệ thống quản trị.
+- Cổng thông tin của Sở GD&ĐT Hải Phòng vẫn dùng cho các nội dung công khai bắt buộc.
 
 ## Tài khoản demo
 

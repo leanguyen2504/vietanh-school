@@ -40,7 +40,9 @@ export const CREDIT_ROLE: Record<string, string> = { referrer: "Giới thiệu",
 export const WEB_POST_STATUS: Record<string, string> = { idea: "Ý tưởng", drafting: "Đang soạn", review: "Chờ duyệt", published: "Đã đăng" };
 export const WEB_CATEGORIES = ["Tin tức - Sự kiện", "Tuyển sinh", "Thông báo", "Công tác chuyên môn", "Thành tích nhà trường", "Giới thiệu"];
 
-/** Website chính của trường (Cổng thông tin do Sở GD&ĐT Hải Phòng cung cấp) */
+/** Website truyền thông của trường (thư mục site/, dự án Vercel "truong-vietanh"). Khi có tên miền riêng: đặt NEXT_PUBLIC_PUBLIC_SITE_URL. */
+export const PUBLIC_SITE = (process.env.NEXT_PUBLIC_PUBLIC_SITE_URL || "https://truong-vietanh.vercel.app").replace(/\/$/, "");
+/** Cổng thông tin do Sở GD&ĐT Hải Phòng cung cấp: vẫn dùng cho nội dung công khai bắt buộc */
 export const SCHOOL_SITE = "https://th-thcsvietanh.haiphong.edu.vn";
 export const SCHOOL_SITE_ADMIN = "https://admintruong.haiphong.edu.vn/";
 export const SCHOOL_FANPAGE = "https://www.facebook.com/vietanhschoolhaiphong";

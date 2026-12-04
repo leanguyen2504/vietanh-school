@@ -1,0 +1,73 @@
+@import "tailwindcss";
+
+/* Cùng bảng màu với hệ thống quản trị (cam đề xuất, cần đối chiếu nhận diện chính thức của trường) */
+:root {
+  --brand: #e87524;
+  --brand-dark: #c95b16;
+  --brand-soft: #fff1e7;
+  --navy: #1f3a5f;
+  --page: #f7f8fa;
+  --ink: #20242b;
+  --muted: #5f6b7a;
+  --line: #e6e8ec;
+}
+
+@theme inline {
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-soft: var(--brand-soft);
+  --color-navy: var(--navy);
+  --color-page: var(--page);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+}
+
+body {
+  background: #fff;
+  color: var(--ink);
+}
+
+.container-x {
+  @apply mx-auto w-full max-w-6xl px-4 sm:px-6;
+}
+.btn {
+  @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition;
+}
+.btn-primary {
+  @apply bg-brand text-white hover:bg-brand-dark;
+}
+.btn-outline {
+  @apply border border-white/70 text-white hover:bg-white/10;
+}
+.btn-ghost {
+  @apply border border-line text-ink hover:border-brand hover:text-brand-dark;
+}
+.input {
+  @apply w-full rounded-lg border border-line bg-white px-3 py-2.5 text-sm text-ink outline-none transition focus:border-brand focus:ring-2 focus:ring-brand/20;
+}
+.label {
+  @apply mb-1 block text-sm font-medium text-ink;
+}
+.link {
+  @apply text-brand-dark underline-offset-2 hover:underline;
+}
+.section-title {
+  @apply text-2xl font-bold text-navy sm:text-3xl;
+}
+.prose-va p {
+  @apply my-4 leading-relaxed;
+}
+.prose-va h2 {
+  @apply mt-8 mb-3 text-xl font-bold text-navy;
+}
+.prose-va ul {
+  @apply my-4 list-disc space-y-1 pl-6;
+}
+.prose-va img {
+  @apply my-5 w-full rounded-xl;
+}
+.prose-va a {
+  @apply text-brand-dark underline break-words;
+}
