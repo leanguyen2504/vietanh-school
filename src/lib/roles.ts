@@ -32,8 +32,10 @@ export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
   menus: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
   reports: ["admin", "board", "principal", "head", "office"],
   settings: ["admin"],
-  finance: ["principal", "accountant"],
-  owner: ["owner"],
+  /** Quản trị hệ thống: chỉ xem (không ghi, không duyệt) */
+  finance: ["principal", "accountant", "admin"],
+  /** Tổng quan Chủ đầu tư: Quản trị hệ thống xem được, không thao tác */
+  owner: ["owner", "admin"],
   search: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
   /** Không dùng theo vai trò: chỉ Chủ đầu tư và người trong đội tuyển sinh (ctx.admissionsRole) */
   admissions: [],

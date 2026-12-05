@@ -9,7 +9,7 @@ export default async function ProgramsPage() {
   const ctx = await requireAdmissions();
   const perms = admissionsPerms(ctx);
   const [programs, grades, { data: levels }, targetsRes] = await Promise.all([
-    programOptions(ctx, !perms.manage),
+    programOptions(ctx, !perms.seeAll),
     gradeOptions(ctx),
     ctx.supabase.from("school_levels").select("id, name").eq("is_active", true).order("sort_order"),
     ctx.year ? ctx.supabase.from("admission_targets").select("grade_id, target").eq("academic_year_id", ctx.year.id) : Promise.resolve({ data: [] } as any),

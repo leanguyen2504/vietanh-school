@@ -13,7 +13,8 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
   const sp = await searchParams;
   const ctx = await requireModule("approvals");
   const isApprover = can(ctx.role, ["head", "principal"]);
-  const seesAll = can(ctx.role, ["head", "principal"]);
+  // Quản trị hệ thống xem mọi văn bản như Chủ đầu tư (chỉ xem, không duyệt)
+  const seesAll = can(ctx.role, ["head", "principal", "admin"]);
 
   const inboxRes = isApprover ? await ctx.supabase.rpc("doc_approval_inbox").select(COLS).limit(200) : { data: [], error: null };
   const inbox = (inboxRes.data ?? []) as any[];

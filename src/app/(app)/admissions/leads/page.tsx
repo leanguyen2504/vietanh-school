@@ -18,7 +18,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   const today = todayVN();
   const page = pageOf(sp.page);
   const board = sp.view === "board";
-  const [grades, people] = await Promise.all([gradeOptions(ctx), perms.manage ? admissionPeople(ctx) : Promise.resolve([])]);
+  const [grades, people] = await Promise.all([gradeOptions(ctx), perms.seeAll ? admissionPeople(ctx) : Promise.resolve([])]);
   const gradeName = Object.fromEntries(grades.map((g) => [g.id, g.name]));
 
   let q = ctx.supabase
@@ -50,7 +50,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     <>
       <PageHeader
         title="Tuyển sinh"
-        description={perms.manage ? "Mọi hồ sơ đăng ký, tư vấn của năm học đang chọn." : "Các hồ sơ bạn giới thiệu hoặc được giao tư vấn."}
+        description={perms.seeAll ? "Mọi hồ sơ đăng ký, tư vấn của năm học đang chọn." : "Các hồ sơ bạn giới thiệu hoặc được giao tư vấn."}
         actions={<ButtonLink href="/admissions/leads/new">+ Thêm hồ sơ</ButtonLink>}
       />
       <AdmissionsTabs ctx={ctx} active="leads" />
@@ -73,7 +73,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
             <option value="">Mọi nguồn</option>
             {Object.entries(SOURCES).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
-          {perms.manage && (
+          {perms.seeAll && (
             <select name="owner" defaultValue={sp.owner ?? ""} className="input" aria-label="Người phụ trách">
               <option value="">Mọi người phụ trách</option>
               <option value="me">Tôi phụ trách</option>

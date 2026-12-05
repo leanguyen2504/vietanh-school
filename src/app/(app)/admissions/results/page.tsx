@@ -16,7 +16,7 @@ export default async function ResultsPage() {
   const showPayouts = perms.confirm;
   const { data: board, error } = await ctx.supabase.rpc("admission_leaderboard", { p_year: yearId });
   const rows = (board ?? []) as any[];
-  const seeAll = perms.manage;
+  const seeAll = perms.seeAll;
   const isOwner = ctx.role === "owner";
 
   return (
