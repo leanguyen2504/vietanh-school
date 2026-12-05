@@ -204,7 +204,8 @@ async function MenuCards({ s }: { s: any }) {
               <span className="text-muted"> (tổ: {(deps ?? []).filter((d: any) => DEPARTMENT_UNITS[String(d.code).toUpperCase()] === u).map((d: any) => d.name).join(", ") || "—"})</span>
             </li>
           ))}
-          <li><span className="font-medium">Tuyển sinh:</span> chỉ Chủ đầu tư và đội tuyển sinh (thêm người ở mục Tuyển sinh → Đội tuyển sinh).</li>
+          <li><span className="font-medium">Tuyển sinh:</span> Chủ đầu tư và đội tuyển sinh (thêm người ở mục Tuyển sinh → Đội tuyển sinh); Quản trị hệ thống chỉ xem.</li>
+          <li><span className="font-medium">Quản trị hệ thống:</span> xem được mọi mục Chủ đầu tư xem (Tổng quan Chủ đầu tư, Tài chính, Tuyển sinh, mọi văn bản trình duyệt) nhưng chỉ xem, không ghi, sửa hay duyệt.</li>
           <li><span className="font-medium">Truyền thông, Tuyển dụng</span> và các thẻ khác: bật thêm cho từng người ở bảng dưới.</li>
         </ul>
         <p className="mt-2 text-xs text-muted">Kế toán và Nhân viên y tế / bán trú được xếp theo vai trò. Người chưa gắn tổ được xếp theo vai trò (Giáo viên, Tổ trưởng → nhóm giáo viên; Nhân viên văn phòng → Tổ Văn phòng). Thẻ bổ sung chỉ hiện khi vai trò của người đó được phép dùng mục ấy. Thẻ bị ẩn thì trang tương ứng cũng bị chặn.</p>

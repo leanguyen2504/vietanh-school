@@ -57,20 +57,26 @@ export function referralLink(code?: string | null) {
 
 export function admissionsPerms(ctx: Ctx) {
   const r = ctx.admissionsRole;
+  /** Quản trị hệ thống: "viewer" = xem mọi thứ như Chủ đầu tư nhưng không thao tác */
+  const editor = !!r && r !== "viewer";
   return {
-    /** Đội tuyển sinh + Chủ đầu tư: xem mọi hồ sơ, nhập, chăm sóc, phân công, nhập học */
-    manage: !!r,
+    /** Xem mọi hồ sơ: đội tuyển sinh, Chủ đầu tư, Quản trị hệ thống (chỉ xem) */
+    seeAll: !!r,
+    /** Đội tuyển sinh + Chủ đầu tư: nhập, chăm sóc, phân công, nhập học */
+    manage: editor,
     /** Người duyệt + Chủ đầu tư: xác nhận ghi công, đặt chỉ tiêu */
     confirm: r === "owner" || r === "approver",
     stats: !!r,
     payout: can(ctx.role, PERMS.admissionPayout),
     leads: !!r,
+    /** Thêm hồ sơ mới */
+    create: editor,
     /** Chỉ Chủ đầu tư thêm / bớt người trong đội tuyển sinh */
     team: r === "owner",
   };
 }
 
-export const TEAM_ROLE: Record<string, string> = { member: "Làm tuyển sinh", approver: "Làm tuyển sinh + duyệt" };
+export const TEAM_ROLE: Record<string, string> = { member: "Làm tuyển sinh", approver: "Làm tuyển sinh + duyệt", viewer: "Chỉ xem (Quản trị hệ thống)" };
 
 /** Người có thể được giao phụ trách hồ sơ: Chủ đầu tư và đội tuyển sinh */
 export async function admissionPeople(ctx: Ctx) {

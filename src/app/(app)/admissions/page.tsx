@@ -57,7 +57,7 @@ export default async function AdmissionsOverview({ searchParams }: { searchParam
       .or(`next_follow_up.lte.${today},and(next_follow_up.is.null,last_contact_at.is.null,created_at.lt.${stale}),and(next_follow_up.is.null,last_contact_at.lt.${stale}),and(owner_id.is.null,stage.eq.new)`)
       .order("next_follow_up", { ascending: true, nullsFirst: true })
       .limit(15);
-    if (!perms.manage) q = q.or(`owner_id.eq.${ctx.userId},created_by.eq.${ctx.userId}`);
+    if (!perms.seeAll) q = q.or(`owner_id.eq.${ctx.userId},created_by.eq.${ctx.userId}`);
     followups = (await q).data ?? [];
   }
 
@@ -66,7 +66,7 @@ export default async function AdmissionsOverview({ searchParams }: { searchParam
       <PageHeader
         title="Tuyển sinh"
         description="Ghi nhận hồ sơ đăng ký, theo dõi tư vấn – chăm sóc và ghi công người tuyển sinh. Bài quảng bá vẫn đăng trên website chính của trường."
-        actions={perms.leads ? <ButtonLink href="/admissions/leads/new">+ Thêm hồ sơ</ButtonLink> : undefined}
+        actions={perms.create ? <ButtonLink href="/admissions/leads/new">+ Thêm hồ sơ</ButtonLink> : undefined}
       />
       <AdmissionsTabs ctx={ctx} active="overview" />
       {sp.denied && <div className="mb-4"><Alert tone="warning">Bạn không có quyền xem trang đó.</Alert></div>}

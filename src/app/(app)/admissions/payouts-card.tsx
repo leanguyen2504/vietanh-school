@@ -22,7 +22,7 @@ export async function PayoutsCard({ ctx }: { ctx: Ctx }) {
                   <tbody>
                     {payouts.map((p) => (
                       <tr key={p.credit_id}>
-                        <td>{perms.manage ? <Link className="link" href={`/admissions/leads/${p.lead_id}`}>{p.student_name}</Link> : p.student_name}</td>
+                        <td>{perms.seeAll ? <Link className="link" href={`/admissions/leads/${p.lead_id}`}>{p.student_name}</Link> : p.student_name}</td>
                         <td>{p.staff_name}</td>
                         <td>{CREDIT_ROLE[p.role]}</td>
                         <td className="text-right">{fmtCount(p.percent)}</td>

@@ -9,7 +9,7 @@ import { LeadForm } from "../../lead-form";
 export default async function NewLead() {
   const ctx = await requireAdmissions();
   const perms = admissionsPerms(ctx);
-  if (!perms.leads) redirect("/admissions?denied=1");
+  if (!perms.create) redirect("/admissions?denied=1");
   const [grades, programs, people, staff] = await Promise.all([
     gradeOptions(ctx), programOptions(ctx), perms.manage ? admissionPeople(ctx) : [], perms.manage ? staffOptions(ctx) : [],
   ]);

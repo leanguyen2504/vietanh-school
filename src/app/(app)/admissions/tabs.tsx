@@ -7,7 +7,7 @@ export function AdmissionsTabs({ ctx, active }: { ctx: Ctx; active: "overview" |
   const p = admissionsPerms(ctx);
   const tabs = [
     { key: "overview", href: "/admissions", label: "Tổng quan" },
-    p.leads && { key: "leads", href: "/admissions/leads", label: p.manage ? "Hồ sơ tuyển sinh" : "Hồ sơ của tôi" },
+    p.leads && { key: "leads", href: "/admissions/leads", label: p.seeAll ? "Hồ sơ tuyển sinh" : "Hồ sơ của tôi" },
     { key: "programs", href: "/admissions/programs", label: "Chương trình & chỉ tiêu" },
     { key: "results", href: "/admissions/results", label: "Kết quả & ghi công" },
     p.team && { key: "team", href: "/admissions/team", label: "Đội tuyển sinh" },
