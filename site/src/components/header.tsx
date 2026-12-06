@@ -5,6 +5,7 @@ export const NAV = [
   { href: "/", label: "Trang chủ" },
   { href: "/gioi-thieu", label: "Giới thiệu" },
   { href: "/tin-tuc", label: "Tin tức" },
+  { href: "/advanced-track", label: "Hệ Nâng cao" },
   { href: "/tuyen-sinh", label: "Tuyển sinh" },
   { href: "/tuyen-dung", label: "Tuyển dụng" },
   { href: "/lien-he", label: "Liên hệ" },
@@ -30,11 +31,11 @@ export function Header({ c }: { c: SiteContent }) {
             <span className="block text-xs text-muted">Hải Phòng</span>
           </span>
         </Link>
-        <nav className="hidden items-center gap-1 lg:flex">
+        <nav className="hidden shrink-0 items-center gap-0.5 lg:flex">
           {NAV.map((n) => (
-            <Link key={n.href} href={n.href} className="rounded-full px-3 py-2 text-sm font-medium text-ink hover:bg-brand-soft hover:text-brand-dark">{n.label}</Link>
+            <Link key={n.href} href={n.href} className="whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium text-ink hover:bg-brand-soft hover:text-brand-dark xl:px-3">{n.label}</Link>
           ))}
-          <Link href="/tuyen-sinh#dang-ky" className="btn btn-primary ml-2">Đăng ký tư vấn</Link>
+          <Link href="/tuyen-sinh#dang-ky" className="btn btn-primary ml-2 whitespace-nowrap">Đăng ký tư vấn</Link>
         </nav>
         <details className="relative lg:hidden">
           <summary className="list-none rounded-lg border border-line px-3 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">Menu</summary>
