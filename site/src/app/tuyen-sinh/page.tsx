@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
 import { PostCard } from "@/components/post-card";
 import { RichText } from "@/components/rich-text";
@@ -22,6 +23,12 @@ export default async function AdmissionsPage() {
             <p className="text-muted">Thông tin tuyển sinh năm học mới đang được nhà trường cập nhật. Quý phụ huynh vui lòng để lại thông tin hoặc gọi{" "}
               {c.phone ? <a href={telHref(c.phone)} className="link font-semibold">{c.phone}</a> : "cho nhà trường"} để được tư vấn.</p>
           )}
+          <Link href="/advanced-track" className="group block rounded-2xl bg-navy p-6 text-white transition hover:shadow-lg">
+            <p className="text-xs font-semibold uppercase tracking-wider text-brand">Năm học 2026–2027 · Mới</p>
+            <p className="mt-1 text-xl font-bold">Hệ Nâng cao – Cambridge Advanced Track</p>
+            <p className="mt-2 text-sm text-white/80">Lộ trình tiếng Anh Cambridge 9 năm (lớp 1–9), chuẩn CEFR, định hướng IELTS từ lớp 6.</p>
+            <span className="mt-3 inline-block text-sm font-semibold text-brand group-hover:underline">Xem lộ trình chi tiết ›</span>
+          </Link>
           {!!o.programs.length && (
             <div>
               <h2 className="section-title mb-4">Chương trình học</h2>
