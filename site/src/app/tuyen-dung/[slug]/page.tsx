@@ -17,6 +17,9 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   if (!j) notFound();
   const facts = [
     ["Vị trí", j.category],
+    ["Môn dạy", j.subject],
+    ["Cấp học", j.school_level],
+    ["Làm việc", j.work_mode],
     ["Số lượng", j.quantity ? String(j.quantity) : null],
     ["Hình thức", j.employment_type],
     ["Mức lương", j.salary],
