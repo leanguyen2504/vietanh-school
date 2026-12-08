@@ -17,6 +17,7 @@ const JobSchema = z.object({
   subject: text(80),
   school_level: text(60),
   work_mode: text(30),
+  academic_year: z.string().optional().transform((v) => (v && /^\d{4}-\d{4}$/.test(v.trim()) ? v.trim() : null)),
   description: text(20000),
   requirements: text(20000),
   benefits: text(20000),

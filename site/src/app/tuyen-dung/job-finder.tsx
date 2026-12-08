@@ -21,8 +21,8 @@ const uniq = (xs: string[]) => {
 
 const fmtDay = (d: string) => d.slice(0, 10).split("-").reverse().join("/");
 
-type Filters = { q: string; mon: string; cap: string; loai: string; noi: string; hinh: string };
-const KEYS: (keyof Filters)[] = ["q", "mon", "cap", "loai", "noi", "hinh"];
+type Filters = { q: string; nam: string; mon: string; cap: string; loai: string; noi: string; hinh: string };
+const KEYS: (keyof Filters)[] = ["q", "nam", "mon", "cap", "loai", "noi", "hinh"];
 
 export function JobFinder({ jobs }: { jobs: JobSummary[] }) {
   const router = useRouter();
@@ -42,6 +42,7 @@ export function JobFinder({ jobs }: { jobs: JobSummary[] }) {
   }, [f, pathname, router]);
 
   const options = useMemo(() => ({
+    nam: [...new Set(jobs.map((j) => j.academic_year ?? "").filter(Boolean))].sort(),
     mon: uniq(jobs.flatMap((j) => split(j.subject))),
     cap: uniq(jobs.flatMap((j) => (j.school_level ?? "").split(/\s+và\s+|,\s*/).map((x) => x.trim()).filter(Boolean))),
     loai: uniq(jobs.flatMap((j) => split(j.employment_type))),
@@ -52,7 +53,8 @@ export function JobFinder({ jobs }: { jobs: JobSummary[] }) {
   const shown = useMemo(() => {
     const words = norm(f.q).split(/\s+/).filter(Boolean);
     return jobs.filter((j) => {
-      const hay = norm([j.title, j.category, j.subject, j.school_level, j.employment_type, j.work_location, j.work_mode, j.salary].join(" "));
+      if (f.nam && j.academic_year !== f.nam) return false;
+      const hay = norm([j.academic_year, j.title, j.category, j.subject, j.school_level, j.employment_type, j.work_location, j.work_mode, j.salary].join(" "));
       if (words.some((w) => !hay.includes(w))) return false;
       if (f.mon && !norm(j.subject).includes(norm(f.mon))) return false;
       if (f.cap && !norm(j.school_level).includes(norm(f.cap))) return false;
@@ -93,7 +95,8 @@ export function JobFinder({ jobs }: { jobs: JobSummary[] }) {
             autoComplete="off"
           />
         </label>
-        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+        <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-6">
+          {select("nam", "Năm học", "Tất cả năm học")}
           {select("mon", "Môn dạy", "Tất cả các môn")}
           {select("cap", "Cấp học", "Tất cả cấp học")}
           {select("loai", "Thời gian làm việc", "Toàn thời gian, bán thời gian…")}
@@ -103,7 +106,7 @@ export function JobFinder({ jobs }: { jobs: JobSummary[] }) {
         <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm text-muted">
           <span aria-live="polite">{active ? `Tìm thấy ${shown.length}/${jobs.length} vị trí` : `${jobs.length} vị trí đang tuyển`}</span>
           {active && (
-            <button type="button" onClick={() => setF({ q: "", mon: "", cap: "", loai: "", noi: "", hinh: "" })} className="inline-flex items-center gap-1 font-medium text-brand-dark hover:underline">
+            <button type="button" onClick={() => setF({ q: "", nam: "", mon: "", cap: "", loai: "", noi: "", hinh: "" })} className="inline-flex items-center gap-1 font-medium text-brand-dark hover:underline">
               <span aria-hidden>×</span> Xóa bộ lọc
             </button>
           )}
@@ -114,7 +117,7 @@ export function JobFinder({ jobs }: { jobs: JobSummary[] }) {
         <div className="grid gap-4 md:grid-cols-2">
           {shown.map((j) => (
             <Link key={j.slug} href={`/tuyen-dung/${j.slug}`} className="group rounded-2xl border border-line p-5 transition hover:border-brand hover:shadow-md">
-              <p className="text-xs font-semibold uppercase tracking-wide text-brand-dark">{[j.category, j.school_level].filter(Boolean).join(" · ")}</p>
+              <p className="text-xs font-semibold uppercase tracking-wide text-brand-dark">{[j.academic_year && `Năm học ${j.academic_year}`, j.category, j.school_level].filter(Boolean).join(" · ")}</p>
               <h2 className="mt-1 text-lg font-semibold text-navy group-hover:text-brand-dark">{j.title}</h2>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {[j.subject, j.employment_type, j.work_mode].filter(Boolean).map((t) => (
