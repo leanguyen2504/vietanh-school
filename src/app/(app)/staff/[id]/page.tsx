@@ -4,7 +4,9 @@ import { ArrowLeft } from "lucide-react";
 import { requireModule } from "@/lib/auth";
 import { can, PERMS } from "@/lib/roles";
 import { STAFF_STATUS } from "@/lib/labels";
-import { fmtDate } from "@/lib/format";
+import { fmtDate, todayVN } from "@/lib/format";
+import { loadTimetable, weeklyPeriods } from "@/lib/timetable";
+import { TimetableGrid } from "@/components/timetable-grid";
 import { fmtCount, referralLink } from "@/lib/admissions";
 import { CopyButton } from "@/components/copy-button";
 import { Badge, Card, PageHeader } from "@/components/ui";
@@ -16,13 +18,14 @@ export default async function StaffDetail({ params }: { params: Promise<{ id: st
   const { supabase } = ctx;
   const { data: s } = await supabase.from("staff").select("*, departments(name)").eq("id", id).maybeSingle();
   if (!s) notFound();
-  const [{ data: departments }, { data: ta }, { data: pv }, { data: adm }] = await Promise.all([
+  const [{ data: departments }, { data: ta }, { data: pv }, { data: adm }, tkb] = await Promise.all([
     supabase.from("departments").select("id, name").order("name"),
     supabase.from("teaching_assignments").select("id, subject, is_homeroom, academic_years(name), classes(id, name)").eq("staff_id", id),
     // RLS chỉ trả dòng này cho Chủ đầu tư, Quản trị, BGH, Văn phòng, Kế toán hoặc chính người đó
     supabase.from("staff_private").select("*").eq("staff_id", id).maybeSingle(),
     // Kết quả tuyển sinh: hàm chỉ trả dòng của chính mình, trừ BGH / Văn phòng / Kế toán / HĐT
     supabase.rpc("admission_leaderboard", { p_year: ctx.year?.id ?? null }),
+    loadTimetable(ctx, { staffId: id }, todayVN()),
   ]);
   const admRow = ((adm ?? []) as any[]).find((r) => r.staff_id === id);
   const showAdm = !!admRow || ctx.staffId === id;
@@ -78,6 +81,11 @@ export default async function StaffDetail({ params }: { params: Promise<{ id: st
                 <CopyButton text={referralLink(s.referral_code)} />
               </div>
             )}
+          </Card>
+        )}
+        {tkb.length > 0 && (
+          <Card title={`Lịch dạy theo thời khóa biểu · ${weeklyPeriods(tkb)} tiết/tuần`} actions={<Link href="/classes/tkb" className="link text-sm">TKB toàn trường</Link>}>
+            <TimetableGrid rows={tkb} mode="staff" />
           </Card>
         )}
         <Card title="Phân công chủ nhiệm / giảng dạy">
