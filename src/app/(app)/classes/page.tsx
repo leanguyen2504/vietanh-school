@@ -4,7 +4,7 @@ import { can, PERMS } from "@/lib/roles";
 import { isReadOnlyYear } from "@/lib/queries";
 import { CLASS_STATUS } from "@/lib/labels";
 import { ActionForm, SubmitButton } from "@/components/forms";
-import { Alert, Badge, Card, EmptyState, Field, PageHeader } from "@/components/ui";
+import { Alert, Badge, Card, EmptyState, Field, PageHeader, btn } from "@/components/ui";
 import { createClass } from "./actions";
 
 export default async function ClassesPage() {
@@ -29,7 +29,7 @@ export default async function ClassesPage() {
 
   return (
     <>
-      <PageHeader title="Lớp học" description={`Năm học ${year.name} · ${list.length} lớp`} />
+      <PageHeader title="Lớp học" description={`Năm học ${year.name} · ${list.length} lớp`} actions={<Link href="/classes/tkb" className={btn("secondary")}>Thời khóa biểu</Link>} />
       {error && <Alert tone="danger">Không tải được danh sách lớp: {error.message}</Alert>}
       {canEdit && (
         <details className="mb-4 rounded-xl border border-line bg-surface p-4">

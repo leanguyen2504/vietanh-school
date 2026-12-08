@@ -4,7 +4,9 @@ import { ArrowLeft, ClipboardCheck } from "lucide-react";
 import { requireModule } from "@/lib/auth";
 import { can, PERMS } from "@/lib/roles";
 import { isReadOnlyYear } from "@/lib/queries";
-import { fmtDate } from "@/lib/format";
+import { fmtDate, todayVN } from "@/lib/format";
+import { loadTimetable } from "@/lib/timetable";
+import { TimetableGrid } from "@/components/timetable-grid";
 import { CLASS_STATUS } from "@/lib/labels";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { Badge, ButtonLink, Card, EmptyState, Field, PageHeader, TableWrap } from "@/components/ui";
@@ -17,10 +19,11 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
   const { data: c } = await supabase.from("classes").select("*, grades(name), academic_years(name, status), staff:homeroom_staff_id(full_name)").eq("id", id).maybeSingle();
   if (!c) notFound();
 
-  const [{ data: enr }, { data: ta }, { data: staff }] = await Promise.all([
+  const [{ data: enr }, { data: ta }, { data: staff }, tkb] = await Promise.all([
     supabase.from("enrollments").select("student_id, start_date, students(id, code, full_name, date_of_birth, gender)").eq("class_id", id).eq("status", "active"),
     supabase.from("teaching_assignments").select("id, subject, is_homeroom, staff(full_name)").eq("class_id", id),
     supabase.from("staff").select("id, full_name").eq("status", "working").order("full_name"),
+    loadTimetable(ctx, { classId: id }, todayVN()),
   ]);
   const students = ((enr ?? []) as any[]).filter((e) => e.students).sort((a, b) => a.students.full_name.localeCompare(b.students.full_name, "vi"));
   const yearLocked = ["locked", "archived"].includes(c.academic_years?.status);
@@ -42,6 +45,11 @@ export default async function ClassDetail({ params }: { params: Promise<{ id: st
           </>
         }
       />
+      {tkb.length > 0 && (
+        <Card title={`Thời khóa biểu · áp dụng từ ${fmtDate(tkb[0].effective_from)}`} className="mb-4" actions={<Link href="/classes/tkb" className="link text-sm">TKB toàn trường</Link>}>
+          <TimetableGrid rows={tkb} mode="class" />
+        </Card>
+      )}
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title={`Danh sách học sinh (${students.length}${c.capacity ? `/${c.capacity}` : ""})`} className="lg:col-span-2">
           {!canSeeStudents ? <p className="text-sm text-muted">Hội đồng trường xem số liệu tổng hợp trong mục Báo cáo.</p> : students.length === 0 ? <EmptyState title="Lớp chưa có học sinh" /> : (
