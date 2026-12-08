@@ -16,6 +16,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
   const j = await getJob((await params).slug);
   if (!j) notFound();
   const facts = [
+    ["Năm học", j.academic_year],
     ["Vị trí", j.category],
     ["Môn dạy", j.subject],
     ["Cấp học", j.school_level],

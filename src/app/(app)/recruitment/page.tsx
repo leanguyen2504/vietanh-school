@@ -4,14 +4,14 @@ import { ExternalLink } from "lucide-react";
 import { requireModule } from "@/lib/auth";
 import { fmtDate } from "@/lib/format";
 import { PUBLIC_SITE } from "@/lib/admissions";
-import { APP_STATUS, APP_STATUS_TONE, JOB_CATEGORIES, JOB_LEVELS, JOB_MODES, JOB_STATUS, JOB_STATUS_TONE, JOB_SUBJECTS, JOB_TYPES } from "@/lib/recruitment";
+import { APP_STATUS, APP_STATUS_TONE, YEAR_RE, JOB_CATEGORIES, JOB_LEVELS, JOB_MODES, JOB_STATUS, JOB_STATUS_TONE, JOB_SUBJECTS, JOB_TYPES } from "@/lib/recruitment";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { Alert, Badge, Card, EmptyState, Field, PageHeader, btn } from "@/components/ui";
 import { deleteApplication, deleteJob, saveJob, updateApplication } from "./actions";
 
 const FORMAT_HINT = "Cách một dòng trống để sang đoạn mới; dòng bắt đầu bằng \"- \" là gạch đầu dòng.";
 
-export default async function RecruitmentPage({ searchParams }: { searchParams: Promise<{ tab?: string; job?: string; st?: string }> }) {
+export default async function RecruitmentPage({ searchParams }: { searchParams: Promise<{ tab?: string; job?: string; st?: string; y?: string }> }) {
   const sp = await searchParams;
   const ctx = await requireModule("recruitment");
   const tab = sp.tab === "applications" ? "applications" : "jobs";
@@ -26,6 +26,13 @@ export default async function RecruitmentPage({ searchParams }: { searchParams: 
     if (a.status === "new") fresh.set(a.posting_id, (fresh.get(a.posting_id) ?? 0) + 1);
   }
   const newCount = [...fresh.values()].reduce((a, b) => a + b, 0);
+  // Năm học: lấy từ danh sách năm học + các năm đã có tin, mới nhất trước
+  const yearNames = [...new Set([...ctx.years.map((y) => y.name), ...((jobs ?? []) as any[]).map((j) => j.academic_year).filter(Boolean)])]
+    .sort().reverse() as string[];
+  const yf = sp.y === "none" ? "none" : sp.y && YEAR_RE.test(sp.y) ? sp.y : "";
+  const shownJobs = ((jobs ?? []) as any[]).filter((j) => (!yf ? true : yf === "none" ? !j.academic_year : j.academic_year === yf));
+  const jobCountByYear = new Map<string, number>();
+  for (const j of (jobs ?? []) as any[]) jobCountByYear.set(j.academic_year ?? "none", (jobCountByYear.get(j.academic_year ?? "none") ?? 0) + 1);
 
   let apps: any[] = [];
   if (tab === "applications") {
@@ -50,6 +57,9 @@ export default async function RecruitmentPage({ searchParams }: { searchParams: 
         <input name="employment_type" list="job-types" defaultValue={j?.employment_type ?? ""} className="input" />
       </Field>
       <Field label="Mức lương"><input name="salary" defaultValue={j?.salary ?? ""} placeholder="Ví dụ: Thỏa thuận" className="input" /></Field>
+      <Field label="Năm học" hint="Ví dụ 2027-2028">
+        <input name="academic_year" list="job-years" pattern={"\\d{4}-\\d{4}"} defaultValue={j?.academic_year ?? (yf && yf !== "none" ? yf : ctx.year?.name ?? "")} className="input" />
+      </Field>
       <Field label="Hạn nộp hồ sơ"><input name="deadline" type="date" defaultValue={j?.deadline ?? ""} className="input" /></Field>
       <Field label="Môn dạy" hint="Để trống nếu không phải vị trí giảng dạy"><input name="subject" list="job-subjects" defaultValue={j?.subject ?? ""} className="input" /></Field>
       <Field label="Cấp học"><input name="school_level" list="job-levels" defaultValue={j?.school_level ?? ""} className="input" /></Field>
@@ -83,6 +93,7 @@ export default async function RecruitmentPage({ searchParams }: { searchParams: 
       />
       <datalist id="job-types">{JOB_TYPES.map((t) => <option key={t} value={t} />)}</datalist>
       <datalist id="job-subjects">{JOB_SUBJECTS.map((t) => <option key={t} value={t} />)}</datalist>
+      <datalist id="job-years">{yearNames.map((t) => <option key={t} value={t} />)}</datalist>
       <datalist id="job-levels">{JOB_LEVELS.map((t) => <option key={t} value={t} />)}</datalist>
       <nav className="mb-5 flex gap-1 border-b border-line">
         {tabLink("jobs", "Tin tuyển dụng")}
@@ -91,7 +102,14 @@ export default async function RecruitmentPage({ searchParams }: { searchParams: 
 
       {tab === "jobs" ? (
         <div className="space-y-4">
-          <Alert tone="info">Tin ở trạng thái &quot;Đang tuyển&quot; hiện trên website, ứng viên nộp hồ sơ qua form ngay dưới tin. Qua hạn nộp hồ sơ, tin tự ẩn khỏi danh sách.</Alert>
+          <Alert tone="info">Tin ở trạng thái &quot;Đang tuyển&quot; hiện trên website, ứng viên nộp hồ sơ qua form ngay dưới tin. Qua hạn nộp hồ sơ, tin tự ẩn khỏi danh sách. Tin &quot;Bản nháp / chờ duyệt&quot; chưa hiện trên website: Ban Giám hiệu hoặc Chủ đầu tư duyệt xong thì đổi sang &quot;Đang tuyển&quot;.</Alert>
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <span className="font-medium text-muted">Năm học:</span>
+            {[["", `Tất cả (${jobs?.length ?? 0})`], ...yearNames.map((y) => [y, `${y} (${jobCountByYear.get(y) ?? 0})`]), ...(jobCountByYear.get("none") ? [["none", `Chưa gắn năm (${jobCountByYear.get("none")})`]] : [])].map(([k, label]) => (
+              <Link key={k || "all"} href={k ? `/recruitment?y=${k}` : "/recruitment"} aria-current={yf === k ? "page" : undefined}
+                className={clsx("rounded-full px-3 py-1 font-medium", yf === k ? "bg-brand text-white" : "bg-page text-muted hover:text-ink")}>{label}</Link>
+            ))}
+          </div>
           <Card title="Đăng tin mới">
             <details>
               <summary className="cursor-pointer font-medium text-brand-dark">+ Soạn tin tuyển dụng</summary>
@@ -99,15 +117,15 @@ export default async function RecruitmentPage({ searchParams }: { searchParams: 
             </details>
           </Card>
           <Card title="Các tin tuyển dụng">
-            {!jobs?.length ? <EmptyState title="Chưa có tin tuyển dụng nào" /> : (
+            {!shownJobs.length ? <EmptyState title="Chưa có tin tuyển dụng nào" /> : (
               <ul className="space-y-2">
-                {jobs.map((j: any) => (
+                {shownJobs.map((j: any) => (
                   <li key={j.id} className="rounded-lg border border-line p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div>
                         <p className="font-medium text-ink">{j.title}</p>
                         <p className="text-xs text-muted">
-                          {j.category}{j.quantity ? ` · ${j.quantity} người` : ""} · Hạn {j.deadline ? fmtDate(j.deadline) : "không đặt"}
+                          {j.academic_year ? `Năm học ${j.academic_year} · ` : ""}{j.school_level ? `${j.school_level} · ` : ""}{j.category}{j.quantity ? ` · ${j.quantity} người` : ""} · Hạn {j.deadline ? fmtDate(j.deadline) : "không đặt"}
                           {" · "}<Link href={`/recruitment?tab=applications&job=${j.id}`} className="link">{total.get(j.id) ?? 0} hồ sơ{fresh.get(j.id) ? ` (${fresh.get(j.id)} mới)` : ""}</Link>
                         </p>
                       </div>
