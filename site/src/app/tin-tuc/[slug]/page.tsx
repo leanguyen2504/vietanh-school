@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PostCard } from "@/components/post-card";
-import { RichText } from "@/components/rich-text";
+import { RichText, contentImages } from "@/components/rich-text";
 import { categorySlug, fmtDate, getPost, listPosts } from "@/lib/site";
 
 export const revalidate = 60;
@@ -33,7 +33,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
         <h1 className="mt-3 text-3xl font-bold leading-tight text-navy sm:text-4xl">{p.title}</h1>
         <p className="mt-3 text-sm text-muted">Đăng ngày {fmtDate(p.published_at)}</p>
         {p.summary && <p className="mt-5 text-lg font-medium text-ink/90">{p.summary}</p>}
-        {p.cover_url && <img src={p.cover_url} alt="" className="mt-6 w-full rounded-2xl" />}
+        {p.cover_url && !contentImages(p.content).includes(p.cover_url) && <img src={p.cover_url} alt="" className="mt-6 w-full rounded-2xl" />}
         {p.content && <div className="mt-4 text-[17px]"><RichText text={p.content} /></div>}
         <div className="mt-10 rounded-2xl bg-brand-soft p-5 text-sm">
           Quý phụ huynh cần tư vấn tuyển sinh? <Link href="/tuyen-sinh#dang-ky" className="link font-semibold">Đăng ký tại đây</Link>

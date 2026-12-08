@@ -3,6 +3,11 @@ import { Fragment } from "react";
 const IMG = /^(?:https?:\/\/\S+|\/\S+)\.(?:jpe?g|png|webp|gif)(?:\?\S*)?$/i;
 const URL_RE = /(https?:\/\/[^\s]+)/g;
 
+/** Các ảnh trong nội dung bài (dòng chỉ có link ảnh), theo thứ tự xuất hiện */
+export function contentImages(text?: string | null): string[] {
+  return (text ?? "").split(/\r?\n/).map((l) => l.trim()).filter((l) => IMG.test(l));
+}
+
 function Inline({ text }: { text: string }) {
   const parts = text.split(URL_RE);
   return (
