@@ -64,3 +64,12 @@ export function dishCost(d: Dish, ing: Map<string, Ingredient>, price: Map<strin
   }
   return { sum, missing };
 }
+
+/** Tách thực đơn soạn dạng chữ thành từng món: mỗi dòng, hoặc các món nối bằng dấu "-", "–", "•", ";" */
+export function splitDishText(text?: string | null): string[] {
+  return (text ?? "")
+    .split(/\r?\n|\s*[-–•;]\s*/)
+    .map((s) => s.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .map((s) => s.charAt(0).toUpperCase() + s.slice(1));
+}
