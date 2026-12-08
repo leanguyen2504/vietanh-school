@@ -19,6 +19,12 @@ const VIEWS = [
 ];
 const FORMAT_HINT = "Cách một dòng trống để sang đoạn mới. Dòng bắt đầu bằng \"## \" là tiêu đề nhỏ, \"- \" là gạch đầu dòng. Bấm \"Chèn ảnh vào bài\" để thêm ảnh.";
 
+/** Ảnh đầu tiên trong nội dung bài (dòng chỉ có link ảnh) — dùng khi bài chưa chọn ảnh đại diện */
+function firstImage(text?: string | null): string | null {
+  const IMG = /^(?:https?:\/\/\S+|\/\S+)\.(?:jpe?g|png|webp|gif)(?:\?\S*)?$/i;
+  return (text ?? "").split(/\r?\n/).map((l) => l.trim()).find((l) => IMG.test(l)) ?? null;
+}
+
 export default async function WebsitePage({ searchParams }: { searchParams: Promise<{ show?: string }> }) {
   const sp = await searchParams;
   const ctx = await requireModule("website");
@@ -52,7 +58,7 @@ export default async function WebsitePage({ searchParams }: { searchParams: Prom
         <Field label="Người phụ trách">
           <select name="assignee_id" defaultValue={p?.assignee_id ?? ""} className="input"><option value="">—</option>{people.map((x) => <option key={x.id} value={x.id}>{x.full_name}</option>)}</select>
         </Field>
-        <Field label="Ảnh đại diện" className="sm:col-span-2"><CoverInput defaultValue={p?.cover_url} /></Field>
+        <Field label="Ảnh đại diện" hint="Không chọn thì website tự lấy ảnh đầu tiên trong nội dung bài." className="sm:col-span-2"><CoverInput defaultValue={p?.cover_url} /></Field>
         <Field label="Tóm tắt (1–2 câu, hiện ở danh sách tin)" className="sm:col-span-2 lg:col-span-4"><textarea name="summary" rows={2} maxLength={500} defaultValue={p?.summary ?? ""} className="input" /></Field>
         <Field label="Nội dung bài" hint={FORMAT_HINT} className="sm:col-span-2 lg:col-span-4">
           <textarea id={taId} name="content" rows={10} defaultValue={p?.content ?? ""} className="input" />
@@ -106,7 +112,7 @@ export default async function WebsitePage({ searchParams }: { searchParams: Prom
                   <li key={p.id} className="rounded-lg border border-line p-3">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex min-w-0 items-center gap-3">
-                        {p.cover_url && <img src={p.cover_url} alt="" className="hidden h-12 w-20 shrink-0 rounded object-cover sm:block" />}
+                        {(p.cover_url || firstImage(p.content)) && <img src={p.cover_url || firstImage(p.content)!} alt="" className="hidden h-12 w-20 shrink-0 rounded object-cover sm:block" />}
                         <div className="min-w-0">
                           <p className="font-medium text-ink">{p.pinned && "📌 "}{p.title}</p>
                           <p className="text-xs text-muted">
