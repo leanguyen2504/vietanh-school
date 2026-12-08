@@ -134,3 +134,23 @@ export function fmtDay(d: string | null | undefined) {
   const [y, m, day] = d.slice(0, 10).split("-");
   return `${day}/${m}/${y}`;
 }
+
+export type PublicDish = { name: string; category: string; description: string | null; image_url: string | null; kcal: number | null };
+export type PublicMenu = {
+  week_start: string;
+  note: string | null;
+  items: Record<string, string>;
+  meals: { day: string; slot: string; dishes: PublicDish[] }[];
+  weeks: string[];
+};
+
+/** Thực đơn bán trú đã phát hành (tuần gần nhất hoặc tuần chọn). Không có giá. */
+export async function getMenu(week?: string | null): Promise<PublicMenu | null> {
+  try {
+    const { data, error } = await db().rpc("site_menu", { p_week: week && /^\d{4}-\d{2}-\d{2}$/.test(week) ? week : null });
+    if (error || !data) return null;
+    return data as PublicMenu;
+  } catch {
+    return null;
+  }
+}

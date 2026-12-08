@@ -7,6 +7,7 @@ export const NAV = [
   { href: "/tin-tuc", label: "Tin tức" },
   { href: "/advanced-track", label: "Hệ Nâng cao" },
   { href: "/tuyen-sinh", label: "Tuyển sinh" },
+  { href: "/thuc-don", label: "Thực đơn" },
   { href: "/tuyen-dung", label: "Tuyển dụng" },
   { href: "/lien-he", label: "Liên hệ" },
 ];

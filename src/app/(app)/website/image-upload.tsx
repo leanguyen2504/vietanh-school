@@ -19,20 +19,20 @@ async function shrink(file: File): Promise<Blob> {
   return await new Promise((res, rej) => canvas.toBlob((b) => (b ? res(b) : rej(new Error("Không đọc được ảnh"))), "image/jpeg", 0.85));
 }
 
-async function upload(file: File): Promise<string> {
+async function upload(file: File, folder = "posts"): Promise<string> {
   if (!file.type.startsWith("image/")) throw new Error("Chỉ tải lên tệp ảnh (jpg, png, webp, gif).");
   const blob = await shrink(file);
   if (blob.size > 5 * 1024 * 1024) throw new Error("Ảnh quá lớn (tối đa 5MB).");
   const ext = blob.type === "image/gif" ? "gif" : "jpg";
   const d = new Date();
-  const path = `posts/${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}.${ext}`;
+  const path = `${folder}/${d.getFullYear()}/${String(d.getMonth() + 1).padStart(2, "0")}/${crypto.randomUUID()}.${ext}`;
   const sb = createClient();
   const { error } = await sb.storage.from(BUCKET).upload(path, blob, { contentType: blob.type, upsert: false });
   if (error) throw new Error("Chưa tải được ảnh: " + error.message);
   return sb.storage.from(BUCKET).getPublicUrl(path).data.publicUrl;
 }
 
-function useUploader() {
+function useUploader(folder = "posts") {
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState("");
   const run = async (files: FileList | null, onUrl: (url: string) => void) => {
@@ -40,7 +40,7 @@ function useUploader() {
     setBusy(true);
     setErr("");
     try {
-      for (const f of Array.from(files)) onUrl(await upload(f));
+      for (const f of Array.from(files)) onUrl(await upload(f, folder));
     } catch (e: any) {
       setErr(e?.message ?? "Chưa tải được ảnh");
     } finally {
@@ -51,16 +51,16 @@ function useUploader() {
 }
 
 /** Ô chọn một ảnh (ảnh đại diện bài, ảnh nền trang chủ): lưu link ảnh vào ô ẩn `name` */
-export function CoverInput({ defaultValue, name = "cover_url", label = "Chọn ảnh đại diện" }: { defaultValue?: string | null; name?: string; label?: string }) {
+export function CoverInput({ defaultValue, name = "cover_url", label = "Chọn ảnh đại diện", folder = "posts", aspect = "aspect-video" }: { defaultValue?: string | null; name?: string; label?: string; folder?: string; aspect?: string }) {
   const [url, setUrl] = useState(defaultValue ?? "");
-  const { busy, err, run } = useUploader();
+  const { busy, err, run } = useUploader(folder);
   const ref = useRef<HTMLInputElement>(null);
   return (
     <div>
       <input type="hidden" name={name} value={url} />
       {url ? (
         <div className="relative w-full max-w-xs">
-          <img src={url} alt="" className="aspect-video w-full rounded-lg border border-line object-cover" />
+          <img src={url} alt="" className={`${aspect} w-full rounded-lg border border-line object-cover`} />
           <button type="button" onClick={() => setUrl("")} className="absolute right-1 top-1 rounded-full bg-white/90 p-1 text-ink shadow" aria-label="Bỏ ảnh"><X className="h-4 w-4" /></button>
         </div>
       ) : (

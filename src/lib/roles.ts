@@ -108,7 +108,7 @@ export const UNIT_MODULES: Record<WorkUnit, ModuleKey[]> = {
   teaching: ["students", "classes", "staff", "attendance", "reports"],
   office: ["students", "classes", "staff", "attendance", "reports"],
   kitchen: ["menus"],
-  accounting: ["finance"],
+  accounting: ["finance", "menus"],
 };
 
 /** Mã tổ / bộ phận → nhóm. Tổ mới chưa có trong danh sách thì xếp theo vai trò. */
