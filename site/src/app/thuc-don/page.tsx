@@ -21,6 +21,15 @@ const addDays = (iso: string, n: number) => {
   return d.toISOString().slice(0, 10);
 };
 
+/** Tách thực đơn soạn dạng chữ thành từng món: mỗi dòng, hoặc các món nối bằng dấu "-", "–", "•", ";" */
+export function splitDishText(text?: string | null): string[] {
+  return (text ?? "")
+    .split(/\r?\n|\s*[-–•;]\s*/)
+    .map((s) => s.replace(/\s+/g, " ").trim())
+    .filter(Boolean)
+    .map((s) => s.charAt(0).toUpperCase() + s.slice(1));
+}
+
 export default async function MenuPage({ searchParams }: { searchParams: Promise<{ tuan?: string }> }) {
   const sp = await searchParams;
   const menu = await getMenu(sp.tuan);
@@ -89,7 +98,11 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                 {days.filter((d) => menu.items?.[d.key]).map((d) => (
                   <div key={d.key} className="rounded-2xl border border-line p-5">
                     <p className="font-semibold text-navy">{d.label}</p>
-                    <p className="mt-1 whitespace-pre-wrap text-sm">{menu.items[d.key]}</p>
+                    <ul className="mt-2 space-y-1.5 text-sm">
+                      {splitDishText(menu.items[d.key]).map((name, j) => (
+                        <li key={j} className="flex items-center gap-2"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />{name}</li>
+                      ))}
+                    </ul>
                   </div>
                 ))}
               </div>

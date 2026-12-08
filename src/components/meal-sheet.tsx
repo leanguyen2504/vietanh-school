@@ -1,5 +1,5 @@
 import { addDays, fmtDate, WEEKDAYS } from "@/lib/format";
-import { fmtAmount, fmtQty, SLOTS } from "@/lib/menus";
+import { fmtAmount, fmtQty, SLOTS, splitDishText } from "@/lib/menus";
 import { ingredientTotals, type WeekData } from "@/lib/menus-data";
 
 /**
@@ -11,6 +11,9 @@ export function MealSheet({ week, data, showTotals = true, compact = false }: { 
   const slots = SLOTS.filter((s) => data.meals.some((m) => m.slot === s.key && m.dishIds.length));
   const cell = (day: string, slot: string) => data.meals.find((m) => m.day === day && m.slot === slot);
   const oldItems = (data.menu?.items ?? {}) as Record<string, string>;
+  // Thực đơn soạn dạng chữ: món nào trùng tên với món trong kho (có ảnh) thì hiện ảnh
+  const norm = (s: string) => s.normalize("NFC").toLowerCase().replace(/\s+/g, " ").trim();
+  const dishByName = new Map(data.dishes.filter((x) => x.image_url).map((x) => [norm(x.name), x]));
 
   if (!slots.length) {
     // Thực đơn cũ chỉ có chữ
@@ -20,7 +23,19 @@ export function MealSheet({ week, data, showTotals = true, compact = false }: { 
         {days.filter((d) => oldItems[d.key]).map((d, i) => (
           <div key={d.key} className="rounded-xl border border-line bg-surface p-4">
             <p className="text-sm font-semibold text-brand-dark">{d.label} · {fmtDate(addDays(week, i))}</p>
-            <p className="mt-1 whitespace-pre-wrap text-sm">{oldItems[d.key]}</p>
+            <ul className="mt-2 space-y-1.5 text-sm">
+              {splitDishText(oldItems[d.key]).map((name, j) => {
+                const dish = !compact ? dishByName.get(norm(name)) : undefined;
+                return (
+                  <li key={j} className="flex items-center gap-2 break-inside-avoid">
+                    {dish?.image_url
+                      ? <img src={dish.image_url} alt="" className="h-10 w-14 shrink-0 rounded object-cover print:h-8 print:w-11" />
+                      : <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />}
+                    <span className="leading-snug">{name}</span>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         ))}
       </div>
