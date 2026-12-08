@@ -22,7 +22,7 @@ const addDays = (iso: string, n: number) => {
 };
 
 /** Tách thực đơn soạn dạng chữ thành từng món: mỗi dòng, hoặc các món nối bằng dấu "-", "–", "•", ";" */
-export function splitDishText(text?: string | null): string[] {
+function splitDishText(text?: string | null): string[] {
   return (text ?? "")
     .split(/\r?\n|\s*[-–•;]\s*/)
     .map((s) => s.replace(/\s+/g, " ").trim())
