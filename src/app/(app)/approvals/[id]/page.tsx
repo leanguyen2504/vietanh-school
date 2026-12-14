@@ -1,3 +1,4 @@
+import { isOwnerLike } from "@/lib/roles";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink, Paperclip } from "lucide-react";
@@ -36,8 +37,8 @@ export default async function ApprovalDetail({ params, searchParams }: { params:
   const canAct =
     a.status === "pending" && !isMine &&
     ((level === "head" && ctx.role === "head" && !!ctx.departmentId && ctx.departmentId === a.department_id) ||
-      (level === "principal" && (ctx.role === "principal" || ctx.role === "owner")) ||
-      (level === "owner" && ctx.role === "owner"));
+      (level === "principal" && (ctx.role === "principal" || isOwnerLike(ctx.role))) ||
+      (level === "owner" && isOwnerLike(ctx.role)));
   const isLast = a.step === chain.length;
 
   return (

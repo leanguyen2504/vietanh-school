@@ -252,7 +252,7 @@ export default async function MenusPage({ searchParams }: { searchParams: Promis
         return (
           <div className="space-y-4">
             {weekNav}
-            <Alert tone="warning">Trang này có giá thành và chi phí: chỉ Chủ đầu tư, Kế toán, Bếp{ctx.role === "admin" ? " và Quản trị hệ thống (chỉ xem)" : ""} thấy. Phiếu thực đơn và website không hiện các số này.</Alert>
+            <Alert tone="warning">Trang này có giá thành và chi phí: chỉ Chủ đầu tư, Kế toán, Bếp và Quản trị hệ thống thấy. Phiếu thực đơn và website không hiện các số này.</Alert>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
               {[["Chi phí thực phẩm cả tuần", fmtMoney(weekTotal)], ["Tổng số suất", servingsTotal.toLocaleString("vi-VN")], ["Bình quân mỗi suất", servingsTotal ? fmtMoney(weekTotal / servingsTotal) : "—"], ["Mức thu theo suất − chi phí", revenue ? fmtMoney(revenue - weekTotal) : "Chưa đặt mức thu"]].map(([k, v]) => (
                 <div key={k} className="rounded-xl border border-line bg-surface p-4"><p className="text-xs text-muted">{k}</p><p className="mt-1 text-lg font-semibold text-ink">{v}</p></div>

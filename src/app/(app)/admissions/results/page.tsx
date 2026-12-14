@@ -1,3 +1,4 @@
+import { isOwnerLike } from "@/lib/roles";
 import Link from "next/link";
 import { requireAdmissions } from "@/lib/auth";
 import { fmtMoney } from "@/lib/format";
@@ -17,7 +18,7 @@ export default async function ResultsPage() {
   const { data: board, error } = await ctx.supabase.rpc("admission_leaderboard", { p_year: yearId });
   const rows = (board ?? []) as any[];
   const seeAll = perms.seeAll;
-  const isOwner = ctx.role === "owner";
+  const isOwner = isOwnerLike(ctx.role);
 
   return (
     <>

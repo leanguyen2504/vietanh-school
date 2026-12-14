@@ -55,9 +55,8 @@ export const getCtx = cache(async (): Promise<Ctx> => {
   const year = list.find((y) => y.id === chosen) ?? list.find((y) => y.status === "active") ?? list[0] ?? null;
   const staff = (profile as any).staff;
   let admissionsRole: Ctx["admissionsRole"] = null;
-  if (profile.role === "owner") admissionsRole = "owner";
-  // Quản trị hệ thống thấy mục Tuyển sinh như Chủ đầu tư nhưng chỉ xem
-  else if (profile.role === "admin") admissionsRole = "viewer";
+  // Quản trị hệ thống có quyền ngang Chủ đầu tư ở mục Tuyển sinh
+  if (profile.role === "owner" || profile.role === "admin") admissionsRole = "owner";
   else {
     const { data: team } = await supabase.from("admission_team").select("role").eq("profile_id", user.id).maybeSingle();
     if (team) admissionsRole = team.role === "approver" ? "approver" : "member";

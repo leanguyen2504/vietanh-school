@@ -34,13 +34,13 @@ export function fmtAmount(qty: number, unit: string) {
 
 type Who = { role: AppRole; unit: WorkUnit | null };
 
-/** Xem chi phí (giá nguyên liệu, giá thành suất ăn): Chủ đầu tư, Kế toán, Bếp; Quản trị hệ thống chỉ xem. Khớp app.can_view_food_cost() */
+/** Xem chi phí (giá nguyên liệu, giá thành suất ăn): Chủ đầu tư, Quản trị hệ thống, Kế toán, Bếp. Khớp app.can_view_food_cost() */
 export const canViewCost = (c: Who) =>
   ["owner", "accountant", "health", "admin"].includes(c.role) || c.unit === "kitchen" || c.unit === "accounting";
 
-/** Sửa giá, mức thu: Chủ đầu tư, Kế toán, Bếp. Khớp app.can_edit_food_cost() */
+/** Sửa giá, mức thu: Chủ đầu tư, Quản trị hệ thống, Kế toán, Bếp. Khớp app.can_edit_food_cost() */
 export const canEditCost = (c: Who) =>
-  c.role !== "admin" && (["owner", "accountant", "health"].includes(c.role) || c.unit === "kitchen" || c.unit === "accounting");
+  ["owner", "admin", "accountant", "health"].includes(c.role) || c.unit === "kitchen" || c.unit === "accounting";
 
 /** Nhập món ăn, thực đơn tuần. Khớp app.can_edit_menu() */
 export const canEditMenu = (c: Who) => can(c.role, PERMS.editMenus) || c.unit === "kitchen";
