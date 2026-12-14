@@ -17,4 +17,6 @@ export const SITE_CONTENT_KEYS: { key: string; label: string; group: string; lon
   { key: "email", label: "Email", group: "Liên hệ" },
   { key: "office_hours", label: "Giờ làm việc", group: "Liên hệ" },
   { key: "facebook", label: "Link fanpage Facebook", group: "Liên hệ" },
+  { key: "facebook_feed_enabled", label: "Khung bài Facebook ở trang chủ (gõ 0 để tắt, để trống là bật)", group: "Liên hệ" },
+  { key: "facebook_feed_title", label: "Tiêu đề khung Facebook", group: "Liên hệ" },
 ];

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { FacebookFeed } from "@/components/facebook-feed";
 import { PostCard } from "@/components/post-card";
 import { fmtDay, getContent, listJobs, listPosts, telHref } from "@/lib/site";
 
@@ -16,6 +17,7 @@ export default async function Home() {
   const hiring = jobs.length > 0 || !!c.recruitment_banner;
   const pinned = posts.filter((p) => p.pinned);
   const featured = [...pinned, ...posts.filter((p) => !p.pinned)].slice(0, 6);
+  const showFeed = !!c.facebook && c.facebook_feed_enabled !== "0";
 
   return (
     <>
@@ -74,8 +76,9 @@ export default async function Home() {
       </section>
 
       <section className="bg-page">
-        <div className="container-x grid gap-8 py-12 lg:grid-cols-2">
-          <div>
+        <div className={`container-x grid gap-8 py-12 ${showFeed ? "lg:grid-cols-[1fr_400px]" : "lg:grid-cols-2"}`}>
+          <div className="space-y-8">
+            <div>
             <h2 className="section-title">Thông báo</h2>
             {notices.length ? (
               <ul className="mt-5 divide-y divide-line rounded-2xl border border-line bg-white">
@@ -84,7 +87,7 @@ export default async function Home() {
                 ))}
               </ul>
             ) : <p className="mt-5 text-muted">Chưa có thông báo mới.</p>}
-          </div>
+            </div>
           <div className="rounded-2xl bg-gradient-to-br from-brand to-brand-dark p-6 text-white sm:p-8">
             <h2 className="text-2xl font-bold">Tuyển sinh</h2>
             <p className="mt-2 text-white/90">Quý phụ huynh để lại thông tin, nhà trường sẽ liên hệ tư vấn trong thời gian sớm nhất.</p>
@@ -98,6 +101,8 @@ export default async function Home() {
               {c.phone && <a href={telHref(c.phone)} className="btn btn-outline">Gọi {c.phone}</a>}
             </div>
           </div>
+          </div>
+          {showFeed && <FacebookFeed pageUrl={c.facebook} title={c.facebook_feed_title} />}
         </div>
       </section>
 
