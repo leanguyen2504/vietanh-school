@@ -32,9 +32,9 @@ export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
   menus: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
   reports: ["admin", "board", "principal", "head", "office"],
   settings: ["admin"],
-  /** Quản trị hệ thống: chỉ xem (không ghi, không duyệt) */
+  /** Quản trị hệ thống có quyền ngang Chủ đầu tư */
   finance: ["principal", "accountant", "admin"],
-  /** Tổng quan Chủ đầu tư: Quản trị hệ thống xem được, không thao tác */
+  /** Tổng quan Chủ đầu tư: Chủ đầu tư và Quản trị hệ thống */
   owner: ["owner", "admin"],
   search: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
   /** Không dùng theo vai trò: chỉ Chủ đầu tư và người trong đội tuyển sinh (ctx.admissionsRole) */
@@ -50,9 +50,16 @@ export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
   approvals: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
 };
 
-/** Chủ đầu tư được coi như Ban Giám hiệu ở mọi chỗ kiểm tra quyền (giống hàm app.is_role trong database). */
+/** Quản trị hệ thống có quyền ngang Chủ đầu tư (từ 14/12/2026, migration 0022). */
+export const isOwnerLike = (role: AppRole | null | undefined) => role === "owner" || role === "admin";
+
+/** Chủ đầu tư (và Quản trị hệ thống) được coi như Ban Giám hiệu; Quản trị hệ thống được coi như Chủ đầu tư
+ * ở mọi chỗ kiểm tra quyền (giống hàm app.is_role trong database). */
 export const can = (role: AppRole | null | undefined, roles: AppRole[]) =>
-  !!role && (roles.includes(role) || (role === "owner" && roles.includes("principal")));
+  !!role &&
+  (roles.includes(role) ||
+    (isOwnerLike(role) && roles.includes("principal")) ||
+    (role === "admin" && roles.includes("owner")));
 
 export const PERMS = {
   manageStudents: ["admin", "principal", "office"] as AppRole[],

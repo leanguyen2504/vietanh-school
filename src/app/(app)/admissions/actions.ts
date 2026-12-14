@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { z } from "zod";
 import { dbError, getCtx, guard, guardAdmissions, isErr, type ActionState } from "@/lib/auth";
-import { PERMS } from "@/lib/roles";
+import { PERMS, isOwnerLike } from "@/lib/roles";
 import { admissionSettings, STAGE_LABEL } from "@/lib/admissions";
 
 
@@ -236,7 +236,7 @@ export async function createPayout(_: ActionState, fd: FormData): Promise<Action
   if (error) return { error: dbError(error) };
   revalidatePath("/admissions/results");
   revalidatePath("/finance");
-  return { ok: true, message: ctx.role === "owner" ? "Đã ghi khoản chi thưởng (đã duyệt)." : "Đã ghi khoản chi thưởng, chờ duyệt." };
+  return { ok: true, message: isOwnerLike(ctx.role) ? "Đã ghi khoản chi thưởng (đã duyệt)." : "Đã ghi khoản chi thưởng, chờ duyệt." };
 }
 
 // ---------- Chương trình & chỉ tiêu ----------
@@ -291,7 +291,7 @@ export async function saveTargets(_: ActionState, fd: FormData): Promise<ActionS
 
 export async function saveBonusSettings(_: ActionState, fd: FormData): Promise<ActionState> {
   const ctx = await getCtx();
-  if (ctx.role !== "owner") return { error: "Chỉ Chủ đầu tư chỉnh mức thưởng." };
+  if (!isOwnerLike(ctx.role)) return { error: "Chỉ Chủ đầu tư chỉnh mức thưởng." };
   const bonus = Math.round(Number(String(fd.get("bonus") ?? "0").replace(/[^0-9]/g, "")) || 0);
   const ref = Number(fd.get("referrer_pct"));
   const con = Number(fd.get("consultant_pct"));

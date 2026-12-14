@@ -3,7 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { dbError, guard, isErr, type ActionState } from "@/lib/auth";
-import { PERMS } from "@/lib/roles";
+import { PERMS, isOwnerLike } from "@/lib/roles";
 
 const uuid = z.string().uuid();
 
@@ -30,7 +30,7 @@ export async function saveEntry(_: ActionState, fd: FormData): Promise<ActionSta
   revalidatePath("/finance");
   return {
     ok: true,
-    message: ctx.role === "owner" ? "Đã ghi sổ (tự động duyệt) và báo cho Ban Giám hiệu." : "Đã ghi sổ. Khoản này đang chờ Ban Giám hiệu hoặc Chủ đầu tư duyệt.",
+    message: isOwnerLike(ctx.role) ? "Đã ghi sổ (tự động duyệt) và báo cho Ban Giám hiệu." : "Đã ghi sổ. Khoản này đang chờ Ban Giám hiệu hoặc Chủ đầu tư duyệt.",
   };
 }
 
