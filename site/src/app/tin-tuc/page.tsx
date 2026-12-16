@@ -24,6 +24,7 @@ export default async function NewsPage({ searchParams }: { searchParams: Promise
         <div className="mb-8 flex flex-wrap gap-2">
           <Chip href="/tin-tuc" active={!cat}>Tất cả</Chip>
           {CATEGORIES.map((c) => <Chip key={c.slug} href={`/tin-tuc?muc=${c.slug}`} active={cat?.slug === c.slug}>{c.name}</Chip>)}
+          <Chip href="/thuc-don" active={false}>Thực đơn bán trú</Chip>
         </div>
         {posts.length ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{posts.map((p) => <PostCard key={p.slug} p={p} />)}</div>

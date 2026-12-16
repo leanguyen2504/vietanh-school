@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { SO_PORTAL, telHref, type SiteContent } from "@/lib/site";
-import { NAV } from "./header";
+import { NAV_FLAT } from "./header";
 
 export function Footer({ c }: { c: SiteContent }) {
   return (
@@ -15,7 +15,7 @@ export function Footer({ c }: { c: SiteContent }) {
         <div>
           <p className="font-semibold text-white">Liên kết</p>
           <ul className="mt-3 space-y-1.5 text-sm">
-            {NAV.map((n) => <li key={n.href}><Link href={n.href} className="hover:text-white">{n.label}</Link></li>)}
+            {NAV_FLAT.map((n) => <li key={n.href}><Link href={n.href} className="hover:text-white">{n.label}</Link></li>)}
           </ul>
         </div>
         <div>
