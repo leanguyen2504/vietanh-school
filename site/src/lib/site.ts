@@ -142,6 +142,8 @@ export type PublicMenu = {
   items: Record<string, string>;
   meals: { day: string; slot: string; dishes: PublicDish[] }[];
   weeks: string[];
+  /** tên món (chữ thường) -> ảnh */
+  dish_images?: Record<string, string>;
 };
 
 /** Thực đơn bán trú đã phát hành (tuần gần nhất hoặc tuần chọn). Không có giá. */
