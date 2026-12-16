@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PageHero } from "@/components/page-hero";
-import { fmtDay, getMenu } from "@/lib/site";
+import { fmtDay, getMenu, type PublicMenu } from "@/lib/site";
 
 export const revalidate = 60;
 export const metadata: Metadata = {
@@ -30,83 +30,112 @@ function splitDishText(text?: string | null): string[] {
     .map((s) => s.charAt(0).toUpperCase() + s.slice(1));
 }
 
+/** Ngày hôm nay theo giờ Việt Nam, dạng YYYY-MM-DD */
+const todayVN = () => new Date(Date.now() + 7 * 3600_000).toISOString().slice(0, 10);
+
+type DishView = { name: string; image: string | null };
+type DayView = { key: string; label: string; date: string; groups: { label: string | null; dishes: DishView[] }[] };
+
+/** Gom thực đơn 1 tuần thành từng ngày -> từng bữa -> từng món (dùng chung cho dạng món có ảnh và dạng chữ). */
+function buildDays(menu: PublicMenu, week: string): DayView[] {
+  const imgs = menu.dish_images ?? {};
+  const imgOf = (name: string) => imgs[name.trim().toLowerCase()] ?? null;
+  const hasMeals = menu.meals.some((m) => m.dishes.length);
+  return DAYS.map((d, i) => {
+    const groups = hasMeals
+      ? SLOTS.map((s) => {
+          const m = menu.meals.find((x) => x.day === d.key && x.slot === s.key);
+          return { label: s.label, dishes: (m?.dishes ?? []).map((x) => ({ name: x.name, image: x.image_url || imgOf(x.name) })) };
+        }).filter((g) => g.dishes.length)
+      : [{ label: null, dishes: splitDishText(menu.items?.[d.key]).map((name) => ({ name, image: imgOf(name) })) }].filter((g) => g.dishes.length);
+    return { key: d.key, label: d.label, date: addDays(week, i), groups };
+  }).filter((d) => d.groups.length);
+}
+
 export default async function MenuPage({ searchParams }: { searchParams: Promise<{ tuan?: string }> }) {
   const sp = await searchParams;
   const menu = await getMenu(sp.tuan);
   const week = menu?.week_start;
-  const days = DAYS.filter((d) => d.key !== "sat" || menu?.meals.some((m) => m.day === "sat" && m.dishes.length) || menu?.items?.sat);
-  const hasMeals = !!menu?.meals.some((m) => m.dishes.length);
+  const days = menu && week ? buildDays(menu, week) : [];
+  const today = todayVN();
+  const todayMenu = days.find((d) => d.date === today);
+  const multiGroup = (d: DayView) => d.groups.length > 1 || !!d.groups[0]?.label;
 
   return (
     <>
       <PageHero title="Thực đơn bán trú" subtitle="Bữa ăn đủ chất, đa dạng mỗi ngày cho học sinh Việt-Anh" />
-      <div className="container-x space-y-6 py-10">
-        {!menu || !week ? (
+      <div className="container-x space-y-8 py-10">
+        {!menu || !week || !days.length ? (
           <p className="rounded-xl border border-dashed border-line bg-page p-6 text-center text-muted">Thực đơn tuần đang được nhà trường cập nhật.</p>
         ) : (
           <>
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <h2 className="section-title">Tuần {fmtDay(week)} – {fmtDay(addDays(week, 5))}</h2>
-              {menu.weeks.length > 1 && (
-                <nav className="flex flex-wrap gap-2 text-sm" aria-label="Chọn tuần">
-                  {menu.weeks.slice(0, 6).map((w) => (
-                    <Link key={w} href={`/thuc-don?tuan=${w}`} aria-current={w === week ? "page" : undefined}
-                      className={`rounded-full px-3 py-1 font-medium ${w === week ? "bg-brand text-white" : "bg-brand-soft text-navy hover:bg-brand hover:text-white"}`}>
-                      {fmtDay(w).slice(0, 5)}
-                    </Link>
+            {todayMenu && (
+              <section aria-labelledby="hom-nay" className="rounded-2xl border border-brand/30 bg-brand-soft/60 p-4 sm:p-5">
+                <h2 id="hom-nay" className="text-lg font-bold text-navy">
+                  Thực đơn hôm nay <span className="text-sm font-normal text-muted">· {todayMenu.label}, {fmtDay(todayMenu.date)}</span>
+                </h2>
+                <div className="mt-3 space-y-3">
+                  {todayMenu.groups.map((g, gi) => (
+                    <div key={gi}>
+                      {g.label && <p className="mb-1.5 text-xs font-semibold uppercase tracking-wide text-brand-dark">{g.label}</p>}
+                      <ul className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-6">
+                        {g.dishes.map((x, i) => (
+                          <li key={i} className="flex items-center gap-2.5 rounded-xl border border-line bg-white p-1.5 pr-2.5">
+                            {x.image ? (
+                              <img src={x.image} alt={x.name} loading="lazy" width={56} height={56} className="h-14 w-14 shrink-0 rounded-lg object-cover" />
+                            ) : (
+                              <span className="flex h-14 w-14 shrink-0 items-center justify-center rounded-lg bg-brand-soft text-xl" aria-hidden>🍽️</span>
+                            )}
+                            <span className="text-sm font-medium leading-snug text-navy">{x.name}</span>
+                          </li>
+                        ))}
+                      </ul>
+                    </div>
                   ))}
-                </nav>
-              )}
-            </div>
+                </div>
+              </section>
+            )}
 
-            {hasMeals ? (
-              <div className="space-y-6">
+            <div className="space-y-4">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="section-title">Tuần {fmtDay(week)} – {fmtDay(addDays(week, 5))}</h2>
+                {menu.weeks.length > 1 && (
+                  <nav className="flex flex-wrap gap-2 text-sm" aria-label="Chọn tuần">
+                    {menu.weeks.slice(0, 6).map((w) => (
+                      <Link key={w} href={`/thuc-don?tuan=${w}`} aria-current={w === week ? "page" : undefined}
+                        className={`rounded-full px-3 py-1 font-medium ${w === week ? "bg-brand text-white" : "bg-brand-soft text-navy hover:bg-brand hover:text-white"}`}>
+                        {fmtDay(w).slice(0, 5)}
+                      </Link>
+                    ))}
+                  </nav>
+                )}
+              </div>
+              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {days.map((d) => {
-                  const meals = SLOTS.map((s) => ({ s, m: menu.meals.find((x) => x.day === d.key && x.slot === s.key) })).filter((x) => x.m?.dishes.length);
-                  if (!meals.length) return null;
+                  const isToday = d.date === today;
                   return (
-                    <section key={d.key} className="rounded-2xl border border-line bg-white p-4 shadow-sm sm:p-5">
-                      <h3 className="mb-3 text-lg font-semibold text-navy">{d.label} <span className="text-sm font-normal text-muted">{fmtDay(addDays(week, DAYS.indexOf(d)))}</span></h3>
-                      <div className="space-y-4">
-                        {meals.map(({ s, m }) => (
-                          <div key={s.key}>
-                            <p className="mb-2 text-sm font-semibold uppercase tracking-wide text-brand-dark">{s.label}</p>
-                            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                              {m!.dishes.map((x) => (
-                                <figure key={x.name} className="overflow-hidden rounded-xl border border-line">
-                                  {x.image_url ? (
-                                    <img src={x.image_url} alt={x.name} loading="lazy" className="aspect-[4/3] w-full object-cover" />
-                                  ) : (
-                                    <div className="flex aspect-[4/3] items-center justify-center bg-brand-soft text-3xl" aria-hidden>🍽️</div>
-                                  )}
-                                  <figcaption className="p-2.5">
-                                    <p className="font-medium leading-snug text-navy">{x.name}</p>
-                                    {x.description && <p className="mt-0.5 text-xs text-muted">{x.description}</p>}
-                                  </figcaption>
-                                </figure>
+                    <div key={d.key} className={`rounded-2xl border p-5 ${isToday ? "border-brand ring-1 ring-brand" : "border-line"}`}>
+                      <p className="font-semibold text-navy">
+                        {d.label} <span className="text-sm font-normal text-muted">{fmtDay(d.date).slice(0, 5)}</span>
+                        {isToday && <span className="ml-2 rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-white">Hôm nay</span>}
+                      </p>
+                      <div className="mt-2 space-y-2">
+                        {d.groups.map((g, gi) => (
+                          <div key={gi}>
+                            {multiGroup(d) && g.label && <p className="text-xs font-semibold uppercase tracking-wide text-brand-dark">{g.label}</p>}
+                            <ul className="mt-1 space-y-1.5 text-sm">
+                              {g.dishes.map((x, j) => (
+                                <li key={j} className="flex items-center gap-2"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />{x.name}</li>
                               ))}
-                            </div>
+                            </ul>
                           </div>
                         ))}
                       </div>
-                    </section>
+                    </div>
                   );
                 })}
               </div>
-            ) : (
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                {days.filter((d) => menu.items?.[d.key]).map((d) => (
-                  <div key={d.key} className="rounded-2xl border border-line p-5">
-                    <p className="font-semibold text-navy">{d.label}</p>
-                    <ul className="mt-2 space-y-1.5 text-sm">
-                      {splitDishText(menu.items[d.key]).map((name, j) => (
-                        <li key={j} className="flex items-center gap-2"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />{name}</li>
-                      ))}
-                    </ul>
-                  </div>
-                ))}
-              </div>
-            )}
+            </div>
             {menu.note && <p className="rounded-xl bg-brand-soft p-4 text-sm text-navy">{menu.note}</p>}
           </>
         )}
