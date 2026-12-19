@@ -57,6 +57,7 @@ jobs:
       - name: Áp dụng toàn bộ migration theo thứ tự trên Postgres trống
         env: { PGPASSWORD: postgres }
         run: |
+          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f supabase/ci/storage_bootstrap.sql
           for f in $(ls supabase/migrations/*.sql | sort); do
             echo "== $f"; psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f "$f"
           done
