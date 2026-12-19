@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Dựng DB trống + schema giả lập Supabase, áp dụng mọi migration rồi chạy các bài test hành vi.
+# Dùng: PSQL="psql -h <host> -p <port> -U <user>" tests/db/run.sh
+set -euo pipefail
+PSQL=${PSQL:-psql}
+$PSQL -d postgres -q -c "drop database if exists vatest" -c "create database vatest"
+P="$PSQL -d vatest -v ON_ERROR_STOP=1 -q"
+$P -f supabase/ci/auth_stub.sql -f supabase/ci/storage_bootstrap.sql
+for f in $(ls supabase/migrations/*.sql | sort); do
+  [ -n "${SKIP_0024:-}" ] && [[ "$f" == *0024* ]] && continue
+  $P -f "$f"
+done
+$PSQL -d vatest -q -f tests/db/0024_roles.sql

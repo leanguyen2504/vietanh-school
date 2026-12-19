@@ -32,15 +32,15 @@ export const getCtx = cache(async (): Promise<Ctx> => {
     data: { user },
   } = await supabase.auth.getUser();
   if (!user) redirect("/login");
-  // Tài khoản cấp bằng mật khẩu tạm: buộc đổi mật khẩu ở lần đăng nhập đầu tiên
-  if (user.user_metadata?.must_change_password) redirect("/auth/reset?first=1");
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("id, email, full_name, role, is_active, staff_id, staff:staff_id(department_id, departments(name, code))")
+    .select("id, email, full_name, role, is_active, must_change_password, staff_id, staff:staff_id(department_id, departments(name, code))")
     .eq("id", user.id)
     .single();
 
+  // Tài khoản cấp bằng mật khẩu tạm: buộc đổi mật khẩu. Cờ nằm trong bảng profiles (người dùng không tự sửa được) và RLS cũng đóng mọi quyền cho tới khi đổi xong.
+  if (profile?.must_change_password) redirect("/auth/reset?first=1");
   if (!profile || !profile.is_active || !profile.role) redirect("/auth/pending");
   if (profile.role === "parent") redirect("/auth/pending");
 
