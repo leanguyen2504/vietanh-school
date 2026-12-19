@@ -43,21 +43,19 @@ jobs:
       - uses: github/codeql-action/init@v3
         with: { languages: javascript-typescript }
       - uses: github/codeql-action/analyze@v3
-  migrations:
+  db-tests:
     runs-on: ubuntu-latest
     services:
       postgres:
-        image: supabase/postgres:15.8.1.060
+        image: postgres:16
         env: { POSTGRES_PASSWORD: postgres }
         ports: ["5432:5432"]
         options: >-
           --health-cmd "pg_isready -U postgres" --health-interval 5s --health-retries 20
     steps:
       - uses: actions/checkout@v4
-      - name: Áp dụng toàn bộ migration theo thứ tự trên Postgres trống
-        env: { PGPASSWORD: postgres }
-        run: |
-          psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f supabase/ci/storage_bootstrap.sql
-          for f in $(ls supabase/migrations/*.sql | sort); do
-            echo "== $f"; psql -h localhost -U postgres -v ON_ERROR_STOP=1 -q -f "$f"
-          done
+      - name: Áp dụng mọi migration trên Postgres trống và chạy test RLS/Storage theo vai trò
+        env:
+          PGPASSWORD: postgres
+          PSQL: psql -h localhost -U postgres
+        run: tests/db/run.sh

@@ -6,6 +6,8 @@
 | `vitest run` | 28/28 passed |
 | `next build` | Passed |
 | `npm audit --omit=dev` | Còn 1 high (postcss lồng trong next; cần Next 16), 1 moderate; 0 critical |
-| Migration 0024 trên Postgres thật | **Chưa chạy** (không có DB staging trong phiên). CI có job áp dụng migration, nhưng migration Supabase cần schema `auth`/`storage` nên có thể cần chỉnh image/seed |
-| RLS / Storage theo vai trò | **Chưa kiểm** |
+| Áp dụng 24 migration trên Postgres 16 sạch (schema auth/storage giả lập) | Passed |
+| Test hành vi `tests/db/0024_roles.sql` (15 kiểm tra: Storage thông báo, site-media, duyệt lại thông báo, buộc đổi mật khẩu, giới hạn form công khai) | 15/15 passed |
+| Đối chứng: bỏ 0024, chạy lại cùng test | 5 FAIL — tái hiện VA-03, 04, 05, 08 và RPC đổi MK ⇒ test có khả năng phát hiện lỗi |
+| Giới hạn | Đây là Postgres cục bộ với roles/`auth`/`storage` **giả lập**, không phải Supabase thật. Chưa kiểm Storage API, JWT thật, từng vai trò còn lại (admin, owner, head, parent), các bảng khác |
 | Staging / Production | **Chưa triển khai** |
