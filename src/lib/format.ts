@@ -56,9 +56,17 @@ export const WEEKDAYS = [
   { key: "sat", label: "Thứ Bảy" },
 ];
 
+/** Chống CSV/Formula Injection: ô văn bản bắt đầu bằng = + - @ tab CR sẽ bị Excel/Sheets hiểu là công thức. */
+export function neutralizeFormula(s: string) {
+  // Số điện thoại / số thuần (+84912..., -5, 1.000) không thể chứa lệnh nên giữ nguyên
+  if (/^[+-]?[0-9][0-9 ().,-]*$/.test(s)) return s;
+  return /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+}
+
 export function csvEscape(v: unknown) {
-  const s = v == null ? "" : String(v);
-  return /[",\n;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
+  // Số thật (kể cả âm) giữ nguyên; chỉ chuỗi do người dùng nhập mới cần vô hiệu hóa công thức
+  const s = v == null ? "" : typeof v === "string" ? neutralizeFormula(v) : String(v);
+  return /[",\n\r;]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
 export function toCSV(headers: string[], rows: unknown[][]) {
