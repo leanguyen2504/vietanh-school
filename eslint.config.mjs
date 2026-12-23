@@ -18,6 +18,7 @@ const eslintConfig = [
     ignores: [
       "node_modules/**",
       "site/**",
+      "khao-thi/**",
       ".next/**",
       "out/**",
       "build/**",
