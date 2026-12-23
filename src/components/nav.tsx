@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useState } from "react";
 import clsx from "clsx";
 import {
-  BarChart3, Bell, BookOpen, Briefcase, CalendarDays, ClipboardCheck, FileCheck2, FileText, GraduationCap, LayoutDashboard,
+  BarChart3, Bell, BookOpen, Briefcase, CalendarDays, ClipboardCheck, ClipboardList, FileCheck2, FileText, GraduationCap, LayoutDashboard,
   Globe, IdCard, ListChecks, Menu, MessageCircle, Settings, Sparkles, UserPlus, UserSquare2, Utensils, Wallet, X,
 } from "lucide-react";
 import { SchoolMark } from "@/components/brand";
@@ -15,10 +15,10 @@ const ICONS = {
   dashboard: LayoutDashboard, students: GraduationCap, classes: BookOpen, staff: UserSquare2,
   attendance: ClipboardCheck, events: CalendarDays, announcements: Bell, tasks: ListChecks,
   documents: FileText, menus: Utensils, reports: BarChart3, settings: Settings,
-  owner: Briefcase, finance: Wallet, admissions: UserPlus, website: Globe, chat: MessageCircle, assistant: Sparkles, recruitment: IdCard, approvals: FileCheck2,
+  owner: Briefcase, finance: Wallet, admissions: UserPlus, website: Globe, chat: MessageCircle, assistant: Sparkles, recruitment: IdCard, approvals: FileCheck2, exams: ClipboardList,
 };
 
-export type NavItem = { key: keyof typeof ICONS; href: string; label: string; count?: number };
+export type NavItem = { key: keyof typeof ICONS; href: string; label: string; count?: number; /** Web khác: mở tab mới */ external?: boolean };
 export type NavGroup = { title?: string; highlight?: boolean; items: NavItem[] };
 
 export function Sidebar({ groups, meId }: { groups: NavGroup[]; meId: string }) {
@@ -32,6 +32,7 @@ export function Sidebar({ groups, meId }: { groups: NavGroup[]; meId: string }) 
       <Link
         key={it.key}
         href={it.href}
+        target={it.external ? "_blank" : undefined}
         onClick={() => setOpen(false)}
         aria-current={active ? "page" : undefined}
         className={clsx(

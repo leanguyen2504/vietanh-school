@@ -35,7 +35,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const canChat = ctxCanSee(ctx, "chat");
   const canAssistant = ctxCanSee(ctx, "assistant");
   const canApprove = can(ctx.role, ["head", "principal"]);
-  const [{ count: unread }, { data: chatUnread }, { data: approvalInbox }] = await Promise.all([
+  const examUrl = process.env.EXAM_SITE_URL;
+  const [{ count: unread }, { data: chatUnread }, { data: approvalInbox }, { data: examAccess }] = await Promise.all([
     ctx.supabase
       .from("notifications")
       .select("id", { count: "exact", head: true })
@@ -45,10 +46,13 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     canChat ? ctx.supabase.rpc("chat_unread_total") : Promise.resolve({ data: 0 }),
     // Số văn bản đang chờ mình duyệt (chưa chạy migration 0013 thì coi như 0)
     canApprove ? ctx.supabase.rpc("doc_approval_inbox_count") : Promise.resolve({ data: 0 }),
+    // Web Khảo thí: chỉ người có dòng trong exam_access thấy liên kết (RLS không trả dòng cho người khác). Chưa đặt EXAM_SITE_URL thì ẩn với mọi người.
+    examUrl?.startsWith("https://") ? ctx.supabase.from("exam_access").select("role").eq("profile_id", ctx.userId).maybeSingle() : Promise.resolve({ data: null }),
   ]);
   const approvalCount = typeof approvalInbox === "number" ? approvalInbox : 0;
   const allowed = NAV.filter((n) => ctxCanSee(ctx, n.key))
     .map((n) => (n.key === "approvals" ? { ...n, count: approvalCount } : n)) as NavItem[];
+  if (examAccess && examUrl) allowed.push({ key: "exams", href: examUrl, label: "Khảo thí", external: true });
   const groups: NavGroup[] = isOwner
     ? [
         {

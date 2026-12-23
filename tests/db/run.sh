@@ -10,4 +10,6 @@ for f in $(ls supabase/migrations/*.sql | sort); do
   [ -n "${SKIP_0024:-}" ] && [[ "$f" == *0024* ]] && continue
   $P -f "$f"
 done
+# 0027 chạy trước vì 0024_roles.sql cấp quyền rộng trên mọi bảng (giả lập Supabase); 0027 kiểm tra đúng quyền migration đặt
+$PSQL -d vatest -q -f tests/db/0027_exam.sql
 $PSQL -d vatest -q -f tests/db/0024_roles.sql
