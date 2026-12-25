@@ -6,6 +6,7 @@ import { fmtDate, fmtDateTime } from "@/lib/format";
 import { YEAR_STATUS } from "@/lib/labels";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { Badge, Card, Field, PageHeader, TableWrap } from "@/components/ui";
+import { UserStats } from "@/components/user-stats";
 import { addDepartment, createYear, inviteUser, setModuleGrants, setYearStatus, toggleLevel, updateSetting, updateUser } from "./actions";
 
 const TABS = [
@@ -32,7 +33,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
         ))}
       </div>
       {tab === "years" && <Years ctx={ctx} />}
-      {tab === "users" && <Users s={s} me={ctx.userId} />}
+      {tab === "users" && <div className="space-y-4"><UserStats supabase={s} /><Users s={s} me={ctx.userId} /></div>}
       {tab === "departments" && <Departments s={s} />}
       {tab === "menu" && <MenuCards s={s} />}
       {tab === "system" && <System s={s} />}
