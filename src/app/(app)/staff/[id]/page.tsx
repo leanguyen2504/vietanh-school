@@ -45,7 +45,7 @@ export default async function StaffDetail({ params }: { params: Promise<{ id: st
     ["Loại HĐLĐ", pv.contract_type],
     ["Ngày ký HĐLĐ", pv.contract_sign_date ? fmtDate(pv.contract_sign_date) : null],
     ["Ngày hết hạn HĐLĐ", pv.contract_end_date ? fmtDate(pv.contract_end_date) : null],
-    ["Số tiết dạy TH / THCS / Cambridge", [pv.periods_primary, pv.periods_secondary, pv.periods_cambridge].some((v) => v != null) ? [pv.periods_primary ?? 0, pv.periods_secondary ?? 0, pv.periods_cambridge ?? 0].join(" / ") : null],
+    ["Số tiết dạy TH / THCS / THPT / Cambridge", [pv.periods_primary, pv.periods_secondary, pv.periods_high, pv.periods_cambridge].some((v) => v != null) ? [pv.periods_primary ?? 0, pv.periods_secondary ?? 0, pv.periods_high ?? 0, pv.periods_cambridge ?? 0].join(" / ") : null],
     ["Ghi chú", pv.note],
   ] : [];
   return (

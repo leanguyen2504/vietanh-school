@@ -47,7 +47,7 @@ insert into res select 'Ban Giám hiệu chưa được cấp thì không thấy
 select pg_temp.as_user('00000000-0000-0000-0000-0000000000e1');
 insert into res select 'người quản lý thấy đề mẫu', count(*) = 10 from public.exams;
 insert into v select 'n', public.exam_init_year('00000000-0000-0000-0000-00000000aa01');
-insert into res select 'khởi tạo chương trình đủ môn cho khối 1–9', pg_temp.g('n')::int = count(*) and count(distinct grade_number) = 9 and count(*) > 80 from public.exam_v_program where academic_year_id = '00000000-0000-0000-0000-00000000aa01';
+insert into res select 'khởi tạo chương trình đủ môn cho khối 1–12', pg_temp.g('n')::int = count(*) and count(distinct grade_number) = 12 and count(*) > 80 from public.exam_v_program where academic_year_id = '00000000-0000-0000-0000-00000000aa01';
 insert into v select 'prog', id from public.exam_programs where academic_year_id = '00000000-0000-0000-0000-00000000aa01' and subject_code = 'toan' and grade_number = 6;
 update public.exam_year_plans set status = 'approved' where academic_year_id = '00000000-0000-0000-0000-00000000aa01';
 insert into res select 'duyệt KPI ghi đúng người duyệt', status = 'approved' and approved_by = '00000000-0000-0000-0000-0000000000e1' from public.exam_year_plans where academic_year_id = '00000000-0000-0000-0000-00000000aa01';

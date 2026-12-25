@@ -50,10 +50,26 @@ export async function setYearStatus(_: ActionState, fd: FormData): Promise<Actio
 export async function toggleLevel(_: ActionState, fd: FormData): Promise<ActionState> {
   const ctx = await guard([...ADMIN]);
   if (isErr(ctx)) return ctx;
-  const { error } = await ctx.supabase.from("school_levels").update({ is_active: fd.get("active") === "true" }).eq("id", String(fd.get("id")));
+  const id = String(fd.get("id"));
+  const on = fd.get("active") === "true";
+  if (on) {
+    const { count } = await ctx.supabase.from("grades").select("id", { count: "exact", head: true }).eq("level_id", id);
+    if (!count) return { error: "Cấp học này chưa có khối nên chưa bật được." };
+  }
+  const { error } = await ctx.supabase.from("school_levels").update({ is_active: on }).eq("id", id);
+  if (error) return { error: dbError(error) };
+  revalidatePath("/", "layout");
+  return { ok: true, message: "Đã cập nhật cấp học." };
+}
+
+/** Bật / tắt việc hiện khối của cấp học trên form đăng ký tuyển sinh công khai */
+export async function togglePublicAdmission(_: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await guard([...ADMIN]);
+  if (isErr(ctx)) return ctx;
+  const { error } = await ctx.supabase.from("school_levels").update({ public_admission: fd.get("active") === "true" }).eq("id", String(fd.get("id")));
   if (error) return { error: dbError(error) };
   revalidatePath("/settings");
-  return { ok: true, message: "Đã cập nhật cấp học." };
+  return { ok: true, message: "Đã cập nhật form đăng ký công khai." };
 }
 
 export async function addDepartment(_: ActionState, fd: FormData): Promise<ActionState> {
