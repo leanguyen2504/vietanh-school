@@ -4,6 +4,7 @@ import { requireModule } from "@/lib/auth";
 import { addDays, fmtDate, fmtDateTime, fmtMoneyShort, fmtMonth, todayVN } from "@/lib/format";
 import { loadEntries, summarize } from "@/lib/finance";
 import { Alert, Badge, Card, DenyNotice, EmptyState, PageHeader, StatCard } from "@/components/ui";
+import { UserStats } from "@/components/user-stats";
 import { ColumnChart, HBarList, PairBarChart } from "@/components/charts";
 
 const ENTITY: Record<string, string> = {
@@ -87,6 +88,8 @@ export default async function OwnerPage({ searchParams }: { searchParams: Promis
           href="/finance" icon={<Wallet className="h-5 w-5" />}
         />
       </div>
+
+      <div className="mb-6"><UserStats supabase={supabase} /></div>
 
       <div className="mb-6 grid gap-6 lg:grid-cols-3">
         <Card title="Cần chú ý" className="lg:col-span-1">

@@ -59,16 +59,23 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
   const days = menu && week ? buildDays(menu, week) : [];
   const today = todayVN();
   const todayMenu = days.find((d) => d.date === today);
+  // Đang xem thực đơn mới nhất nhưng tuần đó đã qua: báo rõ để phụ huynh không nhầm là tuần này
+  const outdated = !!week && !menu.weeks.some((w) => w > week) && today > addDays(week, 6);
   const multiGroup = (d: DayView) => d.groups.length > 1 || !!d.groups[0]?.label;
 
   return (
     <>
       <PageHero title="Thực đơn bán trú" subtitle="Bữa ăn đủ chất, đa dạng mỗi ngày cho học sinh Việt-Anh" />
-      <div className="container-x space-y-8 py-10">
+      <div className="container-x section-y space-y-8">
         {!menu || !week || !days.length ? (
           <p className="rounded-xl border border-dashed border-line bg-page p-6 text-center text-muted">Thực đơn tuần đang được nhà trường cập nhật.</p>
         ) : (
           <>
+            {outdated && (
+              <p role="status" className="rounded-2xl border border-brand/40 bg-brand-soft p-5 text-navy">
+                <strong>Thực đơn tuần này chưa được cập nhật.</strong> Dưới đây là thực đơn gần nhất, tuần {fmtDay(week)} – {fmtDay(addDays(week, 5))}.
+              </p>
+            )}
             {todayMenu && (
               <section aria-labelledby="hom-nay" className="rounded-2xl border border-brand/30 bg-brand-soft/60 p-4 sm:p-5">
                 <h2 id="hom-nay" className="text-lg font-bold text-navy">
@@ -103,14 +110,14 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                   <nav className="flex flex-wrap gap-2 text-sm" aria-label="Chọn tuần">
                     {menu.weeks.slice(0, 6).map((w) => (
                       <Link key={w} href={`/thuc-don?tuan=${w}`} aria-current={w === week ? "page" : undefined}
-                        className={`rounded-full px-3 py-1 font-medium ${w === week ? "bg-brand text-white" : "bg-brand-soft text-navy hover:bg-brand hover:text-white"}`}>
-                        {fmtDay(w).slice(0, 5)}
+                        className={`inline-flex min-h-11 items-center rounded-full px-4 font-medium sm:min-h-9 ${w === week ? "bg-brand text-white" : "bg-brand-soft text-navy hover:text-brand-dark hover:ring-1 hover:ring-brand"}`}>
+                        Tuần {fmtDay(w).slice(0, 5)}
                       </Link>
                     ))}
                   </nav>
                 )}
               </div>
-              <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              <div className={`grid gap-5 sm:grid-cols-2 lg:grid-cols-3 ${days.length === 5 ? "xl:grid-cols-5" : ""}`}>
                 {days.map((d) => {
                   const isToday = d.date === today;
                   return (
@@ -123,7 +130,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                         {d.groups.map((g, gi) => (
                           <div key={gi}>
                             {multiGroup(d) && g.label && <p className="text-xs font-semibold uppercase tracking-wide text-brand-dark">{g.label}</p>}
-                            <ul className="mt-1 space-y-1.5 text-sm">
+                            <ul className="mt-1 space-y-2 leading-snug sm:text-sm">
                               {g.dishes.map((x, j) => (
                                 <li key={j} className="flex items-center gap-2"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-brand" aria-hidden />{x.name}</li>
                               ))}

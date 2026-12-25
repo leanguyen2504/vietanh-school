@@ -20,11 +20,13 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 export default async function PostPage({ params }: { params: Promise<{ slug: string }> }) {
   const p = await getPost((await params).slug);
   if (!p) notFound();
-  const related = (await listPosts(p.category, 4)).filter((x) => x.slug !== p.slug).slice(0, 3);
+  const [same, latest] = await Promise.all([listPosts(p.category, 4), listPosts(null, 7)]);
+  // Đủ 3 bài: ưu tiên cùng chuyên mục, thiếu thì lấy bài mới ở mục khác
+  const related = [...same, ...latest].filter((x, i, a) => x.slug !== p.slug && a.findIndex((y) => y.slug === x.slug) === i).slice(0, 3);
   const cs = categorySlug(p.category);
 
   return (
-    <article className="container-x py-10">
+    <article className="container-x section-y">
       <div className="mx-auto max-w-3xl">
         <nav className="text-sm text-muted">
           <Link href="/tin-tuc" className="hover:text-brand-dark">Tin tức</Link>
@@ -41,7 +43,7 @@ export default async function PostPage({ params }: { params: Promise<{ slug: str
       </div>
       {!!related.length && (
         <section className="mx-auto mt-14 max-w-6xl">
-          <h2 className="section-title mb-6">Bài cùng chuyên mục</h2>
+          <h2 className="section-title mb-6">Bài viết khác</h2>
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{related.map((x) => <PostCard key={x.slug} p={x} />)}</div>
         </section>
       )}

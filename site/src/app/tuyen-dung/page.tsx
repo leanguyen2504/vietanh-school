@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { PageHero } from "@/components/page-hero";
 import { RichText } from "@/components/rich-text";
@@ -13,13 +14,17 @@ export default async function JobsPage() {
   return (
     <>
       <PageHero title="Tuyển dụng" subtitle="Cùng đồng hành với Trường Việt-Anh" />
-      <div className="container-x space-y-8 py-10">
+      <div className="container-x section-y space-y-8">
         {c.recruitment_banner && (
           <p className="rounded-2xl bg-brand-soft p-5 text-lg font-semibold text-navy">{c.recruitment_banner}</p>
         )}
         {jobs.length ? (
-          <Suspense fallback={null}>
-            <JobFinder jobs={jobs} />
+          <Suspense fallback={
+            <ul className="grid gap-5 md:grid-cols-2">
+              {jobs.map((j) => <li key={j.slug} className="rounded-2xl border border-line p-5"><Link href={`/tuyen-dung/${j.slug}`} className="font-semibold text-navy">{j.title}</Link></li>)}
+            </ul>
+          }>
+            <JobFinder jobs={jobs} phone={c.phone} email={c.email} />
           </Suspense>
         ) : (
           <p className="rounded-xl border border-dashed border-line bg-page p-6 text-center text-muted">
@@ -32,7 +37,7 @@ export default async function JobsPage() {
         {c.recruitment_info && (
           <div>
             <h2 className="section-title mb-4">Làm việc tại Trường Việt-Anh</h2>
-            <RichText text={c.recruitment_info} />
+            <RichText text={c.recruitment_info} heading="h3" />
           </div>
         )}
       </div>
