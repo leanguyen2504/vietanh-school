@@ -1,35 +1,40 @@
 import Link from "next/link";
 import { SO_PORTAL, telHref, type SiteContent } from "@/lib/site";
-import { NAV_FLAT } from "./header";
 
-export function Footer({ c }: { c: SiteContent }) {
+const a = "inline-block py-2.5 hover:text-white sm:py-1.5";
+
+export function Footer({ c, hasNotices }: { c: SiteContent; hasNotices: boolean }) {
+  const groups = [
+    { title: "Nhà trường", links: [["/gioi-thieu", "Giới thiệu"], ["/tin-tuc", "Tin tức"], ["/tin-tuc?muc=tin-tuc-su-kien", "Hoạt động - Sự kiện"], ["/tuyen-dung", "Tuyển dụng"], ["/lien-he", "Liên hệ"]] },
+    { title: "Phụ huynh", links: [["/tuyen-sinh", "Tuyển sinh"], ["/advanced-track", "Hệ Nâng cao – Cambridge"], ["/tuyen-sinh#dang-ky", "Đăng ký tư vấn"], ["/thuc-don", "Thực đơn bán trú"], ...(hasNotices ? [["/tin-tuc?muc=thong-bao", "Thông báo"]] : [])] },
+  ];
   return (
-    <footer className="mt-16 bg-navy text-white/85">
-      <div className="container-x grid gap-8 py-10 sm:grid-cols-2 lg:grid-cols-3">
-        <div>
+    <footer className="bg-navy text-white/85">
+      <div className="container-x grid grid-cols-2 gap-8 py-10 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
+        <div className="col-span-2 lg:col-span-1">
           <p className="text-lg font-bold text-white">{c.school_name}</p>
           <p className="mt-3 text-sm">Địa chỉ: {c.address}</p>
-          {c.phone && <p className="mt-1 text-sm">Điện thoại: <a href={telHref(c.phone)} className="hover:text-white">{c.phone}</a></p>}
-          {c.email && <p className="mt-1 text-sm">Email: <a href={`mailto:${c.email}`} className="hover:text-white">{c.email}</a></p>}
+          {c.phone && <p className="text-sm">Điện thoại: <a href={telHref(c.phone)} className={a}>{c.phone}</a></p>}
+          {c.email && <p className="text-sm">Email: <a href={`mailto:${c.email}`} className={a}>{c.email}</a></p>}
         </div>
-        <div>
-          <p className="font-semibold text-white">Liên kết</p>
-          <ul className="mt-3 space-y-1.5 text-sm">
-            {NAV_FLAT.map((n) => <li key={n.href}><Link href={n.href} className="hover:text-white">{n.label}</Link></li>)}
-          </ul>
-        </div>
-        <div>
+        {groups.map((g) => (
+          <div key={g.title}>
+            <p className="font-semibold text-white">{g.title}</p>
+            <ul className="mt-2 text-sm">{g.links.map(([href, label]) => <li key={href}><Link href={href} className={a}>{label}</Link></li>)}</ul>
+          </div>
+        ))}
+        <div className="col-span-2 lg:col-span-1">
           <p className="font-semibold text-white">Kết nối</p>
-          <ul className="mt-3 space-y-1.5 text-sm">
-            {c.facebook && <li><a href={c.facebook} target="_blank" rel="noreferrer" className="hover:text-white">Fanpage Facebook của trường</a></li>}
+          <ul className="mt-2 text-sm">
+            {c.facebook && <li><a href={c.facebook} target="_blank" rel="noreferrer" className={a}>Fanpage Facebook của trường</a></li>}
             <li>
-              <a href={SO_PORTAL} target="_blank" rel="noreferrer" className="hover:text-white">Cổng thông tin của trường trên hệ thống Sở GD&amp;ĐT Hải Phòng</a>
-              <span className="block text-xs text-white/60">Nơi đăng các nội dung công khai theo quy định</span>
+              <a href={SO_PORTAL} target="_blank" rel="noreferrer" className={a}>Cổng thông tin của trường trên hệ thống Sở GD&amp;ĐT Hải Phòng</a>
+              <span className="block text-xs text-white/70">Nơi đăng các nội dung công khai theo quy định</span>
             </li>
           </ul>
         </div>
       </div>
-      <div className="border-t border-white/10 py-4 text-center text-xs text-white/60">© {new Date().getFullYear()} {c.school_name}</div>
+      <div className="border-t border-white/10 py-4 text-center text-xs text-white/70">© {new Date().getFullYear()} {c.school_name}</div>
     </footer>
   );
 }
