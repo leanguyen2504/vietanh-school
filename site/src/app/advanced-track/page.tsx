@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { responsive } from "@/lib/image";
 import { getContent, telHref } from "@/lib/site";
 
 export const revalidate = 300;
@@ -70,32 +71,32 @@ export default async function AdvancedTrackPage() {
             <p className="inline-block rounded-full border border-brand/30 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-dark">
               Năm học 2026–2027 · Hệ Nâng cao
             </p>
-            <h1 className="mt-4 text-4xl font-bold leading-tight text-navy sm:text-5xl">
+            <h1 className="mt-4 text-3xl font-bold leading-tight text-navy sm:text-5xl sm:leading-tight">
               Từ phản xạ đầu tiên đến <span className="text-brand">tiếng nói học thuật.</span>
             </h1>
             <p className="mt-5 max-w-xl text-lg text-muted">
               Một lộ trình Cambridge được thiết kế để học sinh Việt-Anh đi xa hơn mỗi năm học: vững nền tảng, sắc tư duy, tự tin bước vào IELTS.
             </p>
             <div className="mt-8 flex flex-wrap gap-3">
-              <a href="#lo-trinh" className="btn btn-primary">Xem lộ trình ›</a>
-              <Link href="/tuyen-sinh#dang-ky" className="btn btn-ghost bg-white">Đăng ký tư vấn</Link>
+              <Link href="/tuyen-sinh#dang-ky" className="btn btn-primary">Đăng ký tư vấn</Link>
+              <a href="#lo-trinh" className="btn btn-ghost bg-white">Xem lộ trình ›</a>
             </div>
           </div>
           <div>
-            <img src={`${IMG}/phong-tieng-anh-2.jpg`} alt="Học sinh Việt-Anh trong giờ tiếng Anh" className="aspect-[3/2] w-full rounded-3xl object-cover shadow-lg" />
+            <img {...responsive(`${IMG}/phong-tieng-anh-2.jpg`)} sizes="(min-width: 1024px) 520px, 100vw" alt="Học sinh Việt-Anh trong giờ tiếng Anh" className="aspect-[3/2] w-full rounded-2xl object-cover shadow-lg" />
             <div className="mt-4 grid grid-cols-2 gap-3 text-xs font-semibold uppercase tracking-wide">
               <div className="rounded-2xl bg-white p-4 text-navy shadow-sm"><span className="text-brand">01</span><br />Khung tham chiếu CEFR quốc tế</div>
-              <div className="rounded-2xl bg-navy p-4 text-white shadow-sm"><span className="text-brand">02</span><br />Định hướng IELTS từ lớp 6</div>
+              <div className="rounded-2xl bg-navy p-4 text-white shadow-sm"><span className="text-brand-light">02</span><br />Định hướng IELTS từ lớp 6</div>
             </div>
           </div>
         </div>
       </section>
 
       {/* Định vị chương trình */}
-      <section id="lo-trinh" className="container-x scroll-mt-24 grid gap-10 py-14 lg:grid-cols-2">
+      <section id="lo-trinh" className="container-x scroll-mt-24 grid gap-10 section-y lg:grid-cols-2">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wider text-brand-dark">Định vị chương trình</p>
-          <h2 className="mt-2 text-3xl font-bold text-navy sm:text-4xl">Một chương trình có đích đến.</h2>
+          <h2 className="mt-2 section-title">Một chương trình có đích đến.</h2>
           <p className="mt-4 text-lg text-muted">
             Không chỉ học để thi chứng chỉ. Tại Việt-Anh, mỗi cấp học là một nấc thang năng lực được đo bằng CEFR, chứng chỉ Cambridge và sự trưởng thành trong tư duy.
           </p>
@@ -111,14 +112,14 @@ export default async function AdvancedTrackPage() {
 
       {/* Lộ trình tiểu học */}
       <section className="bg-page">
-        <div className="container-x py-14">
+        <div className="container-x section-y">
           <div className="flex flex-wrap items-end justify-between gap-4">
-            <h2 className="text-3xl font-bold text-navy sm:text-4xl">Lộ trình tiểu học:<br />vững nền, chắc nhịp.</h2>
+            <h2 className="section-title">Lộ trình tiểu học:<br />vững nền, chắc nhịp.</h2>
             <p className="max-w-sm text-muted">Mỗi giai đoạn đều có mục tiêu CEFR và chứng chỉ rõ ràng, giáo trình Cambridge chính thống.</p>
           </div>
-          <div className="mt-8 grid gap-5 md:grid-cols-3">
+          <div className="mt-8 grid gap-5 lg:grid-cols-3">
             {PRIMARY.map((p) => (
-              <div key={p.grade} className="rounded-2xl border-t-4 border-brand bg-white p-6 shadow-sm">
+              <div key={p.grade} className="rounded-2xl border-t-4 border-brand-bright bg-white p-6 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted">{p.grade}</span>
                   <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-dark">{p.tag}</span>
@@ -129,7 +130,7 @@ export default async function AdvancedTrackPage() {
                 <hr className="my-4 border-line" />
                 <p className="text-xs uppercase text-muted">Giáo trình</p>
                 <p className="font-medium">{p.book}</p>
-                <ul className="mt-3 space-y-1.5 text-sm">
+                <ul className="mt-3 space-y-1.5 sm:text-sm">
                   {p.points.map((x) => <li key={x} className="flex gap-2"><span className="text-brand">•</span>{x}</li>)}
                 </ul>
               </div>
@@ -139,9 +140,9 @@ export default async function AdvancedTrackPage() {
       </section>
 
       {/* Học để dùng */}
-      <section className="container-x grid items-center gap-10 py-14 lg:grid-cols-2">
+      <section className="container-x grid items-center gap-10 section-y lg:grid-cols-2">
         <div>
-          <img src={`${IMG}/phong-ict-1.jpg`} alt="Học sinh luyện tiếng Anh tại phòng máy của trường" className="aspect-[3/2] w-full rounded-3xl object-cover shadow-lg" />
+          <img {...responsive(`${IMG}/phong-ict-1.jpg`)} sizes="(min-width: 1024px) 540px, 100vw" loading="lazy" alt="Học sinh luyện tiếng Anh tại phòng máy của trường" className="aspect-[3/2] w-full rounded-2xl object-cover shadow-lg" />
           <div className="mt-4 grid grid-cols-3 gap-3 text-sm">
             <div className="rounded-xl border border-line p-3"><p className="text-xs font-semibold uppercase text-brand-dark">Game</p>Phonics + Trò chơi</div>
             <div className="rounded-xl bg-brand p-3 text-white"><p className="text-xs font-semibold uppercase">Listening</p>Phản xạ nghe, nói tự nhiên</div>
@@ -151,7 +152,7 @@ export default async function AdvancedTrackPage() {
         </div>
         <div>
           <p className="text-sm font-semibold uppercase tracking-wider text-brand-dark">Nền tảng tiểu học</p>
-          <h2 className="mt-2 text-3xl font-bold text-navy sm:text-4xl">Học để dùng, không chỉ để nhớ.</h2>
+          <h2 className="mt-2 section-title">Học để dùng, không chỉ để nhớ.</h2>
           <ul className="mt-6 space-y-5">
             <Check title="Cambridge Global English xuyên môn" text="Tiếng Anh tích hợp nội dung CLIL: học từ vựng qua khoa học, toán, xã hội. Mỗi unit là một dự án nhỏ." />
             <Check title="Phonics, trò chơi và hoạt động tương tác" text="Phản xạ nghe-nói tự nhiên, sửa phát âm bằng phương pháp đa giác quan. 70% thời lượng là tương tác." />
@@ -163,10 +164,10 @@ export default async function AdvancedTrackPage() {
 
       {/* THCS */}
       <section className="bg-navy text-white">
-        <div className="container-x grid gap-10 py-14 lg:grid-cols-2">
+        <div className="container-x grid gap-10 section-y lg:grid-cols-2">
           <div>
-            <p className="text-sm font-semibold uppercase tracking-wider text-brand">THCS 6–9</p>
-            <h2 className="mt-2 text-3xl font-bold sm:text-4xl">Tư duy trung học cơ sở: từ giao tiếp <span className="text-brand">đến lập luận.</span></h2>
+            <p className="text-sm font-semibold uppercase tracking-wider text-brand-light">THCS 6–9</p>
+            <h2 className="mt-2 text-2xl font-bold leading-tight sm:text-3xl">Tư duy trung học cơ sở: từ giao tiếp <span className="text-brand-light">đến lập luận.</span></h2>
             <p className="mt-4 text-white/80">
               Giai đoạn chuyển từ “nói được” sang “nói có tư duy”. Học sinh học cách cấu trúc ý, tranh biện, viết học thuật và làm chủ các dạng bài Cambridge ở cấp độ cao hơn.
             </p>
@@ -177,16 +178,16 @@ export default async function AdvancedTrackPage() {
             </div>
           </div>
           <div className="space-y-4">
-            <div className="rounded-3xl bg-white p-6 text-ink">
+            <div className="rounded-2xl bg-white p-6 text-ink">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">Mục tiêu cuối lớp 9</p>
               <p className="mt-2 text-5xl font-bold text-navy">B1 <span className="text-base text-brand">CEFR</span></p>
               <p className="mt-3 text-sm text-muted">Độc lập trong giao tiếp học thuật, đọc hiểu văn bản dài, viết có cấu trúc rõ ràng.</p>
               <p className="mt-4 border-t border-line pt-3 text-sm"><span className="text-brand">●</span> Vững vàng cho FCE (B2)</p>
             </div>
-            <div className="rounded-3xl bg-brand p-6">
-              <p className="text-xs font-semibold uppercase tracking-wider text-white/80">Định hướng IELTS</p>
+            <div className="rounded-2xl bg-brand p-6">
+              <p className="text-xs font-semibold uppercase tracking-wider">Định hướng IELTS</p>
               <p className="mt-2 text-5xl font-bold">5+ <span className="text-base">IELTS</span></p>
-              <p className="mt-3 text-sm text-white/90">Nền tảng để bứt phá lên 6.0–6.5 trong 12–18 tháng ở THPT với lộ trình chuyên sâu.</p>
+              <p className="mt-3 text-sm">Nền tảng để bứt phá lên 6.0–6.5 trong 12–18 tháng ở THPT với lộ trình chuyên sâu.</p>
             </div>
           </div>
         </div>
@@ -194,9 +195,9 @@ export default async function AdvancedTrackPage() {
 
       {/* Tích hợp IELTS */}
       <section className="bg-brand-soft">
-        <div className="container-x py-14">
+        <div className="container-x section-y">
           <p className="text-sm font-semibold uppercase tracking-wider text-brand-dark">Tích hợp IELTS</p>
-          <h2 className="mt-2 max-w-3xl text-3xl font-bold text-navy sm:text-4xl">Lộ trình song song: Cambridge là bệ phóng cho IELTS.</h2>
+          <h2 className="mt-2 max-w-3xl section-title">Lộ trình song song: Cambridge là bệ phóng cho IELTS.</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {IELTS.map((s) => (
               <div key={s.n} className="rounded-2xl bg-white p-6 shadow-sm">
@@ -206,7 +207,7 @@ export default async function AdvancedTrackPage() {
                 </div>
                 <h3 className="mt-5 text-lg font-bold text-navy">{s.title}</h3>
                 <p className="text-sm font-semibold text-brand-dark">{s.sub}</p>
-                <ul className="mt-3 space-y-1.5 text-sm text-muted">
+                <ul className="mt-3 space-y-1.5 text-muted sm:text-sm">
                   {s.points.map((x) => <li key={x}>• {x}</li>)}
                 </ul>
               </div>
@@ -216,12 +217,13 @@ export default async function AdvancedTrackPage() {
       </section>
 
       {/* Nhịp học */}
-      <section id="nhip-hoc" className="container-x scroll-mt-24 py-14">
+      <section id="nhip-hoc" className="container-x scroll-mt-24 section-y">
         <div className="flex flex-wrap items-end justify-between gap-4">
-          <h2 className="text-3xl font-bold text-navy sm:text-4xl">Nhịp học bền vững.</h2>
+          <h2 className="section-title">Nhịp học bền vững.</h2>
           <p className="max-w-md text-muted">Thời lượng được tính dựa trên khuyến nghị của Cambridge English về số giờ học cần thiết để lên một bậc CEFR, điều chỉnh theo đặc thù học sinh Việt Nam.</p>
         </div>
-        <div className="mt-8 overflow-x-auto rounded-2xl border border-line">
+        <p className="mt-6 text-sm text-muted sm:hidden">Vuốt ngang bảng để xem tần suất học và thời gian hoàn thành ›</p>
+        <div tabIndex={0} role="region" aria-label="Bảng thời lượng học" className="mt-3 overflow-x-auto sm:mt-8 rounded-2xl border border-line">
           <table className="w-full min-w-[640px] text-left text-sm">
             <thead className="bg-navy text-xs uppercase tracking-wider text-white">
               <tr>{["Chứng chỉ", "CEFR", "Tổng số giờ", "Tần suất học", "Hoàn thành"].map((h) => <th key={h} className="px-5 py-3 font-semibold">{h}</th>)}</tr>
@@ -230,7 +232,7 @@ export default async function AdvancedTrackPage() {
               {PACE.map((r, i) => (
                 <tr key={r[0]} className={i % 2 ? "bg-brand-soft/50" : "bg-white"}>
                   <td className="px-5 py-3 font-semibold">{r[0]}</td>
-                  <td className="px-5 py-3"><span className="rounded-full bg-page px-2 py-0.5 text-xs font-semibold">{r[1]}</span></td>
+                  <td className="px-5 py-3"><span className="whitespace-nowrap rounded-full bg-page px-2 py-0.5 text-xs font-semibold">{r[1]}</span></td>
                   <td className="px-5 py-3">{r[2]}</td>
                   <td className="px-5 py-3">{r[3]}</td>
                   <td className="px-5 py-3 font-semibold">{r[4]}</td>
@@ -244,8 +246,8 @@ export default async function AdvancedTrackPage() {
 
       {/* Năng lực */}
       <section className="bg-page">
-        <div className="container-x py-14">
-          <h2 className="mx-auto max-w-2xl text-center text-3xl font-bold text-navy sm:text-4xl">Hơn một chứng chỉ: những năng lực đi cùng ngôn ngữ.</h2>
+        <div className="container-x section-y">
+          <h2 className="mx-auto max-w-2xl text-center section-title">Hơn một chứng chỉ: những năng lực đi cùng ngôn ngữ.</h2>
           <div className="mt-8 grid gap-5 md:grid-cols-3">
             {[
               ["Tư duy phản biện", "Học sinh được rèn đặt câu hỏi, so sánh, phân tích quan điểm qua dự án CLIL và hoạt động tranh biện."],
@@ -254,7 +256,7 @@ export default async function AdvancedTrackPage() {
             ].map(([t, d]) => (
               <div key={t} className="rounded-2xl bg-white p-6 shadow-sm">
                 <h3 className="text-lg font-bold text-navy">{t}</h3>
-                <p className="mt-2 text-sm text-muted">{d}</p>
+                <p className="mt-2 leading-relaxed text-muted sm:text-sm">{d}</p>
               </div>
             ))}
           </div>
@@ -262,10 +264,10 @@ export default async function AdvancedTrackPage() {
       </section>
 
       {/* Hỏi đáp */}
-      <section className="container-x grid gap-8 py-14 lg:grid-cols-[1fr_1.6fr]">
+      <section className="container-x grid gap-8 section-y lg:grid-cols-[1fr_1.6fr]">
         <div>
           <p className="text-sm font-semibold uppercase tracking-wider text-brand-dark">Hỏi – Đáp</p>
-          <h2 className="mt-2 text-3xl font-bold text-navy sm:text-4xl">Phụ huynh thường hỏi</h2>
+          <h2 className="mt-2 section-title">Phụ huynh thường hỏi</h2>
           <p className="mt-3 text-muted">Nếu cần tư vấn lộ trình cá nhân hóa theo lớp và mục tiêu của con, đội ngũ học thuật của trường sẵn sàng hỗ trợ.</p>
         </div>
         <div className="divide-y divide-line rounded-2xl border border-line">
@@ -275,7 +277,7 @@ export default async function AdvancedTrackPage() {
                 <span><span className="mr-2 text-xs text-muted">0{i + 1}</span>{q}</span>
                 <span className="text-brand group-open:rotate-45 transition">+</span>
               </summary>
-              <p className="mt-3 text-sm leading-relaxed text-muted">{a}</p>
+              <p className="mt-3 leading-relaxed text-muted sm:text-sm">{a}</p>
             </details>
           ))}
         </div>
@@ -283,9 +285,9 @@ export default async function AdvancedTrackPage() {
 
       {/* Liên hệ */}
       <section className="bg-navy text-white">
-        <div className="container-x py-14 text-center">
+        <div className="container-x section-y text-center">
           <p className="inline-block rounded-full border border-white/20 px-3 py-1 text-xs uppercase tracking-wider text-white/70">Năm học 2026–2027 · Tuyển sinh hệ Nâng cao</p>
-          <h2 className="mt-4 text-3xl font-bold sm:text-5xl">Để mỗi năm học là một <span className="text-brand">bước tiến.</span></h2>
+          <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-5xl sm:leading-tight">Để mỗi năm học là một <span className="text-brand-light">bước tiến.</span></h2>
           <p className="mx-auto mt-4 max-w-xl text-white/80">Tìm hiểu lộ trình phù hợp với lớp học và mục tiêu của con. Đội ngũ học thuật của trường sẽ tư vấn chi tiết về đầu vào, thời lượng và mục tiêu đầu ra.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
             <Link href="/tuyen-sinh#dang-ky" className="btn btn-primary">Đăng ký tư vấn miễn phí</Link>
@@ -303,12 +305,12 @@ export default async function AdvancedTrackPage() {
 
 function LevelCard({ dark, n, title, sub, tag, steps }: { dark: boolean; n: string; title: string; sub: string; tag: string; steps: [string, string][] }) {
   return (
-    <div className={`rounded-3xl p-6 ${dark ? "bg-navy text-white" : "border border-line bg-brand-soft"}`}>
+    <div className={`rounded-2xl p-6 ${dark ? "bg-navy text-white" : "border border-line bg-brand-soft"}`}>
       <div className="flex items-start justify-between">
         <div>
-          <p className={`text-xs ${dark ? "text-white/60" : "text-muted"}`}>{n}</p>
+          <p className={`text-xs ${dark ? "text-white/80" : "text-muted"}`}>{n}</p>
           <p className="text-2xl font-bold">{title}</p>
-          <p className={`text-xs uppercase tracking-wider ${dark ? "text-white/60" : "text-muted"}`}>{sub}</p>
+          <p className={`text-xs uppercase tracking-wider ${dark ? "text-white/80" : "text-muted"}`}>{sub}</p>
         </div>
         <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase ${dark ? "bg-white/10" : "bg-white text-navy"}`}>{tag}</span>
       </div>
@@ -316,7 +318,7 @@ function LevelCard({ dark, n, title, sub, tag, steps }: { dark: boolean; n: stri
         {steps.map(([a, b]) => (
           <div key={a + b} className={`rounded-xl p-3 text-center ${dark ? "bg-white/10" : "bg-white"}`}>
             <p className="font-bold">{a}</p>
-            <p className={`text-xs ${dark ? "text-white/60" : "text-muted"}`}>{b}</p>
+            <p className={`text-xs ${dark ? "text-white/80" : "text-muted"}`}>{b}</p>
           </div>
         ))}
       </div>
@@ -330,7 +332,7 @@ function Check({ title, text }: { title: string; text: string }) {
       <span className="mt-0.5 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-brand text-xs font-bold text-white">✓</span>
       <span>
         <span className="block font-semibold text-navy">{title}</span>
-        <span className="mt-1 block text-sm text-muted">{text}</span>
+        <span className="mt-1 block text-muted sm:text-sm">{text}</span>
       </span>
     </li>
   );

@@ -2,7 +2,9 @@
 
 import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
-import { submitRegistration, type FormState } from "./actions";
+import { Field, phoneProps, Select, TextArea } from "@/components/field";
+import type { FormState } from "@/lib/form";
+import { submitRegistration } from "./actions";
 
 function Submit() {
   const { pending } = useFormStatus();
@@ -19,23 +21,19 @@ export function RegistrationForm({ grades, programs }: { grades: { id: string; n
       </div>
     );
   }
+  const s = { state };
   return (
-    <form action={action} className="grid gap-4 sm:grid-cols-2">
+    <form key={state.attempt ?? 0} action={action} className="grid gap-4 sm:grid-cols-2">
       <input name="website" tabIndex={-1} autoComplete="off" className="hidden" aria-hidden />
-      <label className="block sm:col-span-2"><span className="label">Họ tên học sinh *</span><input name="student_name" required className="input" /></label>
-      <label className="block"><span className="label">Ngày sinh</span><input type="date" name="date_of_birth" className="input" /></label>
-      <label className="block"><span className="label">Đăng ký vào khối</span>
-        <select name="grade_id" className="input"><option value="">Chọn khối</option>{grades.map((g) => <option key={g.id} value={g.id}>{g.name}</option>)}</select>
-      </label>
-      {!!programs.length && (
-        <label className="block sm:col-span-2"><span className="label">Chương trình quan tâm</span>
-          <select name="program_id" className="input"><option value="">Chưa chọn</option>{programs.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select>
-        </label>
-      )}
-      <label className="block"><span className="label">Họ tên phụ huynh *</span><input name="parent_name" required className="input" /></label>
-      <label className="block"><span className="label">Số điện thoại / Zalo *</span><input name="parent_phone" required inputMode="tel" className="input" /></label>
-      <label className="block sm:col-span-2"><span className="label">Email</span><input type="email" name="parent_email" className="input" /></label>
-      <label className="block sm:col-span-2"><span className="label">Quý phụ huynh muốn được tư vấn thêm về</span><textarea name="note" rows={3} className="input" /></label>
+      <p className="text-xs text-muted sm:col-span-2">Ô có dấu <span className="text-red-700">*</span> là bắt buộc.</p>
+      <Field {...s} name="student_name" label="Họ tên học sinh" required maxLength={120} className="sm:col-span-2" />
+      <Field {...s} name="date_of_birth" label="Ngày sinh" type="date" />
+      <Select {...s} name="grade_id" label="Đăng ký vào khối" empty="Chưa xác định / khóa ngắn hạn" options={grades} />
+      {!!programs.length && <Select {...s} name="program_id" label="Chương trình quan tâm" empty="Chưa chọn" options={programs} className="sm:col-span-2" />}
+      <Field {...s} name="parent_name" label="Họ tên phụ huynh" required maxLength={120} autoComplete="name" />
+      <Field {...s} {...phoneProps} name="parent_phone" label="Số điện thoại / Zalo" />
+      <Field {...s} name="parent_email" label="Email" type="email" autoComplete="email" className="sm:col-span-2" />
+      <TextArea {...s} name="note" label="Quý phụ huynh muốn được tư vấn thêm về" rows={3} maxLength={1000} className="sm:col-span-2" />
       {state.error && <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-700 sm:col-span-2" role="alert">{state.error}</p>}
       <div className="sm:col-span-2"><Submit /></div>
       <p className="text-xs text-muted sm:col-span-2">Thông tin của quý phụ huynh chỉ dùng để nhà trường liên hệ tư vấn.</p>

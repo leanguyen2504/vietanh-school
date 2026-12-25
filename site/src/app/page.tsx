@@ -1,31 +1,39 @@
 import Link from "next/link";
 import { PostCard } from "@/components/post-card";
-import { fmtDay, getContent, listJobs, listPosts, telHref } from "@/lib/site";
+import { responsive } from "@/lib/image";
+import { bulletsOf, splitRooms } from "@/lib/sections";
+import { admissionOptions, fmtDay, getContent, listJobs, listPosts, telHref } from "@/lib/site";
 
 export const revalidate = 60;
 
 export default async function Home() {
-  const [c, posts, notices, admissions, jobs] = await Promise.all([
+  const [c, posts, notices, jobs, options] = await Promise.all([
     getContent(),
-    listPosts(null, 7),
+    listPosts(null, 12),
     listPosts("Thông báo", 5),
-    listPosts("Tuyển sinh", 3),
     listJobs(),
+    admissionOptions(),
   ]);
   // Mục tuyển dụng chỉ hiện khi có tin đang tuyển hoặc nhà trường đã ghi dòng thông báo tuyển dụng
   const hiring = jobs.length > 0 || !!c.recruitment_banner;
-  const pinned = posts.filter((p) => p.pinned);
-  const featured = [...pinned, ...posts.filter((p) => !p.pinned)].slice(0, 6);
+  // Tin tuyển sinh đã có khung riêng, nên ưu tiên tin hoạt động; thiếu thì mới lấy thêm tin tuyển sinh
+  const rank = (p: (typeof posts)[number]) => (p.category === "Tuyển sinh" ? 2 : 0) + (p.pinned ? 0 : 1);
+  const featured = [...posts].sort((a, b) => rank(a) - rank(b)).slice(0, 3);
+  // Hai mục dưới lấy từ nội dung trang Giới thiệu, sửa ở mục Website trường là trang chủ đổi theo
+  const reasons = bulletsOf(c.intro, /^Vì sao chọn/i).slice(0, 4);
+  const rooms = splitRooms(c.facilities).rooms.slice(0, 6);
+  const summer = options.programs.filter((p) => /^Khóa hè/i.test(p.name));
+  const summerNames = summer.map((p) => p.name.replace(/^[^:]*:\s*/, "")).join(", ");
 
   return (
     <>
       <section className="relative isolate overflow-hidden bg-navy text-white">
-        {c.hero_image && <img src={c.hero_image} alt="" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-45" />}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy/90 via-navy/60 to-transparent" />
-        <div className="container-x py-20 sm:py-28">
+        {c.hero_image && <img {...responsive(c.hero_image)} sizes="100vw" alt="" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-45 lg:opacity-60" />}
+        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy/90 via-navy/75 to-navy/55 lg:via-navy/60 lg:to-transparent" />
+        <div className="container-x py-16 sm:py-28">
           <p className="text-sm font-semibold uppercase tracking-wider text-brand-soft">Tiểu học · Trung học cơ sở · Hải Phòng</p>
-          <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight sm:text-5xl">{c.hero_title}</h1>
-          {c.hero_subtitle && <p className="mt-4 max-w-xl text-lg text-white/85">{c.hero_subtitle}</p>}
+          <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight sm:text-5xl sm:leading-tight">{c.hero_title}</h1>
+          {c.hero_subtitle && <p className="mt-4 max-w-xl text-lg text-white/90">{c.hero_subtitle}</p>}
           <div className="mt-8 flex flex-wrap gap-3">
             <Link href="/tuyen-sinh#dang-ky" className="btn btn-primary">Đăng ký tư vấn tuyển sinh</Link>
             <Link href="/gioi-thieu" className="btn btn-outline">Tìm hiểu về trường</Link>
@@ -34,107 +42,113 @@ export default async function Home() {
       </section>
 
       <section className="border-t border-white/15 bg-navy text-white">
-        <div className={`container-x grid md:gap-10 ${hiring ? "md:grid-cols-2" : ""}`}>
-          <Highlight
-            href="/tuyen-sinh#dang-ky"
-            tag="Tuyển sinh"
-            text={c.admissions_banner || "Nhà trường đang nhận đăng ký tư vấn tuyển sinh năm học mới"}
-            cta="Đăng ký tư vấn"
-          />
-          {hiring && (
-            <Highlight
-              href="/tuyen-dung"
-              tag="Tuyển dụng"
-              text={c.recruitment_banner || `Nhà trường đang tuyển ${jobs.length} vị trí, mời quý thầy cô ứng tuyển`}
-              cta="Xem vị trí và ứng tuyển"
-            />
-          )}
+        <div className="container-x">
+          <Link href="/tuyen-sinh" className="group flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
+            <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Tuyển sinh</span>
+            <span className="min-w-0 basis-full text-base text-white/90 sm:text-sm lg:flex-1 lg:basis-0">{c.admissions_banner || "Nhà trường đang nhận đăng ký tư vấn tuyển sinh năm học mới"}</span>
+            <span className="text-sm font-semibold text-brand-soft group-hover:underline">Xem thông tin tuyển sinh ›</span>
+          </Link>
         </div>
       </section>
 
-      <section className="border-b border-line bg-brand-soft">
-        <div className="container-x grid gap-4 py-6 sm:grid-cols-2 lg:grid-cols-4">
-          <QuickLink href="/tuyen-sinh" title="Tuyển sinh" text="Thông tin tuyển sinh và đăng ký tư vấn trực tuyến" />
-          <QuickLink href="/tuyen-dung" title="Tuyển dụng" text={hiring ? "Nhà trường đang tuyển giáo viên, ứng tuyển trực tuyến" : "Cơ hội làm việc tại Trường Việt-Anh"} />
-          <QuickLink href="/tin-tuc?muc=thong-bao" title="Thông báo" text="Thông báo mới nhất của nhà trường tới phụ huynh" />
-          <QuickLink href="/lien-he" title="Liên hệ" text={c.phone ? `Hotline ${c.phone}` : "Địa chỉ và cách liên hệ với nhà trường"} />
+      {!!reasons.length && (
+        <section className="bg-brand-soft">
+          <div className="container-x section-y">
+            <h2 className="section-title mb-6">Vì sao chọn Trường Việt-Anh?</h2>
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {reasons.map((r) => (
+                <li key={r.name} className="rounded-2xl border-t-4 border-brand-bright bg-white p-5 shadow-sm">
+                  <h3 className="font-semibold text-navy">{r.name}</h3>
+                  <p className="mt-2 leading-relaxed text-muted sm:text-sm">{r.text}</p>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </section>
+      )}
+
+      <section className="container-x section-y">
+        <h2 className="section-title mb-6">Chương trình học</h2>
+        <div className={`grid gap-5 ${summer.length ? "md:grid-cols-3" : "md:grid-cols-2"}`}>
+          <ProgramCard href="/tuyen-sinh" title="Hệ Chuẩn" text="Chương trình của Bộ Giáo dục và Đào tạo kết hợp tiếng Anh theo chuẩn Cambridge, học qua dự án và trải nghiệm." cta="Xem thông tin tuyển sinh" />
+          <ProgramCard href="/advanced-track" title="Hệ Nâng cao – Cambridge" text="Lộ trình tiếng Anh Cambridge 9 năm (lớp 1–9), chuẩn CEFR, định hướng IELTS từ lớp 6." cta="Xem lộ trình" />
+          {!!summer.length && <ProgramCard href="/tuyen-sinh#chuong-trinh" title={summer[0].name.split(":")[0]} text={`${summerNames}.`} cta="Xem các khóa học" />}
         </div>
       </section>
 
-      <section className="container-x py-12">
-        <div className="mb-6 flex items-end justify-between gap-4">
-          <h2 className="section-title">Tin tức – Sự kiện</h2>
-          <Link href="/tin-tuc" className="link text-sm font-medium">Xem tất cả</Link>
-        </div>
+      {!!rooms.length && (
+        <section className="bg-page">
+          <div className="container-x section-y">
+            <SectionHead title="Cơ sở vật chất" href="/gioi-thieu#facilities" cta="Xem tất cả" />
+            <div className="grid grid-cols-2 gap-3 sm:gap-5 lg:grid-cols-3">
+              {rooms.map((r) => (
+                <figure key={r.title} className="overflow-hidden rounded-2xl border border-line bg-white">
+                  <img {...responsive(r.images[0])} sizes="(min-width: 1024px) 360px, 50vw" alt="" loading="lazy" className="aspect-[3/2] w-full object-cover" />
+                  <figcaption className="px-3 py-2.5 text-sm font-medium text-navy sm:px-5">{r.title}</figcaption>
+                </figure>
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
+
+      <section className="container-x section-y">
+        <SectionHead title="Tin tức – Sự kiện" href="/tin-tuc" cta="Xem tất cả" />
         {featured.length ? (
           <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">{featured.map((p) => <PostCard key={p.slug} p={p} />)}</div>
         ) : (
           <p className="rounded-xl border border-dashed border-line bg-page p-6 text-center text-muted">Nhà trường sẽ sớm cập nhật tin tức tại đây.</p>
         )}
+        <p className="mt-4"><Link href="/thuc-don" className="link inline-flex min-h-11 items-center text-sm font-medium">Xem thực đơn bán trú ›</Link></p>
       </section>
 
-      <section className="bg-page">
-        <div className="container-x grid gap-8 py-12 lg:grid-cols-2">
-          <div>
-            <h2 className="section-title">Thông báo</h2>
-            {notices.length ? (
-              <ul className="mt-5 divide-y divide-line rounded-2xl border border-line bg-white">
-                {notices.map((p) => (
-                  <li key={p.slug}><Link href={`/tin-tuc/${p.slug}`} className="block px-4 py-3 hover:bg-brand-soft"><span className="font-medium text-ink">{p.title}</span></Link></li>
-                ))}
-              </ul>
-            ) : <p className="mt-5 text-muted">Chưa có thông báo mới.</p>}
+      {!!notices.length && (
+        <section className="bg-page">
+          <div className="container-x section-y">
+            <SectionHead title="Thông báo" href="/tin-tuc?muc=thong-bao" cta="Xem tất cả" />
+            <ul className="divide-y divide-line rounded-2xl border border-line bg-white">
+              {notices.map((p) => (
+                <li key={p.slug}><Link href={`/tin-tuc/${p.slug}`} className="block px-5 py-3 hover:bg-brand-soft"><span className="font-medium text-ink">{p.title}</span></Link></li>
+              ))}
+            </ul>
           </div>
-          <div className="rounded-2xl bg-gradient-to-br from-brand to-brand-dark p-6 text-white sm:p-8">
-            <h2 className="text-2xl font-bold">Tuyển sinh</h2>
-            <p className="mt-2 text-white/90">Quý phụ huynh để lại thông tin, nhà trường sẽ liên hệ tư vấn trong thời gian sớm nhất.</p>
-            {!!admissions.length && (
-              <ul className="mt-4 space-y-2 text-sm">
-                {admissions.map((p) => <li key={p.slug}><Link href={`/tin-tuc/${p.slug}`} className="underline-offset-2 hover:underline">› {p.title}</Link></li>)}
-              </ul>
-            )}
-            <div className="mt-6 flex flex-wrap gap-3">
-              <Link href="/tuyen-sinh#dang-ky" className="btn bg-white text-brand-dark hover:bg-brand-soft">Đăng ký tư vấn</Link>
-              {c.phone && <a href={telHref(c.phone)} className="btn btn-outline">Gọi {c.phone}</a>}
-            </div>
+        </section>
+      )}
+
+      <section className="bg-gradient-to-br from-brand to-brand-dark text-white">
+        <div className="container-x flex flex-col gap-6 py-10 lg:flex-row lg:items-center lg:justify-between lg:py-12">
+          <div>
+            <h2 className="text-2xl font-bold leading-tight sm:text-3xl">Đăng ký tư vấn tuyển sinh</h2>
+            <p className="mt-2 max-w-2xl">Quý phụ huynh để lại thông tin, nhà trường sẽ liên hệ tư vấn trong thời gian sớm nhất.</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link href="/tuyen-sinh#dang-ky" className="btn bg-white text-brand-dark hover:bg-brand-soft">Đăng ký tư vấn</Link>
+            {c.phone && <a href={telHref(c.phone)} className="btn btn-outline">Gọi {c.phone}</a>}
           </div>
         </div>
       </section>
 
       {hiring && (
-        <section className="container-x py-12">
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <div>
-              <h2 className="section-title">Tuyển dụng giáo viên</h2>
-              <p className="mt-1 text-muted">{c.recruitment_banner || "Cùng đồng hành với Trường Việt-Anh"}</p>
-            </div>
-            <Link href="/tuyen-dung" className="link shrink-0 text-sm font-medium">Xem tất cả</Link>
-          </div>
-          {jobs.length > 0 && (
-            <form action="/tuyen-dung" role="search" className="mb-6 flex flex-col gap-2 sm:flex-row">
-              <label className="sr-only" htmlFor="job-q">Tìm vị trí tuyển dụng</label>
-              <input id="job-q" name="q" type="search" placeholder="Tìm vị trí: tiếng anh, toán, trợ giảng…" className="input flex-1" autoComplete="off" />
-              <button type="submit" className="btn btn-primary">Tìm việc</button>
-            </form>
-          )}
+        <section className="container-x section-y">
+          <SectionHead
+            title="Tuyển dụng giáo viên"
+            text={c.recruitment_banner || (jobs.length ? `Nhà trường đang tuyển ${jobs.length} vị trí` : "Cùng đồng hành với Trường Việt-Anh")}
+            href="/tuyen-dung"
+            cta="Xem tất cả vị trí"
+          />
           {jobs.length ? (
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {jobs.slice(0, 6).map((j) => (
+            <div className="grid gap-5 md:grid-cols-3">
+              {jobs.slice(0, 3).map((j) => (
                 <Link key={j.slug} href={`/tuyen-dung/${j.slug}`} className="group rounded-2xl border border-line p-5 transition hover:border-brand hover:shadow-md">
-                  <p className="text-xs font-semibold uppercase tracking-wide text-brand-dark">{j.category}</p>
-                  <h3 className="mt-1 font-semibold text-navy group-hover:text-brand-dark">{j.title}</h3>
+                  <h3 className="font-semibold text-navy group-hover:text-brand-dark">{j.title}</h3>
                   <p className="mt-2 text-sm text-muted">
-                    {[j.quantity ? `${j.quantity} người` : null, j.employment_type, j.work_mode, j.deadline ? `Hạn nộp ${fmtDay(j.deadline)}` : null].filter(Boolean).join(" · ")}
+                    {[j.quantity ? `${j.quantity} người` : null, j.employment_type, j.deadline ? `Hạn nộp ${fmtDay(j.deadline)}` : null].filter(Boolean).join(" · ")}
                   </p>
-                  <span className="mt-3 inline-block text-sm font-semibold text-brand-dark">Ứng tuyển ›</span>
                 </Link>
               ))}
             </div>
           ) : (
-            <p className="rounded-xl border border-dashed border-line bg-page p-6 text-center text-muted">
-              Thông tin chi tiết các vị trí đang được cập nhật.{" "}
-              <Link href="/tuyen-dung" className="link">Xem trang Tuyển dụng</Link>
-            </p>
+            <p className="rounded-xl border border-dashed border-line bg-page p-6 text-center text-muted">Thông tin chi tiết các vị trí đang được cập nhật.</p>
           )}
         </section>
       )}
@@ -142,21 +156,24 @@ export default async function Home() {
   );
 }
 
-function Highlight({ href, tag, text, cta }: { href: string; tag: string; text: string; cta: string }) {
+function SectionHead({ title, text, href, cta }: { title: string; text?: string; href: string; cta: string }) {
   return (
-    <Link href={href} className="group flex flex-wrap items-center gap-x-3 gap-y-1 py-3">
-      <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">{tag}</span>
-      <span className="min-w-0 flex-1 text-sm text-white/90">{text}</span>
-      <span className="text-sm font-semibold text-brand-soft group-hover:underline">{cta} ›</span>
-    </Link>
+    <div className="mb-6 flex items-end justify-between gap-4">
+      <div>
+        <h2 className="section-title">{title}</h2>
+        {text && <p className="mt-1 text-muted">{text}</p>}
+      </div>
+      <Link href={href} className="link inline-flex min-h-11 shrink-0 items-end text-sm font-medium">{cta}</Link>
+    </div>
   );
 }
 
-function QuickLink({ href, title, text }: { href: string; title: string; text: string }) {
+function ProgramCard({ href, title, text, cta }: { href: string; title: string; text: string; cta: string }) {
   return (
-    <Link href={href} className="rounded-xl bg-white p-4 shadow-sm transition hover:shadow-md">
-      <p className="font-semibold text-navy">{title}</p>
-      <p className="mt-1 text-sm text-muted">{text}</p>
+    <Link href={href} className="group flex flex-col rounded-2xl border border-line p-5 transition hover:border-brand hover:shadow-md">
+      <h3 className="text-lg font-semibold text-navy group-hover:text-brand-dark">{title}</h3>
+      <p className="mt-2 flex-1 leading-relaxed text-muted sm:text-sm">{text}</p>
+      <span className="mt-4 text-sm font-semibold text-brand-dark">{cta} ›</span>
     </Link>
   );
 }
