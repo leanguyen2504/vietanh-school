@@ -122,7 +122,7 @@ Vercel: import repo, thêm các biến môi trường ở trên, deploy. Sau đ�
 4. Quy tắc mã học sinh / mã nhân sự; mẫu danh sách đang dùng để nhập CSV.
 5. Quy trình duyệt thông báo cụ thể (hiện tại: tổ trưởng/văn phòng soạn → BGH duyệt).
 6. Một hay nhiều cơ sở cần phân quyền riêng?
-7. THPT có cần bật ngay không?
+7. THPT đã bật trong Cổng quản trị (0028). Khi nào trường xác nhận được tuyển sinh để hiện trên form công khai?
 8. Logo và mã màu chính thức; chính sách sao lưu và thời hạn lưu hồ sơ.
 
 ### Tuyển sinh (`/admissions`) và Truyền thông (`/website`)
@@ -168,7 +168,7 @@ Thanh menu bên trái chỉ hiện thẻ liên quan tới bộ phận của từ
 - **Thấy tất cả** (theo vai trò): Quản trị hệ thống, Chủ đầu tư, Ban Giám hiệu, Hội đồng trường.
 - **Thanh trên cùng (ai cũng thấy)**: Trợ lý tra cứu, Tin nhắn, chuông Thông báo (gồm "Thông báo của tôi" và "Bảng tin nhà trường"). Các mục này không lặp lại ở menu bên trái.
 - **Thẻ chung ở menu trái**: Tổng quan, Lịch công tác, Công việc, Trình duyệt văn bản, Tài liệu.
-- **Giáo viên / tổ chuyên môn** (TH, THCS, NT): thêm Học sinh, Lớp học, Nhân sự, Điểm danh, Báo cáo (Báo cáo chỉ Tổ trưởng).
+- **Giáo viên / tổ chuyên môn** (TH, THCS, THPT, NT): thêm Học sinh, Lớp học, Nhân sự, Điểm danh, Báo cáo (Báo cáo chỉ Tổ trưởng).
 - **Tổ Văn phòng** (VP): thêm Học sinh, Lớp học, Nhân sự, Điểm danh, Báo cáo.
 - **Bếp / bán trú / y tế** (BTB, vai trò Nhân viên y tế / bán trú): thêm Thực đơn.
 - **Kế toán** (vai trò Kế toán): thêm Tài chính.
@@ -176,3 +176,9 @@ Thanh menu bên trái chỉ hiện thẻ liên quan tới bộ phận của từ
 - **Truyền thông, Tuyển dụng** và thẻ khác: Quản trị viên bật cho từng người ở **Cấu hình → Thẻ menu theo bộ phận**. Migration bật sẵn hai thẻ này cho nhân viên văn phòng làm Marketing / Truyền thông / Tuyển sinh.
 
 Ma trận nằm ở `src/lib/roles.ts` (`UNIT_MODULES`, `DEPARTMENT_UNITS`). Tổ mới có mã chưa có trong danh sách thì xếp theo vai trò.
+
+## Cấp học: Tiểu học đến THPT, chừa chỗ cho Đại học (`0028_thpt_levels.sql`)
+
+- Mỗi cấp học có hai công tắc ở **Cấu hình → Năm học**: *Cổng quản trị* (`is_active`) và *Form đăng ký công khai* (`public_admission`). THPT được bật trong Cổng quản trị nhưng chưa hiện ra form công khai cho đến khi nhà trường xác nhận được phép tuyển sinh.
+- Khảo thí có môn học lớp 10–12. Khi chép chương trình từ năm trước, khối mới mở được thêm từ bộ môn học chuẩn. Mạch nội dung là bản nháp để chuyên môn đối chiếu.
+- Đại học đã có trong danh mục cấp học nhưng tắt và chưa có khối, vì đại học quản lý theo ngành và tín chỉ, không theo khối lớp.

@@ -7,7 +7,7 @@ import { YEAR_STATUS } from "@/lib/labels";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { Badge, Card, Field, PageHeader, TableWrap } from "@/components/ui";
 import { UserStats } from "@/components/user-stats";
-import { addDepartment, createYear, inviteUser, setModuleGrants, setYearStatus, toggleLevel, updateSetting, updateUser } from "./actions";
+import { addDepartment, createYear, inviteUser, setModuleGrants, setYearStatus, toggleLevel, togglePublicAdmission, updateSetting, updateUser } from "./actions";
 
 const TABS = [
   { k: "years", label: "Năm học & cấp học" },
@@ -43,7 +43,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
 }
 
 async function Years({ ctx }: { ctx: any }) {
-  const { data: levels } = await ctx.supabase.from("school_levels").select("*").order("sort_order");
+  const { data: levels } = await ctx.supabase.from("school_levels").select("*, grades(id)").order("sort_order");
   const years = ctx.years as any[];
   return (
     <div className="grid gap-4 lg:grid-cols-3">
@@ -78,15 +78,32 @@ async function Years({ ctx }: { ctx: any }) {
         <p className="mt-2 text-xs text-muted">Quy trình: tạo bản nháp → sao chép khối/lớp → kiểm tra lớp, GVCN, phân công → chuyển học sinh lên lớp → kích hoạt. Năm cũ tự chuyển sang chỉ đọc.</p>
       </Card>
       <Card title="Cấp học">
-        <ul className="space-y-2 text-sm">
-          {(levels ?? []).map((l: any) => (
-            <li key={l.id} className="flex items-center justify-between gap-2">
-              <span>{l.name} <Badge tone={l.is_active ? "success" : "neutral"}>{l.is_active ? "Đang vận hành" : "Chưa bật"}</Badge></span>
-              <ActionButton action={toggleLevel} fields={{ id: l.id, active: String(!l.is_active) }} variant="ghost" confirm={l.is_active ? `Tắt cấp ${l.name}?` : `Bật cấp ${l.name}? Chỉ bật khi nhà trường đã xác nhận.`}>{l.is_active ? "Tắt" : "Bật"}</ActionButton>
-            </li>
-          ))}
+        <ul className="divide-y divide-line text-sm">
+          {(levels ?? []).map((l: any) => {
+            const hasGrades = l.grades.length > 0;
+            const open = l.is_active && l.public_admission;
+            return (
+              <li key={l.id} className="space-y-1 py-3 first:pt-0">
+                <p className="font-medium">{l.name}</p>
+                {!hasGrades ? <p className="text-muted">Dự kiến, chưa có khối.</p> : (
+                  <>
+                    <div className="flex items-center justify-between gap-2">
+                      <span>Cổng quản trị <Badge tone={l.is_active ? "success" : "neutral"}>{l.is_active ? "Đang dùng" : "Chưa bật"}</Badge></span>
+                      <ActionButton action={toggleLevel} fields={{ id: l.id, active: String(!l.is_active) }} variant="ghost" confirm={l.is_active ? `Tắt cấp ${l.name} trong Cổng quản trị?` : `Bật cấp ${l.name} trong Cổng quản trị?`}>{l.is_active ? "Tắt" : "Bật"}</ActionButton>
+                    </div>
+                    {l.is_active && (
+                      <div className="flex items-center justify-between gap-2">
+                        <span>Form đăng ký công khai <Badge tone={open ? "success" : "neutral"}>{open ? "Đang hiện" : "Đang ẩn"}</Badge></span>
+                        <ActionButton action={togglePublicAdmission} fields={{ id: l.id, active: String(!open) }} variant="ghost" confirm={open ? `Ẩn cấp ${l.name} khỏi form đăng ký công khai?` : `Hiện cấp ${l.name} trên form đăng ký công khai? Chỉ hiện khi nhà trường đã xác nhận được phép tuyển sinh cấp này.`}>{open ? "Ẩn" : "Hiện"}</ActionButton>
+                      </div>
+                    )}
+                  </>
+                )}
+              </li>
+            );
+          })}
         </ul>
-        <p className="mt-3 text-xs text-muted">THPT để sẵn trong dữ liệu, chưa bật cho đến khi nhà trường xác nhận.</p>
+        <p className="mt-3 text-xs text-muted">Bật trong Cổng quản trị để tạo lớp, chỉ tiêu và chương trình. Phụ huynh chỉ thấy cấp học khi form đăng ký công khai đang hiện.</p>
       </Card>
     </div>
   );
