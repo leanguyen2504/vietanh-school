@@ -14,4 +14,5 @@ done
 $PSQL -d vatest -q -f tests/db/0027_exam.sql
 $PSQL -d vatest -q -f tests/db/0028_levels.sql
 $PSQL -d vatest -q -f tests/db/0029_user_stats.sql
+$PSQL -d vatest -q -f tests/db/0030_food_suppliers.sql
 $PSQL -d vatest -q -f tests/db/0024_roles.sql

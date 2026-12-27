@@ -4,6 +4,8 @@ import { canViewCost, type Dish, type Ingredient } from "@/lib/menus";
 
 export type Meal = { day: string; slot: string; servings: number; note: string | null; dishIds: string[] };
 
+export type SupplierOffer = { supplier: string; unit_price: number; price_date: string | null; source: string | null };
+
 export type WeekData = {
   menu: any | null;
   meals: Meal[];
@@ -14,6 +16,8 @@ export type WeekData = {
   /** Giá theo nguyên liệu: chỉ có khi người xem được phép (RLS trả rỗng với người khác) */
   price: Map<string, number>;
   supplier: Map<string, string>;
+  /** Mọi nhà cung cấp của từng nguyên liệu, giá thấp trước */
+  offers: Map<string, SupplierOffer[]>;
   budgets: Map<string, number>;
   showCost: boolean;
 };
@@ -21,7 +25,7 @@ export type WeekData = {
 export async function loadWeek(ctx: Ctx, week: string | null): Promise<WeekData> {
   const showCost = canViewCost(ctx);
   const sb = ctx.supabase;
-  const [menuRes, dishRes, ingRes, priceRes, budgetRes] = await Promise.all([
+  const [menuRes, dishRes, ingRes, priceRes, budgetRes, offerRes] = await Promise.all([
     week
       ? sb.from("menus").select("*, publisher:published_by(full_name), menu_meals(day, slot, servings, note, menu_meal_dishes(dish_id, sort_order))").eq("week_start", week).maybeSingle()
       : Promise.resolve({ data: null }),
@@ -29,6 +33,7 @@ export async function loadWeek(ctx: Ctx, week: string | null): Promise<WeekData>
     sb.from("food_ingredients").select("id, name, unit, category, note, is_active").order("category").order("name").limit(2000),
     showCost ? sb.from("food_prices").select("ingredient_id, unit_price, supplier").limit(2000) : Promise.resolve({ data: [] as any[] }),
     showCost ? sb.from("meal_budgets").select("slot, price_per_serving") : Promise.resolve({ data: [] as any[] }),
+    showCost ? sb.from("food_supplier_prices").select("ingredient_id, supplier, unit_price, price_date, source").order("unit_price").order("supplier").limit(10000) : Promise.resolve({ data: [] as any[] }),
   ]);
   const menu = (menuRes as any).data ?? null;
   const meals: Meal[] = ((menu?.menu_meals ?? []) as any[]).map((m) => ({
@@ -46,11 +51,17 @@ export async function loadWeek(ctx: Ctx, week: string | null): Promise<WeekData>
     price.set(p.ingredient_id, Number(p.unit_price));
     if (p.supplier) supplier.set(p.ingredient_id, p.supplier);
   }
+  const offers = new Map<string, SupplierOffer[]>();
+  for (const o of ((offerRes as any).data ?? []) as any[]) {
+    const list = offers.get(o.ingredient_id) ?? [];
+    list.push({ supplier: o.supplier, unit_price: Number(o.unit_price), price_date: o.price_date, source: o.source });
+    offers.set(o.ingredient_id, list);
+  }
   const budgets = new Map<string, number>();
   for (const b of ((budgetRes as any).data ?? []) as any[]) budgets.set(b.slot, Number(b.price_per_serving));
   return {
     menu, meals, dishes, dishById: new Map(dishes.map((d) => [d.id, d])), ingredients,
-    ingById: new Map(ingredients.map((i) => [i.id, i])), price, supplier, budgets, showCost,
+    ingById: new Map(ingredients.map((i) => [i.id, i])), price, supplier, offers, budgets, showCost,
   };
 }
 
