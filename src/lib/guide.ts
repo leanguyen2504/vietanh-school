@@ -186,6 +186,7 @@ export const GUIDE: GuideTopic[] = [
       "Thẻ **Lập thực đơn tuần**: chọn món cho từng ngày, từng bữa. Có thể bấm **Sao chép tuần trước** rồi sửa.",
       "Bấm **Lưu**. Ban Giám hiệu bấm **Lưu & phát hành** thì thực đơn mới hiện cho phụ huynh trên website.",
       "Bấm **Xuất phiếu tuần** để in hoặc lưu PDF.",
+      "Đổi nơi mua: thẻ **Nguyên liệu & giá**, bấm **Thêm nhà cung cấp** hoặc **Dùng** ở nơi muốn chọn. Định lượng món giữ nguyên.",
     ],
     tips: ["Giá nguyên liệu và chi phí chỉ người có quyền mới thấy. Phiếu in và website không hiện giá."],
     keys: "ban tru bep mon an suat an nguyen lieu",

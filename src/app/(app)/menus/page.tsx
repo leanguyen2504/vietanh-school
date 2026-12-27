@@ -14,6 +14,7 @@ import { MealSheet } from "@/components/meal-sheet";
 import { Alert, Badge, Card, EmptyState, PageHeader, btn } from "@/components/ui";
 import { copyPrevWeek, deleteDish, deleteIngredient, saveBudgets, saveDish, saveIngredient, saveWeek } from "./actions";
 import { DishForm } from "./dish-form";
+import { SupplierList } from "./supplier-list";
 import { WeekPlanner } from "./week-planner";
 
 type Tab = "bua-an" | "lap" | "mon" | "nguyen-lieu" | "chi-phi";
@@ -53,6 +54,8 @@ export default async function MenusPage({ searchParams }: { searchParams: Promis
 
   // Giá thành 1 suất của từng món (chỉ khi xem được chi phí)
   const costOf = new Map(data.dishes.map((d) => [d.id, dishCost(d, data.ingById, data.price)]));
+
+  const supplierNames = [...new Set([...data.offers.values()].flat().map((o) => o.supplier))].sort((a, b) => a.localeCompare(b, "vi"));
 
   return (
     <>
@@ -175,7 +178,7 @@ export default async function MenusPage({ searchParams }: { searchParams: Promis
       {tab === "nguyen-lieu" && (
         <div className="space-y-4">
           {showCost ? (
-            <Alert tone="info">Đơn giá nhập theo kg (nguyên liệu tính bằng g), theo lít (ml) hoặc theo từng quả, cái, hộp. Giá chỉ Chủ đầu tư, Kế toán và Bếp xem được{editCost ? "" : "; tài khoản của anh chị chỉ xem"}.</Alert>
+            <Alert tone="info">Đơn giá nhập theo kg (nguyên liệu tính bằng g), theo lít (ml) hoặc theo từng quả, cái, hộp. Mỗi nguyên liệu có thể có nhiều nhà cung cấp; đổi nhà cung cấp chỉ đổi giá, định lượng món giữ nguyên. Giá chỉ Chủ đầu tư, Kế toán và Bếp xem được{editCost ? "" : "; tài khoản của anh chị chỉ xem"}.</Alert>
           ) : (
             <Alert tone="info">Danh sách nguyên liệu dùng để ghi định lượng món ăn.</Alert>
           )}
@@ -186,16 +189,17 @@ export default async function MenusPage({ searchParams }: { searchParams: Promis
                 <label className="block"><span className="label">Đơn vị định lượng</span><select name="unit" className="input">{FOOD_UNITS.map((u) => <option key={u}>{u}</option>)}</select></label>
                 <label className="block"><span className="label">Nhóm</span><select name="category" className="input">{FOOD_CATEGORIES.map((u) => <option key={u}>{u}</option>)}</select></label>
                 {editCost && <label className="block"><span className="label">Đơn giá (đ / kg, lít hoặc đơn vị)</span><input name="unit_price" inputMode="numeric" className="input" /></label>}
-                {editCost && <label className="block"><span className="label">Nhà cung cấp</span><input name="supplier" className="input" /></label>}
+                {editCost && <label className="block"><span className="label">Nhà cung cấp</span><input name="supplier" list="ds-nha-cung-cap" className="input" /></label>}
                 <div className="sm:col-span-2 lg:col-span-6"><SubmitButton>Thêm</SubmitButton></div>
               </ActionForm>
             </Card>
           )}
+          <datalist id="ds-nha-cung-cap">{supplierNames.map((n) => <option key={n} value={n} />)}</datalist>
           <Card title={`Nguyên liệu (${data.ingredients.length})`}>
             <div className="overflow-x-auto">
               <table className="w-full min-w-[640px] text-sm">
                 <thead className="text-left text-xs text-muted">
-                  <tr><th className="p-2">Tên</th><th className="p-2">Nhóm</th><th className="p-2">Đơn vị</th>{showCost && <><th className="p-2">Đơn giá</th><th className="p-2">Nhà cung cấp</th></>}<th className="p-2"></th></tr>
+                  <tr><th className="p-2">Tên</th><th className="p-2">Nhóm</th><th className="p-2">Đơn vị</th>{showCost && <><th className="p-2">Giá đang dùng</th><th className="p-2">Nhà cung cấp</th></>}<th className="p-2"></th></tr>
                 </thead>
                 <tbody>
                   {data.ingredients.map((i) => (
@@ -203,7 +207,7 @@ export default async function MenusPage({ searchParams }: { searchParams: Promis
                       <td className="p-2 font-medium">{i.name}</td>
                       <td className="p-2">{i.category ?? "—"}</td>
                       <td className="p-2">{i.unit}</td>
-                      {showCost && <><td className="p-2">{data.price.has(i.id) ? `${fmtMoney(data.price.get(i.id))}/${priceBasisLabel(i.unit)}` : <span className="text-warning">chưa có giá</span>}</td><td className="p-2">{data.supplier.get(i.id) ?? "—"}</td></>}
+                      {showCost && <><td className="p-2">{data.price.has(i.id) ? `${fmtMoney(data.price.get(i.id))}/${priceBasisLabel(i.unit)}` : <span className="text-warning">chưa có giá</span>}</td><td className="p-2"><SupplierList ingredient={i} offers={data.offers.get(i.id) ?? []} current={data.supplier.get(i.id) ?? null} edit={editCost} /></td></>}
                       <td className="p-2 text-right">
                         {(edit || editCost) && (
                           <details className="text-left">
@@ -213,8 +217,7 @@ export default async function MenusPage({ searchParams }: { searchParams: Promis
                               <input name="name" defaultValue={i.name} className="input" aria-label="Tên" />
                               <select name="unit" defaultValue={i.unit} className="input" aria-label="Đơn vị">{FOOD_UNITS.map((u) => <option key={u}>{u}</option>)}</select>
                               <select name="category" defaultValue={i.category ?? "Khác"} className="input" aria-label="Nhóm">{FOOD_CATEGORIES.map((u) => <option key={u}>{u}</option>)}</select>
-                              {editCost && <input name="unit_price" defaultValue={data.price.get(i.id) ?? ""} placeholder={`Đơn giá / ${priceBasisLabel(i.unit)}`} inputMode="numeric" className="input" />}
-                              {editCost && <input name="supplier" defaultValue={data.supplier.get(i.id) ?? ""} placeholder="Nhà cung cấp" className="input" />}
+                              <input name="note" defaultValue={i.note ?? ""} placeholder="Ghi chú, tên gọi khác" maxLength={500} className="input" aria-label="Ghi chú" />
                               <select name="is_active" defaultValue={i.is_active ? "1" : "0"} className="input" aria-label="Trạng thái"><option value="1">Đang dùng</option><option value="0">Ngừng dùng</option></select>
                               <SubmitButton variant="secondary">Lưu</SubmitButton>
                             </ActionForm>

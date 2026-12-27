@@ -222,6 +222,62 @@ export async function deleteIngredient(_: ActionState, fd: FormData): Promise<Ac
   return done("Đã xóa nguyên liệu.");
 }
 
+// ---------------------------------------------------------------------
+// Nhà cung cấp: mỗi nguyên liệu nhiều nơi bán; food_prices giữ giá đang dùng để tính chi phí
+// ---------------------------------------------------------------------
+const OfferSchema = z.object({
+  ingredient_id: z.string().regex(UUID, "Nguyên liệu không hợp lệ."),
+  supplier: z.string().trim().min(1, "Nhập tên nhà cung cấp.").max(120),
+  unit_price: z.string().transform((v) => v.replace(/[.\s,đ]/g, "")).pipe(z.string().regex(/^\d{1,10}$/, "Đơn giá chỉ gồm chữ số (đồng).")).transform(Number),
+  price_date: z.string().optional().transform((v) => (v && /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : null)),
+  source: text(200),
+});
+
+/** Thêm nhà cung cấp hoặc cập nhật giá của nhà cung cấp đã có */
+export async function saveSupplierPrice(_: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await costEditor();
+  if (isErr(ctx)) return ctx;
+  const p = OfferSchema.safeParse(Object.fromEntries(fd));
+  if (!p.success) return { error: p.error.issues[0]?.message ?? "Dữ liệu không hợp lệ" };
+  const o = p.data;
+  const { error } = await ctx.supabase.from("food_supplier_prices").upsert({ ...o, updated_by: ctx.userId });
+  if (error) return { error: dbError(error) };
+  const { data: cur, error: cErr } = await ctx.supabase.from("food_prices").select("supplier").eq("ingredient_id", o.ingredient_id).maybeSingle();
+  if (cErr) return { error: dbError(cErr) };
+  if (!cur || cur.supplier === o.supplier || fd.get("use") === "1") {
+    const { error: uErr } = await ctx.supabase.from("food_prices").upsert({ ingredient_id: o.ingredient_id, supplier: o.supplier, unit_price: o.unit_price, updated_by: ctx.userId });
+    if (uErr) return { error: dbError(uErr) };
+  }
+  return done("Đã lưu giá của nhà cung cấp.");
+}
+
+/** Chọn nhà cung cấp đang dùng: chỉ đổi giá tính chi phí, định lượng món giữ nguyên */
+export async function chooseSupplier(_: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await costEditor();
+  if (isErr(ctx)) return ctx;
+  const { data: o, error } = await ctx.supabase.from("food_supplier_prices").select("ingredient_id, supplier, unit_price")
+    .eq("ingredient_id", String(fd.get("ingredient_id") ?? "")).eq("supplier", String(fd.get("supplier") ?? "")).maybeSingle();
+  if (error) return { error: dbError(error) };
+  if (!o) return { error: "Không tìm thấy giá của nhà cung cấp này." };
+  const { error: uErr } = await ctx.supabase.from("food_prices").upsert({ ...o, updated_by: ctx.userId });
+  if (uErr) return { error: dbError(uErr) };
+  return done(`Đã chuyển sang ${o.supplier}.`);
+}
+
+export async function deleteSupplierPrice(_: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await costEditor();
+  if (isErr(ctx)) return ctx;
+  const id = String(fd.get("ingredient_id") ?? "");
+  const supplier = String(fd.get("supplier") ?? "");
+  const { data: cur, error: cErr } = await ctx.supabase.from("food_prices").select("supplier").eq("ingredient_id", id).maybeSingle();
+  if (cErr) return { error: dbError(cErr) };
+  if (cur?.supplier === supplier) return { error: "Đây là nhà cung cấp đang dùng. Hãy chọn nhà cung cấp khác trước khi xóa." };
+  const { error, count } = await ctx.supabase.from("food_supplier_prices").delete({ count: "exact" }).eq("ingredient_id", id).eq("supplier", supplier);
+  if (error) return { error: dbError(error) };
+  if (!count) return NO_RIGHT;
+  return done("Đã xóa nhà cung cấp khỏi nguyên liệu.");
+}
+
 /** Mức thu mỗi suất theo bữa, để so với chi phí thực phẩm */
 export async function saveBudgets(_: ActionState, fd: FormData): Promise<ActionState> {
   const ctx = await costEditor();
