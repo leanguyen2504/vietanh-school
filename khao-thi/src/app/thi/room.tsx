@@ -43,6 +43,16 @@ export function ExamRoom() {
             <label className="block"><span className="label">Mã dự thi trên phiếu của em</span>
               <input value={code} onChange={(e) => setCode(e.target.value.toUpperCase())} required maxLength={20} autoComplete="off" spellCheck={false} className="input text-center font-mono text-2xl tracking-widest" placeholder="ABCDE-23456" /></label>
             <button className={clsx(btn("primary"), "w-full py-3 text-base")} disabled={busy}>{busy ? "Đang kiểm tra…" : "Tiếp tục"}</button>
+            <details className="rounded-lg border border-info/30 bg-info/10 text-sm">
+              <summary className="cursor-pointer px-3 py-3 font-medium text-info">Hướng dẫn vào phòng thi</summary>
+              <ol className="list-decimal space-y-1.5 px-3 pb-3 pl-8">
+                <li>Nhập đúng mã in trên phiếu dự thi rồi bấm <strong>Tiếp tục</strong>.</li>
+                <li>Kiểm tra tên của mình rồi bấm <strong>Bắt đầu làm bài</strong>.</li>
+                <li>Bài được lưu tự động. Làm xong thì bấm <strong>Nộp bài</strong>.</li>
+                <li>Mất mạng thì giữ nguyên trang. Lỡ đóng trang thì mở lại, nhập đúng mã cũ và bấm <strong>Làm tiếp bài</strong>.</li>
+              </ol>
+              <p className="px-3 pb-3">Không có mã hoặc mã báo sai: hỏi giám thị.</p>
+            </details>
           </form>
         ) : (
           <div className="space-y-4">
