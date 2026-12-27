@@ -1,5 +1,6 @@
 import { LogOut } from "lucide-react";
 import { EXAM_ROLE_LABELS, getCtx } from "@/lib/auth";
+import { GuideLink } from "@/components/guide";
 import { AutoSelect, Sidebar } from "@/components/nav";
 import { Badge } from "@/components/ui";
 import { chooseYear } from "../actions";
@@ -20,6 +21,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         </form>
         {ctx.yearLocked && <Badge tone="warning">Năm học chỉ đọc</Badge>}
         <div className="ml-auto flex items-center gap-2 text-sm">
+          <GuideLink />
           <span className="hidden text-right leading-tight sm:block"><span className="block font-medium">{ctx.fullName}</span><span className="block text-xs text-muted">{EXAM_ROLE_LABELS[ctx.role]}</span></span>
           <form action={signOut}><button className="flex items-center gap-1 rounded-lg px-2 py-1.5 text-muted hover:bg-page hover:text-ink"><LogOut className="h-4 w-4" aria-hidden /> <span className="sr-only sm:not-sr-only">Đăng xuất</span></button></form>
         </div>

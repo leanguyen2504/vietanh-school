@@ -6,7 +6,7 @@ const a = "inline-block py-2.5 hover:text-white sm:py-1.5";
 export function Footer({ c, hasNotices }: { c: SiteContent; hasNotices: boolean }) {
   const groups = [
     { title: "Nhà trường", links: [["/gioi-thieu", "Giới thiệu"], ["/tin-tuc", "Tin tức"], ["/tin-tuc?muc=tin-tuc-su-kien", "Hoạt động - Sự kiện"], ["/tuyen-dung", "Tuyển dụng"], ["/lien-he", "Liên hệ"]] },
-    { title: "Phụ huynh", links: [["/tuyen-sinh", "Tuyển sinh"], ["/advanced-track", "Hệ Nâng cao – Cambridge"], ["/tuyen-sinh#dang-ky", "Đăng ký tư vấn"], ["/thuc-don", "Thực đơn bán trú"], ...(hasNotices ? [["/tin-tuc?muc=thong-bao", "Thông báo"]] : [])] },
+    { title: "Phụ huynh", links: [["/tuyen-sinh", "Tuyển sinh"], ["/advanced-track", "Hệ Nâng cao – Cambridge"], ["/tuyen-sinh#dang-ky", "Đăng ký tư vấn"], ["/thuc-don", "Thực đơn bán trú"], ["/huong-dan", "Hướng dẫn sử dụng"], ...(hasNotices ? [["/tin-tuc?muc=thong-bao", "Thông báo"]] : [])] },
   ];
   return (
     <footer className="bg-navy text-white/85">

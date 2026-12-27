@@ -3,6 +3,7 @@ import { Bell, LogOut, Search, Sparkles, UserCircle2 } from "lucide-react";
 import { ctxCanSee, getCtx } from "@/lib/auth";
 import { ROLE_LABELS, can, type ModuleKey } from "@/lib/roles";
 import { Sidebar, YearSelect, type NavGroup, type NavItem } from "@/components/nav";
+import { GuideLink } from "@/components/guide";
 import { Badge } from "@/components/ui";
 import { signOut } from "@/app/(auth)/actions";
 import { chooseYear } from "./shell-actions";
@@ -90,6 +91,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             </form>
           </div>
           <div className="flex items-center gap-1">
+            <GuideLink />
             {canAssistant && (
               <Link href="/assistant" className="rounded-lg p-2 text-muted hover:bg-page hover:text-ink" aria-label="Trợ lý tra cứu" title="Trợ lý tra cứu">
                 <Sparkles className="h-5 w-5" aria-hidden />
