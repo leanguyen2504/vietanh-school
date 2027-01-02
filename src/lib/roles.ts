@@ -1,4 +1,4 @@
-export type AppRole = "admin" | "owner" | "board" | "principal" | "head" | "teacher" | "office" | "accountant" | "health" | "parent";
+export type AppRole = "admin" | "owner" | "board" | "principal" | "head" | "teacher" | "office" | "accountant" | "health" | "support" | "parent";
 
 export const ROLE_LABELS: Record<AppRole, string> = {
   admin: "Quản trị hệ thống",
@@ -10,6 +10,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
   office: "Nhân viên văn phòng",
   accountant: "Kế toán",
   health: "Nhân viên y tế / bán trú",
+  support: "Nhân viên phục vụ",
   parent: "Phụ huynh",
 };
 
@@ -20,34 +21,34 @@ export type ModuleKey =
 
 /** Module hiển thị theo vai trò. Chủ đầu tư có mọi quyền của Ban Giám hiệu (xem hàm can). Quyền thật được kiểm tra ở database (RLS) và server action. */
 export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
-  dashboard: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
+  dashboard: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health", "support"],
   students: ["admin", "principal", "head", "teacher", "office", "health"],
   classes: ["admin", "principal", "head", "teacher", "office", "health", "board"],
   staff: ["admin", "principal", "head", "teacher", "office", "health", "board"],
   attendance: ["admin", "principal", "head", "teacher", "office"],
-  events: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
-  announcements: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
-  tasks: ["admin", "principal", "head", "teacher", "office", "accountant", "health"],
-  documents: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
-  menus: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
+  events: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health", "support"],
+  announcements: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health", "support"],
+  tasks: ["admin", "principal", "head", "teacher", "office", "accountant", "health", "support"],
+  documents: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health", "support"],
+  menus: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health", "support"],
   reports: ["admin", "board", "principal", "head", "office"],
   settings: ["admin"],
   /** Quản trị hệ thống có quyền ngang Chủ đầu tư */
   finance: ["principal", "accountant", "admin"],
   /** Tổng quan Chủ đầu tư: Chủ đầu tư và Quản trị hệ thống */
   owner: ["owner", "admin"],
-  search: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
+  search: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health", "support"],
   /** Không dùng theo vai trò: chỉ Chủ đầu tư và người trong đội tuyển sinh (ctx.admissionsRole) */
   admissions: [],
   website: ["admin", "principal", "head", "teacher", "office"],
   /** Tin nhắn nội bộ: mọi cán bộ (Chủ đầu tư có qua quyền BGH) */
-  chat: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
+  chat: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health", "support"],
   /** Trợ lý tra cứu nhanh (trả lời tự động, không dùng AI): mọi cán bộ; chỉ đọc bằng phiên của người hỏi nên RLS vẫn quyết định họ thấy gì */
-  assistant: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
+  assistant: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health", "support"],
   /** Tuyển dụng: đăng tin lên website, xem hồ sơ ứng viên (Chủ đầu tư có qua quyền BGH) */
   recruitment: ["admin", "principal", "office"],
   /** Trình duyệt văn bản nhiều cấp: mọi cán bộ gửi; người duyệt theo cấp (Tổ trưởng → Hiệu trưởng → Giám đốc → Chủ đầu tư) do database quyết định */
-  approvals: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
+  approvals: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health", "support"],
   /** Cổng học sinh (phần cán bộ): mở lớp đăng ký, cấp tài khoản (Văn phòng, BGH), trả lời tin nhắn (giáo viên) */
   portal: ["admin", "principal", "head", "teacher", "office"],
 };
@@ -147,6 +148,8 @@ export const GRANTABLE_MODULES: { key: ModuleKey; label: string }[] = [
 export function workUnit(role: AppRole | null | undefined, departmentCode: string | null | undefined): WorkUnit | null {
   if (role === "accountant") return "accounting";
   if (role === "health") return "kitchen";
+  // Tạp vụ, bảo vệ chung tổ với bếp nhưng không làm thực đơn, giá thực phẩm (khớp migration 0035)
+  if (role === "support") return null;
   const byDept = departmentCode ? DEPARTMENT_UNITS[departmentCode.toUpperCase()] : undefined;
   if (byDept) return byDept;
   if (role === "teacher" || role === "head") return "teaching";

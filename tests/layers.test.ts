@@ -25,7 +25,7 @@ describe("các lớp của Việt Anh Portal", () => {
   it("chỉ Ban giám đốc và quản trị thấy lớp 1", () => {
     const see = (role: AppRole) => canSee({ role, unit: null, grants: ["owner"] }, "owner");
     expect((["owner", "admin"] as AppRole[]).every(see)).toBe(true);
-    expect((["board", "principal", "head", "teacher", "office", "accountant", "health", "parent"] as AppRole[]).some(see)).toBe(false);
+    expect((["board", "principal", "head", "teacher", "office", "accountant", "health", "support", "parent"] as AppRole[]).some(see)).toBe(false);
   });
 });
 
