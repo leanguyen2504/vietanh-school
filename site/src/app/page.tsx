@@ -7,6 +7,10 @@ import { admissionOptions, fmtDay, getContent, listJobs, listPosts, telHref } fr
 
 export const revalidate = 60;
 
+/** Giữ "Việt-Anh" trên cùng một dòng, không để trình duyệt ngắt ở dấu gạch nối */
+const keepName = (title: string) =>
+  title.split(/(Việt\s?-\s?Anh)/).map((t, i) => (i % 2 ? <span key={i} className="whitespace-nowrap">{t}</span> : t));
+
 export default async function Home() {
   const [c, posts, notices, jobs, options] = await Promise.all([
     getContent(),
@@ -29,11 +33,11 @@ export default async function Home() {
   return (
     <>
       {/* Mảng chữ navy bên trái, mô hình 3D khuôn viên bên phải; điện thoại thì mô hình nằm dưới chữ */}
-      <section className="bg-navy text-white lg:grid lg:min-h-[520px] lg:grid-cols-[minmax(0,1fr)_54%]">
-        <div className="flex items-center px-4 py-12 sm:px-6 lg:py-16 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] lg:pr-12">
+      <section className="bg-navy text-white lg:grid lg:min-h-[520px] lg:grid-cols-[minmax(0,1fr)_64%]">
+        <div className="flex items-center px-4 py-12 sm:px-6 lg:py-16 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] lg:pr-6">
           <div>
             <p className="text-sm font-semibold text-brand-light">Tiểu học · Trung học cơ sở · Hải Phòng</p>
-            <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl sm:leading-tight xl:text-5xl xl:leading-tight">{c.hero_title}</h1>
+            <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl sm:leading-tight lg:text-[2rem] lg:leading-tight xl:text-4xl xl:leading-tight">{keepName(c.hero_title)}</h1>
             {c.hero_subtitle && <p className="mt-4 max-w-xl text-lg text-white/90">{c.hero_subtitle}</p>}
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href="/tuyen-sinh#dang-ky" className="btn btn-primary">Đăng ký tư vấn tuyển sinh</Link>
@@ -57,7 +61,7 @@ export default async function Home() {
       {!!reasons.length && (
         <section className="bg-page">
           <div className="container-x section-y">
-            <h2 className="section-title mb-6">Vì sao chọn Trường Việt-Anh?</h2>
+            <h2 className="section-title mb-6">Vì sao chọn Trường <span className="whitespace-nowrap">Việt-Anh</span>?</h2>
             <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
               {reasons.map((r) => (
                 <li key={r.name} className="border-t-2 border-brand pt-4">
