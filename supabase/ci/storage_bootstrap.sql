@@ -8,3 +8,4 @@ create table if not exists storage.objects (id uuid primary key default gen_rand
 alter table storage.objects add column if not exists owner uuid;
 alter table storage.objects add column if not exists owner_id text;
 alter table storage.objects enable row level security;
+alter table storage.objects add column if not exists metadata jsonb;
