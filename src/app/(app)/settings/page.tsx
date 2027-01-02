@@ -110,10 +110,14 @@ async function Years({ ctx }: { ctx: any }) {
 }
 
 async function Users({ s, me }: { s: any; me: string }) {
-  const [{ data: users }, { data: staff }] = await Promise.all([
+  const [{ data: profiles }, { data: staff }, { data: pupils }] = await Promise.all([
     s.from("profiles").select("id, email, full_name, role, is_active, staff_id, created_at").order("created_at", { ascending: false }),
     s.from("staff").select("id, full_name, code").order("full_name"),
+    s.from("student_accounts").select("profile_id"),
   ]);
+  // Tài khoản học sinh quản lý ở mục Cổng học sinh, không cấp vai trò cán bộ ở đây
+  const pupilIds = new Set((pupils ?? []).map((p: any) => p.profile_id));
+  const users = (profiles ?? []).filter((u: any) => !pupilIds.has(u.id));
   return (
     <div className="space-y-4">
       <Card title="Mời tài khoản mới">
@@ -194,7 +198,7 @@ const MODULE_LABELS: Record<string, string> = {
   dashboard: "Tổng quan", assistant: "Trợ lý tra cứu", chat: "Tin nhắn", events: "Lịch công tác", announcements: "Thông báo",
   tasks: "Công việc", approvals: "Trình duyệt văn bản", documents: "Tài liệu", search: "Tìm kiếm",
   students: "Học sinh", classes: "Lớp học", staff: "Nhân sự", attendance: "Điểm danh", reports: "Báo cáo",
-  menus: "Thực đơn", finance: "Tài chính", website: "Truyền thông", recruitment: "Tuyển dụng",
+  menus: "Thực đơn", finance: "Tài chính", website: "Truyền thông", recruitment: "Tuyển dụng", portal: "Cổng học sinh",
 };
 
 async function MenuCards({ s }: { s: any }) {
@@ -222,8 +226,8 @@ async function MenuCards({ s }: { s: any }) {
               <span className="text-muted"> (tổ: {(deps ?? []).filter((d: any) => DEPARTMENT_UNITS[String(d.code).toUpperCase()] === u).map((d: any) => d.name).join(", ") || "—"})</span>
             </li>
           ))}
-          <li><span className="font-medium">Tuyển sinh:</span> Chủ đầu tư và đội tuyển sinh (thêm người ở mục Tuyển sinh → Đội tuyển sinh); Quản trị hệ thống chỉ xem.</li>
-          <li><span className="font-medium">Quản trị hệ thống:</span> xem được mọi mục Chủ đầu tư xem (Tổng quan Chủ đầu tư, Tài chính, Tuyển sinh, mọi văn bản trình duyệt) nhưng chỉ xem, không ghi, sửa hay duyệt.</li>
+          <li><span className="font-medium">Tuyển sinh:</span> Chủ đầu tư và đội tuyển sinh (thêm người ở mục Tuyển sinh → Đội tuyển sinh).</li>
+          <li><span className="font-medium">Quản trị hệ thống:</span> có quyền ngang Ban giám đốc, thêm mục Cấu hình để cấp tài khoản.</li>
           <li><span className="font-medium">Truyền thông, Tuyển dụng</span> và các thẻ khác: bật thêm cho từng người ở bảng dưới.</li>
         </ul>
         <p className="mt-2 text-xs text-muted">Kế toán và Nhân viên y tế / bán trú được xếp theo vai trò. Người chưa gắn tổ được xếp theo vai trò (Giáo viên, Tổ trưởng → nhóm giáo viên; Nhân viên văn phòng → Tổ Văn phòng). Thẻ bổ sung chỉ hiện khi vai trò của người đó được phép dùng mục ấy. Thẻ bị ẩn thì trang tương ứng cũng bị chặn.</p>

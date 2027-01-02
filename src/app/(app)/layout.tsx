@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Bell, LogOut, Search, Sparkles, UserCircle2 } from "lucide-react";
 import { ctxCanSee, getCtx } from "@/lib/auth";
-import { ROLE_LABELS, can, type ModuleKey } from "@/lib/roles";
+import { ROLE_LABELS, can, isOwnerLike, type ModuleKey } from "@/lib/roles";
 import { Sidebar, YearSelect, type NavGroup, type NavItem } from "@/components/nav";
+import { PUBLIC_SITE } from "@/lib/admissions";
 import { GuideLink } from "@/components/guide";
 import { Badge } from "@/components/ui";
 import { signOut } from "@/app/(auth)/actions";
@@ -17,6 +18,7 @@ const NAV: { key: ModuleKey; href: string; label: string }[] = [
   { key: "classes", href: "/classes", label: "Lớp học" },
   { key: "staff", href: "/staff", label: "Nhân sự" },
   { key: "attendance", href: "/attendance", label: "Điểm danh" },
+  { key: "portal", href: "/cong-hoc-sinh", label: "Cổng học sinh" },
   { key: "events", href: "/events", label: "Lịch công tác" },
   { key: "tasks", href: "/tasks", label: "Công việc" },
   { key: "approvals", href: "/approvals", label: "Trình duyệt văn bản" },
@@ -31,7 +33,6 @@ const NAV: { key: ModuleKey; href: string; label: string }[] = [
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const ctx = await getCtx();
-  const isOwner = ctx.role === "owner";
   const readOnly = ctx.year && ctx.year.status !== "active" && ctx.year.status !== "draft";
   const canChat = ctxCanSee(ctx, "chat");
   const canAssistant = ctxCanSee(ctx, "assistant");
@@ -54,19 +55,22 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const allowed = NAV.filter((n) => ctxCanSee(ctx, n.key))
     .map((n) => (n.key === "approvals" ? { ...n, count: approvalCount } : n)) as NavItem[];
   if (examAccess && examUrl) allowed.push({ key: "exams", href: examUrl, label: "Khảo thí", external: true });
-  const groups: NavGroup[] = isOwner
+  const LEAD = ["finance", "admissions", "approvals", "settings"];
+  const groups: NavGroup[] = isOwnerLike(ctx.role)
     ? [
         {
-          title: "Chủ đầu tư",
+          title: "Ban giám đốc",
           highlight: true,
           items: [
+            { key: "map", href: "/so-do", label: "Sơ đồ các lớp" },
             { key: "owner", href: "/owner", label: "Tổng quan điều hành" },
-            { key: "finance", href: "/finance", label: "Tài chính" },
-            { key: "admissions", href: "/admissions", label: "Tuyển sinh" },
-            { key: "approvals", href: "/approvals", label: "Trình duyệt văn bản", count: approvalCount },
+            ...allowed.filter((i) => LEAD.includes(i.key)),
           ],
         },
-        { title: "Nghiệp vụ nhà trường", items: allowed.filter((i) => i.key !== "dashboard" && i.key !== "finance" && i.key !== "admissions" && i.key !== "approvals") },
+        // Ban giám đốc mở trang chủ là vào Tổng quan điều hành nên không cần mục Tổng quan nội bộ
+        { title: "Cổng nội bộ", items: allowed.filter((i) => !LEAD.includes(i.key) && i.key !== "portal" && !(i.key === "dashboard" && ctx.role === "owner")) },
+        { title: "Cổng học sinh", items: allowed.filter((i) => i.key === "portal").map((i) => ({ ...i, label: "Quản lý cổng học sinh" })) },
+        { title: "Công khai", items: [{ key: "site", href: PUBLIC_SITE, label: "Website trường", external: true }] },
       ]
     : [{ items: allowed }];
 

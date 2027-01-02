@@ -2,7 +2,7 @@ export type AppRole = "admin" | "owner" | "board" | "principal" | "head" | "teac
 
 export const ROLE_LABELS: Record<AppRole, string> = {
   admin: "Quản trị hệ thống",
-  owner: "Chủ đầu tư",
+  owner: "Ban giám đốc (Chủ đầu tư)",
   board: "Hội đồng trường",
   principal: "Ban Giám hiệu",
   head: "Tổ trưởng / Trưởng bộ phận",
@@ -16,7 +16,7 @@ export const ROLE_LABELS: Record<AppRole, string> = {
 export type ModuleKey =
   | "dashboard" | "students" | "classes" | "staff" | "attendance" | "events" | "announcements"
   | "tasks" | "documents" | "menus" | "reports" | "settings" | "finance" | "owner" | "search"
-  | "admissions" | "website" | "chat" | "assistant" | "recruitment" | "approvals";
+  | "admissions" | "website" | "chat" | "assistant" | "recruitment" | "approvals" | "portal";
 
 /** Module hiển thị theo vai trò. Chủ đầu tư có mọi quyền của Ban Giám hiệu (xem hàm can). Quyền thật được kiểm tra ở database (RLS) và server action. */
 export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
@@ -48,6 +48,8 @@ export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
   recruitment: ["admin", "principal", "office"],
   /** Trình duyệt văn bản nhiều cấp: mọi cán bộ gửi; người duyệt theo cấp (Tổ trưởng → BGH → Chủ đầu tư) do database quyết định */
   approvals: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
+  /** Cổng học sinh (phần cán bộ): mở lớp đăng ký, cấp tài khoản (Văn phòng, BGH), trả lời tin nhắn (giáo viên) */
+  portal: ["admin", "principal", "head", "teacher", "office"],
 };
 
 /** Quản trị hệ thống có quyền ngang Chủ đầu tư (từ 14/12/2026, migration 0022). */
@@ -112,8 +114,8 @@ export const UNIT_LABELS: Record<WorkUnit, string> = {
 
 /** Thẻ riêng của từng nhóm bộ phận (cộng thêm vào thẻ chung) */
 export const UNIT_MODULES: Record<WorkUnit, ModuleKey[]> = {
-  teaching: ["students", "classes", "staff", "attendance", "reports"],
-  office: ["students", "classes", "staff", "attendance", "reports"],
+  teaching: ["students", "classes", "staff", "attendance", "reports", "portal"],
+  office: ["students", "classes", "staff", "attendance", "reports", "portal"],
   kitchen: ["menus"],
   accounting: ["finance", "menus"],
 };

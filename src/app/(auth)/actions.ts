@@ -5,15 +5,16 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/auth";
+import { loginEmail } from "@/lib/student-login";
 
 export async function signIn(_: ActionState, fd: FormData): Promise<ActionState> {
   const parsed = z.object({ email: z.string().email(), password: z.string().min(1) }).safeParse({
-    email: fd.get("email"), password: fd.get("password"),
+    email: loginEmail(String(fd.get("email") ?? "")), password: fd.get("password"),
   });
-  if (!parsed.success) return { error: "Vui lòng nhập email và mật khẩu hợp lệ." };
+  if (!parsed.success) return { error: "Vui lòng nhập email (hoặc mã học sinh) và mật khẩu." };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
-  if (error) return { error: "Email hoặc mật khẩu không đúng." };
+  if (error) return { error: "Tên đăng nhập hoặc mật khẩu không đúng." };
   redirect("/");
 }
 
