@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { z } from "zod";
 import { dbError, guard, isErr, type ActionState } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { GRANTABLE_MODULES } from "@/lib/roles";
+import { GRANTABLE_MODULES, ROLE_LABELS } from "@/lib/roles";
 
 const ADMIN = ["admin"] as const;
 
@@ -88,9 +88,10 @@ export async function updateUser(_: ActionState, fd: FormData): Promise<ActionSt
   if (isErr(ctx)) return ctx;
   const id = String(fd.get("id"));
   const role = String(fd.get("role") ?? "");
-  const roles = ["admin", "board", "principal", "head", "teacher", "office", "health", "parent"];
+  const roles = Object.keys(ROLE_LABELS);
+  if (role && !roles.includes(role)) return { error: "Vai trò không hợp lệ." };
   const { error } = await ctx.supabase.from("profiles").update({
-    role: roles.includes(role) ? role : null,
+    role: role || null,
     is_active: fd.get("is_active") === "on",
     staff_id: String(fd.get("staff_id") ?? "") || null,
   }).eq("id", id);

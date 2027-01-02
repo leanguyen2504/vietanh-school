@@ -12,6 +12,7 @@ const ENTITY: Record<string, string> = {
   attendance_sessions: "Điểm danh", announcements: "Thông báo", events: "Lịch công tác", tasks: "Công việc", documents: "Tài liệu",
   menus: "Thực đơn", academic_years: "Năm học", profiles: "Tài khoản", finance_entries: "Thu/chi", finance_categories: "Hạng mục tài chính",
   app_settings: "Cấu hình", student_guardians: "Người giám hộ", school_levels: "Cấp học", grades: "Khối", departments: "Tổ/bộ phận",
+  student_accounts: "Tài khoản học sinh", study_offerings: "Lớp mở đăng ký",
 };
 const ACTION: Record<string, string> = { insert: "Thêm", update: "Sửa", delete: "Xóa", export: "Xuất dữ liệu" };
 

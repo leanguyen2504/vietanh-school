@@ -144,6 +144,23 @@ export const GUIDE: GuideTopic[] = [
     keys: "tkb gvcn chu nhiem phan cong tiet day",
   },
   {
+    id: "cong-hoc-sinh", group: "hoc-sinh", title: "Trả lời học sinh trên Cổng học sinh", intro: "Tin nhắn và đăng ký học do học sinh gửi.", href: "/cong-hoc-sinh", need: "portal",
+    steps: ["Mở **Cổng học sinh**, thẻ **Tin nhắn**. Chọn cuộc trò chuyện, viết trả lời rồi bấm **Gửi**.", "Thẻ **Lớp mở đăng ký** cho biết học sinh nào đã đăng ký lớp của bạn."],
+    tips: ["Chỉ nhắn được cho học sinh mình đang dạy. Ban Giám hiệu xem được các cuộc trò chuyện này."],
+    keys: "nhan tin hoc sinh dang ky hoc",
+  },
+  {
+    id: "cap-tai-khoan-hoc-sinh", group: "hoc-sinh", title: "Mở lớp đăng ký, cấp tài khoản học sinh", intro: "Dành cho Văn phòng và Ban Giám hiệu.", href: "/cong-hoc-sinh", need: "portal", roles: PERMS.manageStudents,
+    steps: [
+      "Thêm lớp: bấm **Thêm lớp cho học sinh đăng ký**, điền thông tin rồi bấm **Lưu bản nháp**. Bấm **Mở đăng ký** để học sinh nhìn thấy.",
+      "Duyệt đăng ký: bấm **Nhận** hoặc **Từ chối** cạnh tên học sinh.",
+      "Cấp tài khoản: thẻ **Tài khoản học sinh**, bấm **Cấp tài khoản**, ghi lại tên đăng nhập và mật khẩu tạm để đưa cho gia đình.",
+      "Học sinh quên mật khẩu: bấm **Cấp lại mật khẩu** ở cùng thẻ đó.",
+    ],
+    tips: ["Mật khẩu tạm chỉ hiện một lần. Lần đầu đăng nhập học sinh phải đổi mật khẩu."],
+    keys: "mat khau hoc sinh clb cau lac bo lop hoc them",
+  },
+  {
     id: "staff", group: "hoc-sinh", title: "Tra cứu nhân sự", intro: "Tổ, chức vụ và liên hệ công vụ của cán bộ.", href: "/staff", need: "staff",
     steps: ["Mở **Nhân sự**, tìm theo tên, mã hoặc lọc theo tổ.", "Bấm vào tên để xem liên hệ công vụ và phân công."],
     tips: ["Văn phòng và Ban Giám hiệu thêm người bằng **+ Thêm nhân sự**."],
@@ -201,6 +218,12 @@ export const GUIDE: GuideTopic[] = [
       "Bấm **Xuất CSV** để tải số liệu về máy.",
     ],
     keys: "ke toan so thu so chi hang muc duyet",
+  },
+  {
+    id: "so-do", group: "quan-ly", title: "Xem sơ đồ các lớp và gửi link", intro: "Ai được vào đâu, gửi link nào cho ai.", href: "/so-do", need: "owner",
+    steps: ["Mở **Sơ đồ các lớp**. Lớp trên cùng là Ban giám đốc, rồi đến Cổng nội bộ, Cổng học sinh và Trang công khai.", "Tìm đúng nhóm người cần gửi, bấm **Chép lời nhắn và link** rồi dán vào Zalo."],
+    tips: ["Cho một người vào lớp Ban giám đốc: mở **Cấu hình**, thẻ **Tài khoản & vai trò**, chọn vai trò **Ban giám đốc (Chủ đầu tư)**."],
+    keys: "cay layer lop link chia se ban giam doc",
   },
   {
     id: "owner", group: "quan-ly", title: "Xem Tổng quan điều hành", intro: "Số liệu chính và việc cần chú ý của toàn trường.", href: "/owner", need: "owner",

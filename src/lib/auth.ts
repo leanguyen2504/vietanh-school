@@ -41,6 +41,8 @@ export const getCtx = cache(async (): Promise<Ctx> => {
 
   // Tài khoản cấp bằng mật khẩu tạm: buộc đổi mật khẩu. Cờ nằm trong bảng profiles (người dùng không tự sửa được) và RLS cũng đóng mọi quyền cho tới khi đổi xong.
   if (profile?.must_change_password) redirect("/auth/reset?first=1");
+  // Tài khoản không có vai trò: học sinh thì sang Cổng học sinh (hàm trả null nếu cổng đóng hoặc không phải học sinh), còn lại chờ cấp quyền
+  if (profile?.is_active && !profile.role && (await supabase.rpc("student_me")).data) redirect("/hoc-sinh");
   if (!profile || !profile.is_active || !profile.role) redirect("/auth/pending");
   if (profile.role === "parent") redirect("/auth/pending");
 
