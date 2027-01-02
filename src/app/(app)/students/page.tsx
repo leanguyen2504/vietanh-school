@@ -3,8 +3,7 @@ import { Download, Plus, Upload } from "lucide-react";
 import { requireModule } from "@/lib/auth";
 import { can, PERMS } from "@/lib/roles";
 import { classesForYear, cleanSearch, pageOf, PAGE_SIZE } from "@/lib/queries";
-import { parseSort } from "@/lib/sort";
-import { sortOrder } from "@/lib/table-sort";
+import { parseSort, sortedPage } from "@/lib/sort";
 import { fmtDate } from "@/lib/format";
 import { STUDENT_STATUS } from "@/lib/labels";
 import { Alert, Badge, ButtonLink, Card, EmptyState, PageHeader, Pagination, SortInputs, SortTh, TableWrap, btn } from "@/components/ui";
@@ -32,16 +31,9 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   if (sp.status) query = query.eq("status", sp.status);
   else query = query.eq("enrollments.status", "active");
   const sort = parseSort(sp, { name: "full_name", code: "code", birth: "date_of_birth", class: "", status: "status" }, { key: "name", dir: "asc" });
-  const from = (page - 1) * PAGE_SIZE;
-  const byClass = sort.key === "class";
-  // Lớp nằm ở bảng ghi danh (nhiều dòng) nên database không xếp trực tiếp được: lấy cả danh sách đã lọc (tối đa 1000) rồi xếp ở máy chủ
-  const { data: rows, count, error } = await (byClass
-    ? query.order("full_name").order("id").range(0, 999)
-    : query.order(sort.column, { ascending: sort.ascending, nullsFirst: false }).order("id").range(from, from + PAGE_SIZE - 1));
-  const className = (s: any) => String(s.enrollments?.[0]?.classes?.name ?? "");
-  const data = byClass && rows
-    ? sortOrder(rows.map(className), sort.dir).map((i) => rows[i]).slice(from, from + PAGE_SIZE)
-    : rows;
+  const { data, count, error } = await sortedPage<any>(query, sort, page, PAGE_SIZE,
+    sort.key === "name" ? { value: (s) => s.full_name, names: true }
+      : sort.key === "class" ? { value: (s) => s.enrollments?.[0]?.classes?.name } : undefined);
 
   const exportQs = new URLSearchParams(Object.entries({ q, class: sp.class, grade: sp.grade, status: sp.status }).filter(([, v]) => v) as [string, string][]).toString();
 

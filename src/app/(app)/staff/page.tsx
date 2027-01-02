@@ -3,7 +3,7 @@ import { Download } from "lucide-react";
 import { requireModule } from "@/lib/auth";
 import { can, PERMS } from "@/lib/roles";
 import { cleanSearch, pageOf, PAGE_SIZE } from "@/lib/queries";
-import { parseSort } from "@/lib/sort";
+import { parseSort, sortedPage } from "@/lib/sort";
 import { STAFF_STATUS } from "@/lib/labels";
 import { Alert, Badge, Card, EmptyState, PageHeader, Pagination, SortInputs, SortTh, TableWrap, btn } from "@/components/ui";
 import { StaffForm } from "./staff-form";
@@ -23,7 +23,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   if (sp.dept) query = query.eq("department_id", sp.dept);
   query = query.eq("status", (sp.status as any) || "working");
   const sort = parseSort(sp, { code: "code", name: "full_name", dept: "departments(name)", position: "position", contact: "work_email", status: "status" }, { key: "name", dir: "asc" });
-  const { data, count, error } = await query.order(sort.column, { ascending: sort.ascending, nullsFirst: false }).order("id").range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  const { data, count, error } = await sortedPage<any>(query, sort, page, PAGE_SIZE, sort.key === "name" ? { value: (s) => s.full_name, names: true } : undefined);
   const manage = can(ctx.role, PERMS.manageStaff);
   const exportQs = new URLSearchParams(Object.entries({ q, dept: sp.dept, status: sp.status }).filter(([, v]) => v) as [string, string][]).toString();
 

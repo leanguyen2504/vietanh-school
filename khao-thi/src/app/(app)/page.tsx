@@ -52,7 +52,7 @@ export default async function Dashboard() {
               {(Object.keys(STATUS) as StatusKey[]).map((k) => <span key={k} className="inline-flex items-center gap-1.5"><span className={clsx("inline-flex h-5 w-5 items-center justify-center rounded font-semibold", CELL[STATUS[k].tone])}>{STATUS[k].mark}</span>{STATUS[k].label}</span>)}
             </div>
             <TableWrap>
-              <table className="w-full border-separate border-spacing-0.5 text-sm">
+              <table data-nosort="" className="w-full border-separate border-spacing-0.5 text-sm">
                 <thead><tr><th className="px-2 py-1 text-left font-medium text-muted">Môn</th>{classes.map((c) => <th key={c.class_id} className="px-2 py-1 font-medium text-muted">{c.class_name}</th>)}</tr></thead>
                 <tbody>
                   {subjects.map((s) => (

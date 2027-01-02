@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import clsx from "clsx";
 import { requireAdmissions } from "@/lib/auth";
 import { cleanSearch, pageOf, PAGE_SIZE } from "@/lib/queries";
-import { parseSort } from "@/lib/sort";
+import { parseSort, sortedPage } from "@/lib/sort";
 import { fmtDate, todayVN } from "@/lib/format";
 import { admissionPeople, admissionsPerms, gradeOptions, OPEN_STAGES, SOURCES, STAGE_LABEL, STAGE_TONE, STAGES } from "@/lib/admissions";
 import { Alert, Badge, ButtonLink, Card, EmptyState, PageHeader, Pagination, SortInputs, SortTh, TableWrap, btn } from "@/components/ui";
@@ -42,8 +42,12 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
     created: "created_at", student: "student_name", grade: "grade(grade_number)", parent: "parent_name", source: "source",
     referrer: "referrer(full_name)", owner: "owner(full_name)", stage: "stage", follow: "next_follow_up",
   }, { key: "created", dir: "desc" });
-  q = board ? q.order("created_at", { ascending: false }) : q.order(sort.column, { ascending: sort.ascending, nullsFirst: false }).order("id");
-  const { data, count, error } = board ? await q.limit(300) : await q.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  const person: Record<string, (l: any) => string | null | undefined> = {
+    student: (l) => l.student_name, parent: (l) => l.parent_name, referrer: (l) => l.referrer?.full_name, owner: (l) => l.owner?.full_name,
+  };
+  const { data, count, error } = board
+    ? await q.order("created_at", { ascending: false }).limit(300)
+    : await sortedPage<any>(q, sort, page, PAGE_SIZE, person[sort.key] && { value: person[sort.key], names: true });
   const rows = (data ?? []) as any[];
   const qs = (patch: Partial<SP>) => {
     const u = new URLSearchParams();
