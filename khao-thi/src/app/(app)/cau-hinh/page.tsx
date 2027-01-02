@@ -21,7 +21,7 @@ export default async function SettingsPage() {
           <ActionButton action={setRoom} fields={{ open: open ? "0" : "1" }} variant={open ? "secondary" : "primary"} confirm={open ? "Đóng phòng thi? Người đang làm bài sẽ không lưu tiếp được." : "Mở phòng thi cho mọi người có mã dự thi?"}>{open ? "Đóng phòng thi" : "Mở phòng thi"}</ActionButton>
         </Card>
         <Card title="Người dùng được hệ thống khảo thí">
-          <TableWrap><table className="table"><tbody>{(access ?? []).map((a: any) => (
+          <TableWrap><table className="table"><thead><tr><th>Người dùng</th><th>Quyền</th><th></th></tr></thead><tbody>{(access ?? []).map((a: any) => (
             <tr key={a.profile_id}><td><span className="font-medium">{a.profiles?.full_name}</span><span className="block text-xs text-muted">{a.profiles?.email}</span></td><td>{EXAM_ROLE_LABELS[a.role as ExamRole]}</td>
               <td className="text-right">{a.profile_id !== userId && <ActionButton action={revokeAccess} fields={{ id: a.profile_id }} variant="ghost" confirm={`Gỡ quyền của ${a.profiles?.full_name}?`}>Gỡ quyền</ActionButton>}</td></tr>))}</tbody></table></TableWrap>
           <ActionForm action={grantAccess} resetOnSuccess className="mt-4 grid gap-3 border-t border-line pt-4 sm:grid-cols-2">

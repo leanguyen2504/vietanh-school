@@ -3,7 +3,7 @@ import { requireModule } from "@/lib/auth";
 import { can, PERMS } from "@/lib/roles";
 import { pageOf, PAGE_SIZE, staffProfiles } from "@/lib/queries";
 import { fmtDate, todayVN } from "@/lib/format";
-import { parseSort } from "@/lib/sort";
+import { parseSort, sortedPage } from "@/lib/sort";
 import { TASK_STATUS } from "@/lib/labels";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { Alert, Card, EmptyState, Field, PageHeader, Pagination, SortInputs, SortTh, TableWrap, btn } from "@/components/ui";
@@ -27,7 +27,8 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   else if (sp.status) q = q.eq("status", sp.status);
   else q = q.neq("status", "done");
   const sort = parseSort(sp, { title: "title", assignee: "assignee(full_name)", assigner: "assigner(full_name)", due: "due_date", status: "status" }, { key: "due", dir: "asc" });
-  const { data, count, error } = await q.order(sort.column, { ascending: sort.ascending, nullsFirst: false }).order("id").range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  const { data, count, error } = await sortedPage<any>(q, sort, page, PAGE_SIZE,
+    sort.key === "assignee" || sort.key === "assigner" ? { value: (t) => t[sort.key]?.full_name, names: true } : undefined);
   const { data: docs } = await ctx.supabase.from("documents").select("id, title").order("created_at", { ascending: false }).limit(50);
 
   return (

@@ -3,7 +3,7 @@ import { ArrowDownRight, ArrowUpRight, Download, Scale, Wallet } from "lucide-re
 import clsx from "clsx";
 import { requireModule } from "@/lib/auth";
 import { can, PERMS, ROLE_LABELS } from "@/lib/roles";
-import { parseSort } from "@/lib/sort";
+import { parseSort, sortedPage } from "@/lib/sort";
 import { cleanSearch, pageOf, PAGE_SIZE } from "@/lib/queries";
 import { FIN_STATUS, loadEntries, periodOf, summarize } from "@/lib/finance";
 import { fmtDate, fmtDateTime, fmtMoney, fmtMoneyShort, fmtMonth, todayVN } from "@/lib/format";
@@ -45,10 +45,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
     .select(
       "id, entry_date, kind, amount, description, status, review_note, reviewed_at, created_by, created_at, finance_categories(name), school_levels(name), creator:profiles!finance_entries_created_by_fkey(full_name), reviewer:profiles!finance_entries_reviewed_by_fkey(full_name)",
       { count: "exact" },
-    )
-    .order(sort.column, { ascending: sort.ascending, nullsFirst: false })
-    .order("created_at", { ascending: false })
-    .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+    );
   if (status) list = list.eq("status", status);
   else list = list.gte("entry_date", period.from).lte("entry_date", period.to);
   if (kind) list = list.eq("kind", kind);
@@ -56,7 +53,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
 
   const [{ rows, error }, entries, pendingCount, cats, levels] = await Promise.all([
     loadEntries(ctx, period.from, period.to),
-    list,
+    sortedPage<any>(list, sort, page, PAGE_SIZE, sort.key === "creator" ? { value: (e) => e.creator?.full_name, names: true } : undefined, "created_at"),
     supabase.from("finance_entries").select("id", { count: "exact", head: true }).eq("status", "pending"),
     supabase.from("finance_categories").select("id, kind, name, is_active, sort_order").order("kind").order("sort_order").order("name"),
     supabase.from("school_levels").select("id, name").eq("is_active", true).order("sort_order"),

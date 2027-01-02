@@ -60,21 +60,21 @@ body {
   @apply border-b border-line px-3 py-2 align-top;
 }
 /* Mũi tên sắp xếp ở tiêu đề cột */
-.table th[data-sortable] {
+th[data-sortable] {
   @apply cursor-pointer select-none hover:text-ink;
 }
-.table th[data-sortable]::after,
+th[data-sortable]::after,
 .table th[data-server-sort] a::after {
   content: "↕";
   @apply ml-1 inline-block text-brand;
   opacity: 0.55;
 }
-.table th[aria-sort="ascending"]::after,
+th[data-sortable][aria-sort="ascending"]::after,
 .table th[data-server-sort][aria-sort="ascending"] a::after {
   content: "↑";
   opacity: 1;
 }
-.table th[aria-sort="descending"]::after,
+th[data-sortable][aria-sort="descending"]::after,
 .table th[data-server-sort][aria-sort="descending"] a::after {
   content: "↓";
   opacity: 1;

@@ -11,7 +11,7 @@ import {
 import { ingredientTotals, loadWeek } from "@/lib/menus-data";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { MealSheet } from "@/components/meal-sheet";
-import { Alert, Badge, Card, EmptyState, PageHeader, btn } from "@/components/ui";
+import { Alert, Badge, Card, EmptyState, PageHeader, TableWrap, btn } from "@/components/ui";
 import { copyPrevWeek, deleteDish, deleteIngredient, saveBudgets, saveDish, saveIngredient, saveWeek } from "./actions";
 import { DishForm } from "./dish-form";
 import { SupplierList } from "./supplier-list";
@@ -196,7 +196,7 @@ export default async function MenusPage({ searchParams }: { searchParams: Promis
           )}
           <datalist id="ds-nha-cung-cap">{supplierNames.map((n) => <option key={n} value={n} />)}</datalist>
           <Card title={`Nguyên liệu (${data.ingredients.length})`}>
-            <div className="overflow-x-auto">
+            <TableWrap>
               <table className="w-full min-w-[640px] text-sm">
                 <thead className="text-left text-xs text-muted">
                   <tr><th className="p-2">Tên</th><th className="p-2">Nhóm</th><th className="p-2">Đơn vị</th>{showCost && <><th className="p-2">Giá đang dùng</th><th className="p-2">Nhà cung cấp</th></>}<th className="p-2"></th></tr>
@@ -229,7 +229,7 @@ export default async function MenusPage({ searchParams }: { searchParams: Promis
                   ))}
                 </tbody>
               </table>
-            </div>
+            </TableWrap>
           </Card>
         </div>
       )}
@@ -289,14 +289,14 @@ export default async function MenusPage({ searchParams }: { searchParams: Promis
             <div className="grid gap-4 lg:grid-cols-2">
               <Card title="Nguyên liệu cần mua và chi phí">
                 {!totals.length ? <EmptyState title="Chưa có số liệu" description="Cần có món, định lượng và số suất." /> : (
-                  <table className="w-full text-sm">
+                  <TableWrap><table className="w-full text-sm">
                     <thead><tr className="text-left text-xs text-muted"><th className="p-1.5">Nguyên liệu</th><th className="p-1.5 text-right">Số lượng</th><th className="p-1.5 text-right">Thành tiền</th></tr></thead>
                     <tbody>
                       {totals.map((x) => (
                         <tr key={x.ing.id} className="border-t border-line"><td className="p-1.5">{x.ing.name}</td><td className="p-1.5 text-right">{fmtAmount(x.qty, x.ing.unit)}</td><td className="p-1.5 text-right">{x.cost == null ? <span className="text-warning">chưa có giá</span> : fmtMoney(x.cost)}</td></tr>
                       ))}
                     </tbody>
-                  </table>
+                  </table></TableWrap>
                 )}
               </Card>
               <Card title="Mức thu mỗi suất (để so với chi phí)">

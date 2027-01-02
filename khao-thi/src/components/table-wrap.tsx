@@ -1,12 +1,18 @@
 "use client";
 
 import { useCallback, useEffect, useRef } from "react";
-import { sortOrder } from "@/lib/table-sort";
+import { isNameHeader, sortOrder } from "@/lib/table-sort";
 
-const cellText = (c?: Element | null) => {
-  const input = c?.querySelector<HTMLInputElement | HTMLSelectElement>("select, input:not([type=hidden])");
-  if (input instanceof HTMLSelectElement) return input.selectedOptions[0]?.text ?? "";
-  return input ? input.value : c?.textContent ?? "";
+/** Ô mở đầu bằng ô chọn/ô nhập thì lấy giá trị đang chọn; cột họ tên chỉ lấy dòng đầu (bỏ mã, email ghi bên dưới) */
+const cellText = (c: Element | undefined, name: boolean) => {
+  if (!c) return "";
+  const walker = document.createTreeWalker(c, NodeFilter.SHOW_ELEMENT | NodeFilter.SHOW_TEXT);
+  for (let n = walker.nextNode(); n; n = walker.nextNode()) {
+    if (n instanceof HTMLSelectElement) return n.selectedOptions[0]?.text ?? "";
+    if (n instanceof HTMLInputElement && !["hidden", "checkbox", "radio"].includes(n.type)) return n.value;
+    if (n instanceof Text && n.data.trim()) return name ? n.data : c.textContent ?? "";
+  }
+  return "";
 };
 
 /**
@@ -21,7 +27,7 @@ export function TableWrap({ children }: { children: React.ReactNode }) {
     const table = ref.current?.querySelector("table");
     const head = table?.tHead?.rows[0];
     const body = table?.tBodies[0];
-    if (!head || !body || head.querySelector("[data-server-sort]")) return;
+    if (!head || !body || table.hasAttribute("data-nosort") || head.querySelector("[data-server-sort]")) return;
     const rows = Array.from(body.rows);
     const sortable = rows.length > 1 && !rows.some((r) => Array.from(r.cells).some((c) => c.colSpan > 1 || c.rowSpan > 1));
     Array.from(head.cells).forEach((th, i) => {
@@ -35,7 +41,8 @@ export function TableWrap({ children }: { children: React.ReactNode }) {
     });
     if (!sortable || !sort.current) return;
     const { col, dir } = sort.current;
-    body.append(...sortOrder(rows.map((r) => cellText(r.cells[col])), dir).map((i) => rows[i]));
+    const names = isNameHeader(head.cells[col]?.textContent ?? "");
+    body.append(...sortOrder(rows.map((r) => cellText(r.cells[col], names)), dir, names).map((i) => rows[i]));
   }, []);
 
   // Chạy sau mỗi lần dữ liệu đổi để giữ thứ tự đang chọn
