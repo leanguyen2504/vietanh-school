@@ -4,7 +4,7 @@ import type { AppRole } from "@/lib/roles";
 export const ISSUABLE_ROLES: AppRole[] = ["teacher", "head", "office", "accountant", "health", "principal", "board", "owner"];
 
 /** Gợi ý vai trò theo tổ và chức vụ. Trả về rỗng khi cần người quản trị tự chọn
- * (tạp vụ, bảo vệ...). Chủ đầu tư trong Hội đồng trường là Ban giám đốc (Khánh Linh chốt 02/01/2027); không ai khác được gợi ý quyền này. */
+ * (tạp vụ, bảo vệ...). Chủ đầu tư thuộc Hội đồng quản trị, tách với Giám đốc (Khánh Linh chốt 02/01/2027); không ai khác được gợi ý quyền này. */
 export function suggestRole(dept: string | null | undefined, position: string | null | undefined): AppRole | "" {
   const p = (position ?? "").normalize("NFC").toLowerCase();
   const d = (dept ?? "").toUpperCase();

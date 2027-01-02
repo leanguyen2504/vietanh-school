@@ -40,7 +40,7 @@ export async function submitApproval(_: ActionState, fd: FormData): Promise<Acti
       doc_type: z.string().trim().max(40).optional(),
       summary: z.string().trim().max(4000, "Nội dung tối đa 4.000 ký tự").optional(),
       link_url: linkSchema,
-      final_level: z.enum(["head", "principal", "owner"], { message: "Chọn cấp duyệt cuối cùng" }),
+      final_level: z.enum(["head", "principal", "director", "owner"], { message: "Chọn cấp duyệt cuối cùng" }),
       priority: z.enum(["normal", "high", "urgent"]).default("normal"),
       due_date: z.string().optional().transform((v) => v || null),
     })

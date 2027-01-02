@@ -92,7 +92,7 @@ export const GUIDE: GuideTopic[] = [
     keys: "to trinh ky duyet ke hoach cong van",
   },
   {
-    id: "duyet-van-ban", group: "hang-ngay", title: "Duyệt văn bản cấp dưới gửi lên", intro: "Dành cho tổ trưởng, Ban Giám hiệu, Chủ đầu tư.", href: "/approvals", need: "approvals", roles: ["head", "principal"],
+    id: "duyet-van-ban", group: "hang-ngay", title: "Duyệt văn bản cấp dưới gửi lên", intro: "Dành cho tổ trưởng, Hiệu trưởng, Giám đốc, Chủ đầu tư.", href: "/approvals", need: "approvals", roles: ["head", "principal"],
     steps: ["Mở **Trình duyệt văn bản**, thẻ **Chờ tôi duyệt**. Số màu đỏ trên menu là số văn bản đang chờ.", "Mở văn bản, bấm **Mở văn bản (đường link)** để đọc.", "Bấm **Duyệt và chuyển lên cấp trên**, hoặc **Duyệt (cấp cuối)** nếu bạn là cấp cuối.", "Cần sửa thì ghi lý do rồi bấm **Trả lại để sửa**. Không đồng ý thì bấm **Không duyệt**."],
     keys: "phe duyet tra lai ky",
   },
@@ -222,7 +222,7 @@ export const GUIDE: GuideTopic[] = [
   {
     id: "so-do", group: "quan-ly", title: "Xem sơ đồ các lớp và gửi link", intro: "Ai được vào đâu, gửi link nào cho ai.", href: "/so-do", need: "owner",
     steps: ["Mở **Sơ đồ các lớp**. Lớp trên cùng là Ban giám đốc, rồi đến Cổng nội bộ, Cổng học sinh và Trang công khai.", "Tìm đúng nhóm người cần gửi, bấm **Chép lời nhắn và link** rồi dán vào Zalo."],
-    tips: ["Cho một người vào lớp Ban giám đốc: mở **Cấu hình**, thẻ **Tài khoản & vai trò**, chọn vai trò **Ban giám đốc (Chủ đầu tư)**."],
+    tips: ["Cho một người vào lớp Ban giám đốc: mở **Cấu hình**, thẻ **Tài khoản & vai trò**, chọn vai trò **Chủ đầu tư (Hội đồng quản trị)**."],
     keys: "cay layer lop link chia se ban giam doc",
   },
   {

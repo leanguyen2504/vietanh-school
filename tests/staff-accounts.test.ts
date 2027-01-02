@@ -71,7 +71,7 @@ describe("đăng nhập bằng mã cán bộ", () => {
 });
 
 describe("gợi ý vai trò", () => {
-  it("đúng nhóm, chỉ chủ đầu tư được gợi ý Ban giám đốc, không gợi ý quản trị", () => {
+  it("đúng nhóm, chỉ nhà đầu tư được gợi ý vai trò Chủ đầu tư, không gợi ý quản trị", () => {
     expect(suggestRole("TH", "GV Tiểu học")).toBe("teacher");
     expect(suggestRole("THCS", "GV Toán - Tổ trưởng chuyên môn")).toBe("head");
     expect(suggestRole("VP", "Tổng Phụ trách kiêm Chủ nhiệm 8A1")).toBe("teacher");

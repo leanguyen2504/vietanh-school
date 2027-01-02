@@ -2,7 +2,7 @@ export type AppRole = "admin" | "owner" | "board" | "principal" | "head" | "teac
 
 export const ROLE_LABELS: Record<AppRole, string> = {
   admin: "Quản trị hệ thống",
-  owner: "Ban giám đốc (Chủ đầu tư)",
+  owner: "Chủ đầu tư (Hội đồng quản trị)",
   board: "Hội đồng trường",
   principal: "Ban Giám hiệu",
   head: "Tổ trưởng / Trưởng bộ phận",
@@ -46,7 +46,7 @@ export const MODULE_ACCESS: Record<ModuleKey, AppRole[]> = {
   assistant: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
   /** Tuyển dụng: đăng tin lên website, xem hồ sơ ứng viên (Chủ đầu tư có qua quyền BGH) */
   recruitment: ["admin", "principal", "office"],
-  /** Trình duyệt văn bản nhiều cấp: mọi cán bộ gửi; người duyệt theo cấp (Tổ trưởng → BGH → Chủ đầu tư) do database quyết định */
+  /** Trình duyệt văn bản nhiều cấp: mọi cán bộ gửi; người duyệt theo cấp (Tổ trưởng → Hiệu trưởng → Giám đốc → Chủ đầu tư) do database quyết định */
   approvals: ["admin", "board", "principal", "head", "teacher", "office", "accountant", "health"],
   /** Cổng học sinh (phần cán bộ): mở lớp đăng ký, cấp tài khoản (Văn phòng, BGH), trả lời tin nhắn (giáo viên) */
   portal: ["admin", "principal", "head", "teacher", "office"],

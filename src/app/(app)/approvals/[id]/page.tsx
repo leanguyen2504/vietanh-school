@@ -1,4 +1,3 @@
-import { isOwnerLike } from "@/lib/roles";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ExternalLink, Paperclip } from "lucide-react";
@@ -33,12 +32,8 @@ export default async function ApprovalDetail({ params, searchParams }: { params:
   const chain = a.chain as string[];
   const level = chain[a.step - 1];
   const isMine = a.submitter_id === ctx.userId;
-  // Giống hàm app.doc_can_act_level trong database (database vẫn kiểm tra lại khi bấm)
-  const canAct =
-    a.status === "pending" && !isMine &&
-    ((level === "head" && ctx.role === "head" && !!ctx.departmentId && ctx.departmentId === a.department_id) ||
-      (level === "principal" && (ctx.role === "principal" || isOwnerLike(ctx.role))) ||
-      (level === "owner" && isOwnerLike(ctx.role)));
+  // Database quyết định ai được duyệt ở cấp này và kiểm tra lại khi bấm
+  const { data: canAct } = a.status === "pending" && !isMine ? await ctx.supabase.rpc("doc_approval_can_act", { p_id: id }) : { data: false };
   const isLast = a.step === chain.length;
 
   return (
