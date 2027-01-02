@@ -2,21 +2,24 @@
 
 /* Màu đề xuất ban đầu — cần đối chiếu nhận diện thương hiệu chính thức của trường */
 :root {
-  --brand-orange: #e87524;
-  --brand-orange-dark: #c95b16;
-  --brand-orange-soft: #fff1e7;
-  --page-background: #f7f8fa;
+  --brand-orange: #c44d14;
+  --brand-orange-dark: #a03f12;
+  --brand-orange-soft: #fdf1e8;
+  --page-background: #fbf8f4;
   --surface: #ffffff;
-  --text-primary: #20242b;
-  --text-muted: #667085;
-  --border: #e6e8ec;
+  --text-primary: #262220;
+  --text-muted: #665f59;
+  --border: #ebe4dc;
   --success: #168a55;
   --warning: #c77a12;
   --danger: #c43d3d;
   --info: #2671b8;
-  --navy: #1f3a5f;
+  --navy: #223a57;
+  /* Nâu trầm: thanh menu trái, trang đăng nhập. brand-light: chữ và biểu tượng cam trên nền nâu */
+  --earth: #3f2c25;
+  --brand-orange-light: #f2a268;
   /* Biểu đồ: 2 màu đã kiểm tra phân biệt được với người mù màu (thu = cam thương hiệu, chi = xanh) */
-  --chart-income: #e87524;
+  --chart-income: #e2702a;
   --chart-expense: #2f6fb0;
 }
 
@@ -34,9 +37,16 @@
   --color-danger: var(--danger);
   --color-info: var(--info);
   --color-navy: var(--navy);
+  --color-earth: var(--earth);
+  --color-brand-light: var(--brand-orange-light);
   --color-income: var(--chart-income);
   --color-expense: var(--chart-expense);
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  /* Bo góc nhỏ, đều nhau trên toàn trang */
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
 }
 
 body {

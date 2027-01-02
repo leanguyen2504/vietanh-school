@@ -6,7 +6,7 @@ import { AlertCircle, CheckCircle2, Inbox, Info, TriangleAlert } from "lucide-re
 export function NoticeSwitch({ active, showBoard = true }: { active: "mine" | "board"; showBoard?: boolean }) {
   const item = (k: "mine" | "board", href: string, label: string) => (
     <Link href={href} aria-current={active === k ? "page" : undefined}
-      className={clsx("rounded-full px-3 py-1 text-sm font-medium", active === k ? "bg-brand text-white" : "bg-page text-muted hover:text-ink")}>{label}</Link>
+      className={clsx("rounded-md px-3 py-1 text-sm font-medium", active === k ? "bg-brand text-white" : "bg-page text-muted hover:text-ink")}>{label}</Link>
   );
   return (
     <div className="mb-3 flex gap-2">
@@ -53,7 +53,7 @@ const toneCls: Record<Tone, string> = {
 };
 
 export function Badge({ tone = "neutral", children }: { tone?: Tone; children: React.ReactNode }) {
-  return <span className={clsx("inline-flex items-center gap-1 whitespace-nowrap rounded-full border px-2 py-0.5 text-xs font-medium", toneCls[tone])}>{children}</span>;
+  return <span className={clsx("inline-flex items-center gap-1 whitespace-nowrap rounded-md border px-2 py-0.5 text-xs font-medium", toneCls[tone])}>{children}</span>;
 }
 
 export function ButtonLink({ href, children, variant = "primary", className }: { href: string; children: React.ReactNode; variant?: "primary" | "secondary"; className?: string }) {
@@ -97,13 +97,13 @@ export function Alert({ tone = "info", children }: { tone?: "info" | "success" |
 
 export function StatCard({ label, value, hint, href, icon }: { label: string; value: React.ReactNode; hint?: string; href?: string; icon?: React.ReactNode }) {
   const inner = (
-    <div className="flex h-full items-start justify-between gap-3 rounded-xl border border-line bg-surface p-4 transition hover:border-brand/40">
-      <div>
+    <div className="h-full rounded-xl border border-line bg-surface p-4 transition hover:border-brand/40">
+      <div className="flex items-start justify-between gap-2">
         <p className="text-sm text-muted">{label}</p>
-        <p className="mt-1 text-2xl font-semibold text-ink">{value}</p>
-        {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
+        {icon && <span className="shrink-0 text-brand">{icon}</span>}
       </div>
-      {icon && <div className="rounded-lg bg-brand-soft p-2 text-brand-dark">{icon}</div>}
+      <p className="mt-2 text-3xl font-semibold text-ink">{value}</p>
+      {hint && <p className="mt-1 text-xs text-muted">{hint}</p>}
     </div>
   );
   return href ? <Link href={href}>{inner}</Link> : inner;

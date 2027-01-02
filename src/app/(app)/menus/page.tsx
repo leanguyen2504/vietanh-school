@@ -135,7 +135,7 @@ export default async function MenusPage({ searchParams }: { searchParams: Promis
           <div className="flex flex-wrap gap-2 text-sm">
             {["", ...DISH_CATEGORIES.filter((c) => data.dishes.some((d) => d.category === c))].map((c) => (
               <Link key={c || "all"} href={c ? `/menus?tab=mon&cat=${encodeURIComponent(c)}` : "/menus?tab=mon"}
-                className={clsx("rounded-full px-3 py-1 font-medium", (sp.cat ?? "") === c ? "bg-brand text-white" : "bg-page text-muted hover:text-ink")}>{c || `Tất cả (${data.dishes.length})`}</Link>
+                className={clsx("rounded-md px-3 py-1 font-medium", (sp.cat ?? "") === c ? "bg-brand text-white" : "bg-page text-muted hover:text-ink")}>{c || `Tất cả (${data.dishes.length})`}</Link>
             ))}
           </div>
           {!data.dishes.length ? <Card><EmptyState title="Chưa có món ăn" description="Thêm món kèm ảnh và định lượng để lập thực đơn và tính chi phí." /></Card> : (

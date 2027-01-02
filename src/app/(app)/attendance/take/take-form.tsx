@@ -47,7 +47,7 @@ export function TakeForm({ classId, date, session, students, confirmed, readOnly
   return (
     <div className="space-y-3">
       <div className="flex flex-wrap items-center gap-2 rounded-xl border border-line bg-surface p-3 text-sm">
-        {counts.map((c) => <span key={c.v} className="rounded-full bg-page px-2 py-0.5">{c.label}: <strong>{c.n}</strong></span>)}
+        {counts.map((c) => <span key={c.v} className="rounded-md bg-page px-2 py-0.5">{c.label}: <strong>{c.n}</strong></span>)}
         {!readOnly && (
           <button type="button" className={clsx(btn("secondary"), "ml-auto")} onClick={() => setRows((r) => r.map((x) => ({ ...x, status: "present", reason: "" })))}>
             Đánh dấu tất cả có mặt

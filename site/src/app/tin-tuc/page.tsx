@@ -58,7 +58,7 @@ export default async function NewsPage({ searchParams }: Search) {
 
 function Chip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return (
-    <Link href={href} aria-current={active ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-full border px-4 text-sm sm:min-h-9 ${active ? "border-brand bg-brand text-white" : "border-line text-ink hover:border-brand hover:text-brand-dark"}`}>
+    <Link href={href} aria-current={active ? "page" : undefined} className={`inline-flex min-h-11 items-center rounded-md border px-4 text-sm sm:min-h-9 ${active ? "border-brand bg-brand text-white" : "border-line text-ink hover:border-brand hover:text-brand-dark"}`}>
       {children}
     </Link>
   );

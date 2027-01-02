@@ -82,7 +82,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
           <Link
             key={p.key}
             href={`?period=${p.key}`}
-            className={clsx("rounded-full border px-3 py-1 text-sm", period.key === p.key ? "border-brand bg-brand-soft font-medium text-brand-dark" : "border-line bg-surface text-muted hover:text-ink")}
+            className={clsx("rounded-md border px-3 py-1 text-sm", period.key === p.key ? "border-brand bg-brand-soft font-medium text-brand-dark" : "border-line bg-surface text-muted hover:text-ink")}
           >
             {p.label}
           </Link>

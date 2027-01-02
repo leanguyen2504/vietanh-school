@@ -175,7 +175,7 @@ function AnswerView({ a, onAsk, groups }: { a: Answer; onAsk: (q: string) => voi
       {a.notUnderstood && (
         <div className="flex flex-wrap gap-1.5">
           {groups.flatMap((g) => g.questions.slice(0, 1)).map((q) => (
-            <button key={q} type="button" onClick={() => onAsk(q)} className="rounded-full border border-line bg-white px-3 py-1 text-xs hover:border-brand hover:bg-brand-soft">
+            <button key={q} type="button" onClick={() => onAsk(q)} className="rounded-md border border-line bg-white px-3 py-1 text-xs hover:border-brand hover:bg-brand-soft">
               {q}
             </button>
           ))}

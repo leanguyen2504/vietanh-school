@@ -101,7 +101,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         <div className="border-b border-line" />
         {cols.map((d) => (
           <Link key={d} href={q({ view: "day", d })} className={clsx("border-b border-l border-line p-2 text-center text-sm font-semibold hover:bg-page", d === today && "text-brand-dark")}>
-            <span className={clsx(d === today && "rounded-full bg-brand px-2 text-white")}>{DOW_SHORT[dowOf(d)]} {d.slice(8, 10)}/{d.slice(5, 7)}</span>
+            <span className={clsx(d === today && "rounded-md bg-brand px-2 text-white")}>{DOW_SHORT[dowOf(d)]} {d.slice(8, 10)}/{d.slice(5, 7)}</span>
           </Link>
         ))}
         <div className="relative" style={{ height: (END_H - START_H) * HOUR_PX }}>
@@ -169,7 +169,7 @@ export default async function EventsPage({ searchParams }: { searchParams: Promi
         </div>
         {KINDS.map((k) => (
           <Link key={k.key} href={toggleKind(k.key)} aria-pressed={!hidden.has(k.key)}
-            className={clsx("inline-flex items-center gap-1.5 rounded-full border px-2.5 py-1 text-xs", hidden.has(k.key) ? "border-line text-muted line-through" : "border-line bg-white text-ink")}>
+            className={clsx("inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1 text-xs", hidden.has(k.key) ? "border-line text-muted line-through" : "border-line bg-white text-ink")}>
             <span className={clsx("h-2.5 w-2.5 rounded-full", k.dot, hidden.has(k.key) && "opacity-30")} />{k.label}
           </Link>
         ))}

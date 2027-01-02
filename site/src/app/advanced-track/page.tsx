@@ -68,7 +68,7 @@ export default async function AdvancedTrackPage() {
       <section className="bg-brand-soft">
         <div className="container-x grid items-center gap-10 py-12 sm:py-16 lg:grid-cols-[1.1fr_1fr]">
           <div>
-            <p className="inline-block rounded-full border border-brand/30 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-dark">
+            <p className="inline-block rounded-md border border-brand/30 bg-white px-3 py-1 text-xs font-semibold uppercase tracking-wider text-brand-dark">
               Năm học 2026–2027 · Hệ Nâng cao
             </p>
             <h1 className="mt-4 text-3xl font-bold leading-tight text-navy sm:text-5xl sm:leading-tight">
@@ -122,11 +122,11 @@ export default async function AdvancedTrackPage() {
               <div key={p.grade} className="rounded-2xl border-t-4 border-brand-bright bg-white p-6 shadow-sm">
                 <div className="flex items-center justify-between gap-2">
                   <span className="text-xs font-semibold uppercase tracking-wider text-muted">{p.grade}</span>
-                  <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-dark">{p.tag}</span>
+                  <span className="rounded-md bg-brand-soft px-2.5 py-0.5 text-xs font-semibold text-brand-dark">{p.tag}</span>
                 </div>
                 <p className="mt-4 text-xs uppercase text-muted">CEFR</p>
                 <p className="text-2xl font-bold text-navy">{p.cefr}</p>
-                <p className="mt-2 text-sm"><span className="rounded-full bg-navy px-2.5 py-0.5 text-xs font-semibold text-white">{p.cert}</span> <span className="text-muted">Cambridge YLE</span></p>
+                <p className="mt-2 text-sm"><span className="rounded-md bg-navy px-2.5 py-0.5 text-xs font-semibold text-white">{p.cert}</span> <span className="text-muted">Cambridge YLE</span></p>
                 <hr className="my-4 border-line" />
                 <p className="text-xs uppercase text-muted">Giáo trình</p>
                 <p className="font-medium">{p.book}</p>
@@ -203,7 +203,7 @@ export default async function AdvancedTrackPage() {
               <div key={s.n} className="rounded-2xl bg-white p-6 shadow-sm">
                 <div className="flex items-center justify-between">
                   <span className="grid h-12 w-12 place-items-center rounded-full bg-navy text-sm font-bold text-white">{s.n}</span>
-                  <span className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-semibold uppercase text-brand-dark">{s.tag}</span>
+                  <span className="rounded-md bg-brand-soft px-2.5 py-0.5 text-xs font-semibold uppercase text-brand-dark">{s.tag}</span>
                 </div>
                 <h3 className="mt-5 text-lg font-bold text-navy">{s.title}</h3>
                 <p className="text-sm font-semibold text-brand-dark">{s.sub}</p>
@@ -232,7 +232,7 @@ export default async function AdvancedTrackPage() {
               {PACE.map((r, i) => (
                 <tr key={r[0]} className={i % 2 ? "bg-brand-soft/50" : "bg-white"}>
                   <td className="px-5 py-3 font-semibold">{r[0]}</td>
-                  <td className="px-5 py-3"><span className="whitespace-nowrap rounded-full bg-page px-2 py-0.5 text-xs font-semibold">{r[1]}</span></td>
+                  <td className="px-5 py-3"><span className="whitespace-nowrap rounded-md bg-page px-2 py-0.5 text-xs font-semibold">{r[1]}</span></td>
                   <td className="px-5 py-3">{r[2]}</td>
                   <td className="px-5 py-3">{r[3]}</td>
                   <td className="px-5 py-3 font-semibold">{r[4]}</td>
@@ -286,7 +286,7 @@ export default async function AdvancedTrackPage() {
       {/* Liên hệ */}
       <section className="bg-navy text-white">
         <div className="container-x section-y text-center">
-          <p className="inline-block rounded-full border border-white/20 px-3 py-1 text-xs uppercase tracking-wider text-white/70">Năm học 2026–2027 · Tuyển sinh hệ Nâng cao</p>
+          <p className="inline-block rounded-md border border-white/20 px-3 py-1 text-xs uppercase tracking-wider text-white/70">Năm học 2026–2027 · Tuyển sinh hệ Nâng cao</p>
           <h2 className="mt-4 text-3xl font-bold leading-tight sm:text-5xl sm:leading-tight">Để mỗi năm học là một <span className="text-brand-light">bước tiến.</span></h2>
           <p className="mx-auto mt-4 max-w-xl text-white/80">Tìm hiểu lộ trình phù hợp với lớp học và mục tiêu của con. Đội ngũ học thuật của trường sẽ tư vấn chi tiết về đầu vào, thời lượng và mục tiêu đầu ra.</p>
           <div className="mt-8 flex flex-wrap justify-center gap-3">
@@ -312,7 +312,7 @@ function LevelCard({ dark, n, title, sub, tag, steps }: { dark: boolean; n: stri
           <p className="text-2xl font-bold">{title}</p>
           <p className={`text-xs uppercase tracking-wider ${dark ? "text-white/80" : "text-muted"}`}>{sub}</p>
         </div>
-        <span className={`rounded-full px-3 py-1 text-xs font-semibold uppercase ${dark ? "bg-white/10" : "bg-white text-navy"}`}>{tag}</span>
+        <span className={`rounded-md px-3 py-1 text-xs font-semibold uppercase ${dark ? "bg-white/10" : "bg-white text-navy"}`}>{tag}</span>
       </div>
       <div className="mt-5 grid grid-cols-3 gap-3">
         {steps.map(([a, b]) => (

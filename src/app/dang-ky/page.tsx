@@ -30,7 +30,7 @@ export default async function RegisterPage({ searchParams }: { searchParams: Pro
           <SchoolLogo size={80} />
           <h1 className="mt-3 text-2xl font-semibold text-ink">Đăng ký tuyển sinh</h1>
           <p className="mt-1 text-muted">Trường Tiểu học & THCS Việt-Anh · Hải Phòng</p>
-          {referrer && <p className="mt-3 rounded-full bg-brand-soft px-3 py-1 text-sm text-brand-dark">Giới thiệu bởi thầy/cô {referrer}</p>}
+          {referrer && <p className="mt-3 rounded-md bg-brand-soft px-3 py-1 text-sm text-brand-dark">Giới thiệu bởi thầy/cô {referrer}</p>}
         </div>
 
         {!!o.programs.length && (

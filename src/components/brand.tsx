@@ -18,13 +18,13 @@ export function SchoolLogo({ size = 40, className }: { size?: number; className?
   );
 }
 
-export function SchoolMark({ size = "md" }: { size?: "md" | "lg" }) {
+export function SchoolMark({ size = "md", onDark = false }: { size?: "md" | "lg"; onDark?: boolean }) {
   return (
     <div className="flex items-center gap-2.5">
-      <SchoolLogo size={size === "lg" ? 52 : 40} />
+      <SchoolLogo size={size === "lg" ? 52 : 40} className={onDark ? "bg-white" : undefined} />
       <div className="leading-tight text-left">
-        <p className={clsx("font-semibold text-ink", size === "lg" ? "text-base" : "text-sm")}>Trường TH & THCS Việt-Anh</p>
-        <p className="text-xs text-muted">Hải Phòng</p>
+        <p className={clsx("font-semibold", onDark ? "text-white" : "text-ink", size === "lg" ? "text-base" : "text-sm")}>Trường TH & THCS Việt-Anh</p>
+        <p className={clsx("text-xs", onDark ? "text-white/70" : "text-muted")}>Hải Phòng</p>
       </div>
     </div>
   );
