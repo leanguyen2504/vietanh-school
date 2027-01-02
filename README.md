@@ -33,6 +33,7 @@ supabase/seed         Dữ liệu demo + script xóa demo
 | `NEXT_PUBLIC_SUPABASE_URL` | Có | Project Settings → API |
 | `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Có | Publishable key (`sb_publishable_…`) hoặc anon key |
 | `NEXT_PUBLIC_SITE_URL` | Nên có | URL website, dùng cho liên kết đặt lại mật khẩu / lời mời |
+| `NEXT_PUBLIC_PORTAL_URL` | Không | Địa chỉ trong link giới thiệu, link đăng ký. Mặc định `https://quantri.vietanhhp.edu.vn` |
 | `SUPABASE_SERVICE_ROLE_KEY` | Không | Chỉ để gửi lời mời tài khoản từ trang Cấu hình. Chỉ đặt ở server, không commit |
 
 4. Trong Supabase → Authentication → URL Configuration: đặt **Site URL** và thêm `https://<domain>/auth/callback` vào Redirect URLs.

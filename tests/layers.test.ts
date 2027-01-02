@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { existsSync, readFileSync } from "node:fs";
 import { layers, parentSystem, shareText } from "../src/lib/layers";
+import { PORTAL_SITE, PUBLIC_SITE, referralLink } from "../src/lib/admissions";
 import { canSee, type AppRole } from "../src/lib/roles";
 import { loginEmail } from "../src/lib/student-login";
 
@@ -10,6 +11,11 @@ describe("các lớp của Việt Anh Portal", () => {
     expect(list.map((l) => l.level)).toEqual([1, 2, 3, 4]);
     for (const k of list.flatMap((l) => l.links).filter((k) => k.href.startsWith("/")))
       expect(existsSync(`src/app/(app)${k.href.split("?")[0]}/page.tsx`) || existsSync(`src/app${k.href}/page.tsx`), k.href).toBe(true);
+  });
+  it("link gửi cho người ngoài dùng tên miền trường, không dùng địa chỉ vercel", () => {
+    expect(referralLink("abc123")).toBe("https://quantri.vietanhhp.edu.vn/dang-ky?ref=abc123");
+    const urls = [referralLink(), PUBLIC_SITE, ...layers(PORTAL_SITE).flatMap((l) => [l.url, shareText(l) ?? "", ...l.links.map((k) => k.href)])];
+    expect(urls.filter((u) => u.includes("vercel.app"))).toEqual([]);
   });
   it("lớp Ban giám đốc không có lời nhắn để gửi ra ngoài", () => expect(shareText(list[0])).toBeNull());
   it("chưa có hệ thống lớp trên thì không có link, link lạ bị bỏ", () => {
