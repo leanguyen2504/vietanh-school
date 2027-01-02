@@ -3,11 +3,13 @@ import { Download, Plus, Upload } from "lucide-react";
 import { requireModule } from "@/lib/auth";
 import { can, PERMS } from "@/lib/roles";
 import { classesForYear, cleanSearch, pageOf, PAGE_SIZE } from "@/lib/queries";
+import { parseSort } from "@/lib/sort";
+import { sortOrder } from "@/lib/table-sort";
 import { fmtDate } from "@/lib/format";
 import { STUDENT_STATUS } from "@/lib/labels";
-import { Alert, Badge, ButtonLink, Card, EmptyState, PageHeader, Pagination, TableWrap, btn } from "@/components/ui";
+import { Alert, Badge, ButtonLink, Card, EmptyState, PageHeader, Pagination, SortInputs, SortTh, TableWrap, btn } from "@/components/ui";
 
-type SP = { q?: string; class?: string; grade?: string; status?: string; page?: string; sort?: string };
+type SP = { q?: string; class?: string; grade?: string; status?: string; page?: string; sort?: string; dir?: string };
 
 export default async function StudentsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -29,8 +31,17 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
   if (sp.grade) query = query.eq("enrollments.classes.grade_id", sp.grade);
   if (sp.status) query = query.eq("status", sp.status);
   else query = query.eq("enrollments.status", "active");
-  const sort = sp.sort === "code" ? "code" : "full_name";
-  const { data, count, error } = await query.order(sort).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  const sort = parseSort(sp, { name: "full_name", code: "code", birth: "date_of_birth", class: "", status: "status" }, { key: "name", dir: "asc" });
+  const from = (page - 1) * PAGE_SIZE;
+  const byClass = sort.key === "class";
+  // Lớp nằm ở bảng ghi danh (nhiều dòng) nên database không xếp trực tiếp được: lấy cả danh sách đã lọc (tối đa 1000) rồi xếp ở máy chủ
+  const { data: rows, count, error } = await (byClass
+    ? query.order("full_name").order("id").range(0, 999)
+    : query.order(sort.column, { ascending: sort.ascending, nullsFirst: false }).order("id").range(from, from + PAGE_SIZE - 1));
+  const className = (s: any) => String(s.enrollments?.[0]?.classes?.name ?? "");
+  const data = byClass && rows
+    ? sortOrder(rows.map(className), sort.dir).map((i) => rows[i]).slice(from, from + PAGE_SIZE)
+    : rows;
 
   const exportQs = new URLSearchParams(Object.entries({ q, class: sp.class, grade: sp.grade, status: sp.status }).filter(([, v]) => v) as [string, string][]).toString();
 
@@ -55,6 +66,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
       />
       <Card>
         <form className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-6" role="search">
+          <SortInputs sort={sort} />
           <input name="q" defaultValue={q} placeholder="Tìm theo họ tên hoặc mã học sinh" className="input lg:col-span-2" aria-label="Tìm kiếm" />
           <select name="grade" defaultValue={sp.grade ?? ""} className="input" aria-label="Khối">
             <option value="">Tất cả khối</option>
@@ -68,13 +80,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
             <option value="">Đang ghi danh</option>
             {Object.entries(STUDENT_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
-          <div className="flex gap-2">
-            <select name="sort" defaultValue={sp.sort ?? ""} className="input" aria-label="Sắp xếp">
-              <option value="">Theo tên</option>
-              <option value="code">Theo mã</option>
-            </select>
-            <button className={btn("primary")}>Lọc</button>
-          </div>
+          <button className={btn("primary")}>Lọc</button>
         </form>
 
         {error ? (
@@ -86,7 +92,7 @@ export default async function StudentsPage({ searchParams }: { searchParams: Pro
             <TableWrap>
               <table className="table hidden md:table">
                 <thead>
-                  <tr><th>Mã HS</th><th>Họ tên</th><th>Ngày sinh</th><th>Lớp</th><th>Trạng thái</th></tr>
+                  <tr><SortTh k="code" sort={sort} params={sp as any}>Mã HS</SortTh><SortTh k="name" sort={sort} params={sp as any}>Họ tên</SortTh><SortTh k="birth" sort={sort} params={sp as any}>Ngày sinh</SortTh><SortTh k="class" sort={sort} params={sp as any}>Lớp</SortTh><SortTh k="status" sort={sort} params={sp as any}>Trạng thái</SortTh></tr>
                 </thead>
                 <tbody>
                   {data.map((s: any) => (

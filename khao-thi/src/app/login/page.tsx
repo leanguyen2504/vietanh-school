@@ -18,6 +18,7 @@ export default function LoginPage() {
         </ActionForm>
       </section>
       <p className="text-center text-sm">Có phiếu dự thi? <Link href="/thi" className="link">Vào phòng thi</Link></p>
+      <p className="text-center text-sm"><Link href="/bao-loi" className="link">Báo lỗi / Đề xuất</Link></p>
     </main>
   );
 }

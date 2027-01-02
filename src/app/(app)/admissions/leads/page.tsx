@@ -3,12 +3,13 @@ import { redirect } from "next/navigation";
 import clsx from "clsx";
 import { requireAdmissions } from "@/lib/auth";
 import { cleanSearch, pageOf, PAGE_SIZE } from "@/lib/queries";
+import { parseSort } from "@/lib/sort";
 import { fmtDate, todayVN } from "@/lib/format";
 import { admissionPeople, admissionsPerms, gradeOptions, OPEN_STAGES, SOURCES, STAGE_LABEL, STAGE_TONE, STAGES } from "@/lib/admissions";
-import { Alert, Badge, ButtonLink, Card, EmptyState, PageHeader, Pagination, TableWrap, btn } from "@/components/ui";
+import { Alert, Badge, ButtonLink, Card, EmptyState, PageHeader, Pagination, SortInputs, SortTh, TableWrap, btn } from "@/components/ui";
 import { AdmissionsTabs } from "../tabs";
 
-type SP = { stage?: string; source?: string; owner?: string; grade?: string; q?: string; view?: string; page?: string };
+type SP = { stage?: string; source?: string; owner?: string; grade?: string; q?: string; view?: string; page?: string; sort?: string; dir?: string };
 
 export default async function LeadsPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -23,7 +24,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
 
   let q = ctx.supabase
     .from("admission_leads")
-    .select("id, student_name, parent_name, parent_phone, stage, source, grade_id, next_follow_up, last_contact_at, created_at, owner:owner_id(full_name), referrer:referrer_staff_id(full_name), referrer_name", { count: "exact" });
+    .select("id, student_name, parent_name, parent_phone, stage, source, grade_id, grade:grade_id(grade_number), next_follow_up, last_contact_at, created_at, owner:owner_id(full_name), referrer:referrer_staff_id(full_name), referrer_name", { count: "exact" });
   if (ctx.year) q = q.or(`academic_year_id.eq.${ctx.year.id},academic_year_id.is.null`);
   const stage = sp.stage && (sp.stage === "all" || STAGE_LABEL[sp.stage]) ? sp.stage : "";
   if (!board) {
@@ -37,7 +38,11 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
   else if (sp.owner && /^[0-9a-f-]{36}$/.test(sp.owner)) q = q.eq("owner_id", sp.owner);
   const term = cleanSearch(sp.q);
   if (term) q = q.or(`student_name.ilike.%${term}%,parent_name.ilike.%${term}%,parent_phone.ilike.%${term}%`);
-  q = q.order("created_at", { ascending: false });
+  const sort = parseSort(sp, {
+    created: "created_at", student: "student_name", grade: "grade(grade_number)", parent: "parent_name", source: "source",
+    referrer: "referrer(full_name)", owner: "owner(full_name)", stage: "stage", follow: "next_follow_up",
+  }, { key: "created", dir: "desc" });
+  q = board ? q.order("created_at", { ascending: false }) : q.order(sort.column, { ascending: sort.ascending, nullsFirst: false }).order("id");
   const { data, count, error } = board ? await q.limit(300) : await q.range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   const rows = (data ?? []) as any[];
   const qs = (patch: Partial<SP>) => {
@@ -57,6 +62,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
       <Card>
         <form className="mb-4 grid gap-2 sm:grid-cols-3 lg:grid-cols-6">
           <input type="hidden" name="view" value={sp.view ?? ""} />
+          <SortInputs sort={sort} />
           <input name="q" defaultValue={sp.q ?? ""} placeholder="Tên học sinh, phụ huynh, SĐT" className="input lg:col-span-2" aria-label="Tìm" />
           {!board && (
             <select name="stage" defaultValue={stage} className="input" aria-label="Bước">
@@ -121,7 +127,7 @@ export default async function LeadsPage({ searchParams }: { searchParams: Promis
           <>
             <TableWrap>
               <table className="table">
-                <thead><tr><th>Học sinh</th><th>Khối</th><th>Phụ huynh</th><th>Nguồn</th><th>Người giới thiệu</th><th>Phụ trách</th><th>Bước</th><th>Hẹn gọi lại</th></tr></thead>
+                <thead><tr><SortTh k="student" sort={sort} params={sp as any}>Học sinh</SortTh><SortTh k="grade" sort={sort} params={sp as any}>Khối</SortTh><SortTh k="parent" sort={sort} params={sp as any}>Phụ huynh</SortTh><SortTh k="source" sort={sort} params={sp as any}>Nguồn</SortTh><SortTh k="referrer" sort={sort} params={sp as any}>Người giới thiệu</SortTh><SortTh k="owner" sort={sort} params={sp as any}>Phụ trách</SortTh><SortTh k="stage" sort={sort} params={sp as any}>Bước</SortTh><SortTh k="follow" sort={sort} params={sp as any}>Hẹn gọi lại</SortTh></tr></thead>
                 <tbody>
                   {rows.map((r) => (
                     <tr key={r.id} className="hover:bg-page">
