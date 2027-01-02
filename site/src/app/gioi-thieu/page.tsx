@@ -27,7 +27,7 @@ export default async function AboutPage() {
       <div className="container-x grid gap-8 py-8 lg:grid-cols-[220px_1fr] lg:gap-10 lg:py-16">
         <nav aria-label="Mục trong trang">
           <ul className="flex flex-wrap gap-2 text-sm lg:sticky lg:top-28 lg:block lg:space-y-1">
-            {SECTIONS.map((s) => <li key={s.key}><a href={`#${s.key}`} className="flex min-h-11 items-center rounded-full border border-line px-4 hover:bg-brand-soft lg:rounded-lg lg:border-0 lg:px-3">{s.title}</a></li>)}
+            {SECTIONS.map((s) => <li key={s.key}><a href={`#${s.key}`} className="flex min-h-11 items-center rounded-md border border-line px-4 hover:bg-brand-soft lg:rounded-lg lg:border-0 lg:px-3">{s.title}</a></li>)}
           </ul>
         </nav>
         <div className="min-w-0 space-y-12">

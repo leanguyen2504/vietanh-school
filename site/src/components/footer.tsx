@@ -9,7 +9,7 @@ export function Footer({ c, hasNotices }: { c: SiteContent; hasNotices: boolean 
     { title: "Phụ huynh", links: [["/tuyen-sinh", "Tuyển sinh"], ["/advanced-track", "Hệ Nâng cao – Cambridge"], ["/tuyen-sinh#dang-ky", "Đăng ký tư vấn"], ["/thuc-don", "Thực đơn bán trú"], ["/huong-dan", "Hướng dẫn sử dụng"], ...(hasNotices ? [["/tin-tuc?muc=thong-bao", "Thông báo"]] : [])] },
   ];
   return (
-    <footer className="bg-navy text-white/85">
+    <footer className="bg-earth text-white/85">
       <div className="container-x grid grid-cols-2 gap-8 py-10 lg:grid-cols-[1.5fr_1fr_1fr_1.3fr]">
         <div className="col-span-2 lg:col-span-1">
           <p className="text-lg font-bold text-white">{c.school_name}</p>
@@ -19,12 +19,12 @@ export function Footer({ c, hasNotices }: { c: SiteContent; hasNotices: boolean 
         </div>
         {groups.map((g) => (
           <div key={g.title}>
-            <p className="font-semibold text-white">{g.title}</p>
+            <p className="font-semibold text-brand-light">{g.title}</p>
             <ul className="mt-2 text-sm">{g.links.map(([href, label]) => <li key={href}><Link href={href} className={a}>{label}</Link></li>)}</ul>
           </div>
         ))}
         <div className="col-span-2 lg:col-span-1">
-          <p className="font-semibold text-white">Kết nối</p>
+          <p className="font-semibold text-brand-light">Kết nối</p>
           <ul className="mt-2 text-sm">
             {c.facebook && <li><a href={c.facebook} target="_blank" rel="noreferrer" className={a}>Fanpage Facebook của trường</a></li>}
             <li>

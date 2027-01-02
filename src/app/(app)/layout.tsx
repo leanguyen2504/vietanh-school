@@ -78,7 +78,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <div className="flex flex-1 flex-wrap items-center gap-2">
             {ctx.years.length > 0 && <YearSelect years={ctx.years} current={ctx.year?.id} action={chooseYear} />}
             {readOnly && <Badge tone="warning">Năm học chỉ đọc</Badge>}
-            <form action="/search" method="get" role="search" className="relative order-last w-full sm:order-none sm:ml-2 sm:w-72 lg:w-80">
+            <form action="/search" method="get" role="search" className="relative order-last w-full sm:order-none sm:w-auto sm:min-w-48 sm:max-w-80 sm:flex-1">
               <label htmlFor="global-search" className="sr-only">Tìm kiếm</label>
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted" aria-hidden />
               <input

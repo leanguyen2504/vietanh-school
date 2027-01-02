@@ -2,19 +2,21 @@
 
 /* Màu cam đủ đậm để chữ đọc rõ (tương phản tối thiểu 4,5). Cần đối chiếu nhận diện chính thức của trường.
    - brand: nền nút, nhãn có chữ trắng; brand-dark: chữ cam trên nền sáng, nút khi rê chuột
-   - brand-light: chữ cam trên nền navy; brand-bright: cam tươi, chỉ dùng cho hoạ tiết không có chữ */
+   - brand-light: chữ cam trên nền navy; brand-bright: cam tươi, chỉ dùng cho hoạ tiết không có chữ
+   - earth: mảng nâu trầm (thanh trên cùng, chân trang); page, line: nền kem và viền ấm */
 :root {
-  --brand: #c2520c;
-  --brand-dark: #a3420b;
-  --brand-light: #f59a56;
-  --brand-bright: #e87524;
-  --brand-soft: #fff1e7;
-  --navy: #1f3a5f;
-  --page: #f7f8fa;
-  --ink: #20242b;
-  --muted: #5f6b7a;
-  --line: #e6e8ec;
-  --field: #858f9e;
+  --brand: #c44d14;
+  --brand-dark: #a03f12;
+  --brand-light: #f2a268;
+  --brand-bright: #e2702a;
+  --brand-soft: #fdf1e8;
+  --navy: #223a57;
+  --earth: #3f2c25;
+  --page: #fbf8f4;
+  --ink: #262220;
+  --muted: #665f59;
+  --line: #ebe4dc;
+  --field: #91877e;
 }
 
 @theme inline {
@@ -24,12 +26,18 @@
   --color-brand-bright: var(--brand-bright);
   --color-brand-soft: var(--brand-soft);
   --color-navy: var(--navy);
+  --color-earth: var(--earth);
   --color-page: var(--page);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
   --color-line: var(--line);
   --color-field: var(--field);
   --font-sans: var(--font-be-vietnam), ui-sans-serif, system-ui, sans-serif;
+  /* Bo góc nhỏ, đều nhau trên toàn trang */
+  --radius-md: 4px;
+  --radius-lg: 6px;
+  --radius-xl: 8px;
+  --radius-2xl: 8px;
 }
 
 body {
@@ -47,7 +55,7 @@ body {
     @apply py-12 lg:py-16;
   }
   .btn {
-    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold transition;
+    @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition;
   }
   .btn-primary {
     @apply bg-brand text-white hover:bg-brand-dark;

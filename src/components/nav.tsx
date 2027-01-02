@@ -37,10 +37,10 @@ export function Sidebar({ groups, meId }: { groups: NavGroup[]; meId: string }) 
         aria-current={active ? "page" : undefined}
         className={clsx(
           "flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition",
-          active ? "bg-brand-soft text-brand-dark" : "text-muted hover:bg-page hover:text-ink",
+          active ? "bg-white/12 text-white" : "text-white/80 hover:bg-white/8 hover:text-white",
         )}
       >
-        <Icon className={clsx("h-4 w-4", active && "text-brand")} aria-hidden />
+        <Icon className={clsx("h-4 w-4", active && "text-brand-light")} aria-hidden />
         {it.label}
         {!!it.count && (
           <span className="ml-auto rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white" aria-label={`${it.count} đang chờ`}>
@@ -53,9 +53,9 @@ export function Sidebar({ groups, meId }: { groups: NavGroup[]; meId: string }) 
   const list = (
     <nav className="flex flex-col gap-3 p-3" aria-label="Điều hướng chính">
       {groups.filter((g) => g.items.length).map((g, i) => (
-        <div key={g.title ?? i} className={clsx(g.highlight && "rounded-xl border border-brand/30 bg-brand-soft/50 p-1.5")}>
+        <div key={g.title ?? i} className={clsx(g.highlight && "rounded-xl border border-white/15 bg-white/5 p-1.5")}>
           {g.title && (
-            <p className={clsx("px-3 pb-1 pt-1 text-[11px] font-semibold uppercase tracking-wide", g.highlight ? "text-brand-dark" : "text-muted")}>{g.title}</p>
+            <p className={clsx("px-3 pb-1 pt-1 text-xs font-semibold", g.highlight ? "text-brand-light" : "text-white/70")}>{g.title}</p>
           )}
           <div className="flex flex-col gap-0.5">{g.items.map(link)}</div>
         </div>
@@ -67,18 +67,18 @@ export function Sidebar({ groups, meId }: { groups: NavGroup[]; meId: string }) 
       <button className="rounded-lg p-2 text-ink hover:bg-page lg:hidden" onClick={() => setOpen(true)} aria-label="Mở menu">
         <Menu className="h-5 w-5" />
       </button>
-      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col border-r border-line bg-surface lg:flex">
-        <div className="border-b border-line px-4 py-3"><SchoolMark /></div>
+      <aside className="fixed inset-y-0 left-0 z-30 hidden w-60 flex-col bg-earth lg:flex">
+        <div className="border-b border-white/10 px-4 py-3"><SchoolMark onDark /></div>
         <div className="flex-1 overflow-y-auto">{list}</div>
         <OnlineBadge online={online} />
       </aside>
       {open && (
         <div className="fixed inset-0 z-40 lg:hidden">
           <div className="absolute inset-0 bg-black/30" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col bg-surface shadow-xl">
-            <div className="flex items-center justify-between border-b border-line px-4 py-3">
-              <SchoolMark />
-              <button onClick={() => setOpen(false)} aria-label="Đóng menu" className="rounded p-1 hover:bg-page"><X className="h-5 w-5" /></button>
+          <aside className="absolute inset-y-0 left-0 flex w-64 flex-col bg-earth shadow-xl">
+            <div className="flex items-center justify-between border-b border-white/10 px-4 py-3">
+              <SchoolMark onDark />
+              <button onClick={() => setOpen(false)} aria-label="Đóng menu" className="rounded p-1 text-white hover:bg-white/10"><X className="h-5 w-5" /></button>
             </div>
             <div className="flex-1 overflow-y-auto">{list}</div>
             <OnlineBadge online={online} />

@@ -33,7 +33,7 @@ export function PeoplePicker({ people, name, defaultSelected }: { people: Person
       {[...selected].map((id) => <input key={id} type="hidden" name={name} value={id} />)}
       <div className="flex flex-wrap items-center gap-1.5 p-2">
         {[...selected].map((id) => (
-          <span key={id} className="inline-flex items-center gap-1 rounded-full bg-brand-soft px-2 py-0.5 text-xs text-brand-dark">
+          <span key={id} className="inline-flex items-center gap-1 rounded-md bg-brand-soft px-2 py-0.5 text-xs text-brand-dark">
             {byId.get(id)?.name ?? "?"}
             <button type="button" aria-label="Bỏ chọn" onClick={() => toggle(id, false)}><X className="h-3 w-3" /></button>
           </span>

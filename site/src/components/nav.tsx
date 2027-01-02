@@ -5,7 +5,8 @@ import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { isActive, type NavItem } from "@/lib/nav";
 
-const item = "whitespace-nowrap rounded-full px-2.5 py-2 text-sm font-medium hover:bg-brand-soft hover:text-brand-dark xl:px-3";
+const item = "whitespace-nowrap border-b-2 px-2.5 py-2 text-sm font-medium hover:text-brand-dark xl:px-3";
+const deskTone = (on: boolean) => (on ? "border-brand text-brand-dark" : "border-transparent text-ink");
 const tone = (on: boolean) => (on ? "bg-brand-soft text-brand-dark" : "text-ink");
 
 export function DesktopNav({ nav }: { nav: NavItem[] }) {
@@ -21,7 +22,7 @@ export function DesktopNav({ nav }: { nav: NavItem[] }) {
         const current = pathname === n.href ? "page" : undefined;
         return n.children ? (
           <div key={n.href} className="group relative">
-            <Link href={n.href} aria-current={current} className={`flex items-center gap-1 group-focus-within:bg-brand-soft ${item} ${tone(on)}`}>
+            <Link href={n.href} aria-current={current} className={`flex items-center gap-1 ${item} ${deskTone(on)}`}>
               {n.label}<span aria-hidden className="text-[10px] opacity-60">▾</span>
             </Link>
             <div className="invisible absolute left-0 top-full z-40 pt-2 opacity-0 transition group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100">
@@ -33,7 +34,7 @@ export function DesktopNav({ nav }: { nav: NavItem[] }) {
             </div>
           </div>
         ) : (
-          <Link key={n.href} href={n.href} aria-current={current} className={`${item} ${tone(on)}`}>{n.label}</Link>
+          <Link key={n.href} href={n.href} aria-current={current} className={`${item} ${deskTone(on)}`}>{n.label}</Link>
         );
       })}
       <Link href="/tuyen-sinh#dang-ky" className="btn btn-primary ml-2 whitespace-nowrap">Đăng ký tư vấn</Link>

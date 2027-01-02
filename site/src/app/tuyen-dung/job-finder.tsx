@@ -142,7 +142,7 @@ export function JobFinder({ jobs, phone, email }: { jobs: JobSummary[]; phone?: 
               <h2 className="mt-1 text-lg font-semibold text-navy group-hover:text-brand-dark">{j.title}</h2>
               <div className="mt-2 flex flex-wrap gap-1.5">
                 {[j.subject, j.employment_type, j.work_mode].filter(Boolean).map((t) => (
-                  <span key={t} className="rounded-full bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-navy">{t}</span>
+                  <span key={t} className="rounded-md bg-brand-soft px-2.5 py-0.5 text-xs font-medium text-navy">{t}</span>
                 ))}
               </div>
               <dl className="mt-3 grid grid-cols-[6.5rem_1fr] gap-x-4 gap-y-1 text-sm text-muted">

@@ -201,7 +201,7 @@ export function Conversation({ roomId, meId, isGroup, names, initial, pinned, ca
       >
         {hasMore && (
           <div className="mb-3 text-center">
-            <button type="button" onClick={loadOlder} disabled={loadingOld} className="rounded-full border border-line bg-white px-3 py-1 text-xs text-muted hover:text-ink">
+            <button type="button" onClick={loadOlder} disabled={loadingOld} className="rounded-md border border-line bg-white px-3 py-1 text-xs text-muted hover:text-ink">
               {loadingOld ? "Đang tải…" : "Xem tin cũ hơn"}
             </button>
           </div>

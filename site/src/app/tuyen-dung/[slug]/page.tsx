@@ -43,7 +43,7 @@ export default async function JobPage({ params }: { params: Promise<{ slug: stri
       <article>
         <nav className="text-sm text-muted"><Link href="/tuyen-dung" className="hover:text-brand-dark">Tuyển dụng</Link></nav>
         <h1 className="mt-3 text-3xl font-bold leading-tight text-navy sm:text-4xl">{j.title}</h1>
-        {!j.is_open && <p className="mt-3 inline-block rounded-full bg-page px-3 py-1 text-sm text-muted">Đã hết hạn nhận hồ sơ</p>}
+        {!j.is_open && <p className="mt-3 inline-block rounded-md bg-page px-3 py-1 text-sm text-muted">Đã hết hạn nhận hồ sơ</p>}
         {j.is_open && <a href="#ung-tuyen" className="btn btn-primary mt-5 lg:hidden">Ứng tuyển ngay</a>}
         <dl className="mt-6 grid gap-3 rounded-2xl bg-brand-soft p-5 sm:grid-cols-2">
           {facts.map(([k, v]) => <div key={k}><dt className="text-xs font-semibold uppercase text-muted">{k}</dt><dd className="font-medium text-ink">{v}</dd></div>)}

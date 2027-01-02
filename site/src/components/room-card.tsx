@@ -14,7 +14,7 @@ export function RoomCard({ room }: { room: Room }) {
       {n > 1 ? (
         <button type="button" onClick={() => setI((i + 1) % n)} className="relative block w-full">
           {img}
-          <span className="absolute bottom-2 right-2 rounded-full bg-navy/85 px-2.5 py-1 text-xs font-medium text-white">{i + 1}/{n} ›<span className="sr-only"> xem ảnh tiếp theo</span></span>
+          <span className="absolute bottom-2 right-2 rounded-md bg-navy/85 px-2.5 py-1 text-xs font-medium text-white">{i + 1}/{n} ›<span className="sr-only"> xem ảnh tiếp theo</span></span>
         </button>
       ) : img}
       <figcaption className="px-3 py-2.5 text-sm font-medium text-navy">{room.title}</figcaption>

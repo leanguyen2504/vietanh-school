@@ -110,7 +110,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                   <nav className="flex flex-wrap gap-2 text-sm" aria-label="Chọn tuần">
                     {menu.weeks.slice(0, 6).map((w) => (
                       <Link key={w} href={`/thuc-don?tuan=${w}`} aria-current={w === week ? "page" : undefined}
-                        className={`inline-flex min-h-11 items-center rounded-full px-4 font-medium sm:min-h-9 ${w === week ? "bg-brand text-white" : "bg-brand-soft text-navy hover:text-brand-dark hover:ring-1 hover:ring-brand"}`}>
+                        className={`inline-flex min-h-11 items-center rounded-md px-4 font-medium sm:min-h-9 ${w === week ? "bg-brand text-white" : "bg-brand-soft text-navy hover:text-brand-dark hover:ring-1 hover:ring-brand"}`}>
                         Tuần {fmtDay(w).slice(0, 5)}
                       </Link>
                     ))}
@@ -124,7 +124,7 @@ export default async function MenuPage({ searchParams }: { searchParams: Promise
                     <div key={d.key} className={`rounded-2xl border p-5 ${isToday ? "border-brand ring-1 ring-brand" : "border-line"}`}>
                       <p className="font-semibold text-navy">
                         {d.label} <span className="text-sm font-normal text-muted">{fmtDay(d.date).slice(0, 5)}</span>
-                        {isToday && <span className="ml-2 rounded-full bg-brand px-2 py-0.5 text-xs font-semibold text-white">Hôm nay</span>}
+                        {isToday && <span className="ml-2 rounded-md bg-brand px-2 py-0.5 text-xs font-semibold text-white">Hôm nay</span>}
                       </p>
                       <div className="mt-2 space-y-2">
                         {d.groups.map((g, gi) => (

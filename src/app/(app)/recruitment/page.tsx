@@ -107,7 +107,7 @@ export default async function RecruitmentPage({ searchParams }: { searchParams: 
             <span className="font-medium text-muted">Năm học:</span>
             {[["", `Tất cả (${jobs?.length ?? 0})`], ...yearNames.map((y) => [y, `${y} (${jobCountByYear.get(y) ?? 0})`]), ...(jobCountByYear.get("none") ? [["none", `Chưa gắn năm (${jobCountByYear.get("none")})`]] : [])].map(([k, label]) => (
               <Link key={k || "all"} href={k ? `/recruitment?y=${k}` : "/recruitment"} aria-current={yf === k ? "page" : undefined}
-                className={clsx("rounded-full px-3 py-1 font-medium", yf === k ? "bg-brand text-white" : "bg-page text-muted hover:text-ink")}>{label}</Link>
+                className={clsx("rounded-md px-3 py-1 font-medium", yf === k ? "bg-brand text-white" : "bg-page text-muted hover:text-ink")}>{label}</Link>
             ))}
           </div>
           <Card title="Đăng tin mới">

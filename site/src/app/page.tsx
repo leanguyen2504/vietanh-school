@@ -27,37 +27,43 @@ export default async function Home() {
 
   return (
     <>
-      <section className="relative isolate overflow-hidden bg-navy text-white">
-        {c.hero_image && <img {...responsive(c.hero_image)} sizes="100vw" alt="" fetchPriority="high" className="absolute inset-0 -z-10 h-full w-full object-cover opacity-45 lg:opacity-60" />}
-        <div className="absolute inset-0 -z-10 bg-gradient-to-r from-navy/90 via-navy/75 to-navy/55 lg:via-navy/60 lg:to-transparent" />
-        <div className="container-x py-16 sm:py-28">
-          <p className="text-sm font-semibold uppercase tracking-wider text-brand-soft">Tiểu học · Trung học cơ sở · Hải Phòng</p>
-          <h1 className="mt-3 max-w-2xl text-3xl font-bold leading-tight sm:text-5xl sm:leading-tight">{c.hero_title}</h1>
-          {c.hero_subtitle && <p className="mt-4 max-w-xl text-lg text-white/90">{c.hero_subtitle}</p>}
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href="/tuyen-sinh#dang-ky" className="btn btn-primary">Đăng ký tư vấn tuyển sinh</Link>
-            <Link href="/gioi-thieu" className="btn btn-outline">Tìm hiểu về trường</Link>
+      {/* Mảng chữ navy bên trái, ảnh rõ màu bên phải; điện thoại thì ảnh nằm dưới chữ */}
+      <section className="bg-navy text-white lg:grid lg:min-h-[520px] lg:grid-cols-[minmax(0,1fr)_54%]">
+        <div className="flex items-center px-4 py-12 sm:px-6 lg:py-16 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] lg:pr-12">
+          <div>
+            <p className="text-sm font-semibold text-brand-light">Tiểu học · Trung học cơ sở · Hải Phòng</p>
+            <h1 className="mt-3 text-3xl font-bold leading-tight sm:text-4xl sm:leading-tight xl:text-5xl xl:leading-tight">{c.hero_title}</h1>
+            {c.hero_subtitle && <p className="mt-4 max-w-xl text-lg text-white/90">{c.hero_subtitle}</p>}
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href="/tuyen-sinh#dang-ky" className="btn btn-primary">Đăng ký tư vấn tuyển sinh</Link>
+              <Link href="/gioi-thieu" className="btn btn-outline">Tìm hiểu về trường</Link>
+            </div>
           </div>
         </div>
+        {c.hero_image && (
+          <div className="relative aspect-[3/2] lg:aspect-auto">
+            <img {...responsive(c.hero_image)} sizes="(min-width: 1024px) 54vw, 100vw" alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
+          </div>
+        )}
       </section>
 
-      <section className="border-t border-white/15 bg-navy text-white">
+      <section className="border-b border-line bg-brand-soft">
         <div className="container-x">
           <Link href="/tuyen-sinh" className="group flex flex-wrap items-center gap-x-4 gap-y-2 py-4">
-            <span className="rounded-full bg-brand px-2.5 py-0.5 text-xs font-bold uppercase tracking-wide text-white">Tuyển sinh</span>
-            <span className="min-w-0 basis-full text-base text-white/90 sm:text-sm lg:flex-1 lg:basis-0">{c.admissions_banner || "Nhà trường đang nhận đăng ký tư vấn tuyển sinh năm học mới"}</span>
-            <span className="text-sm font-semibold text-brand-soft group-hover:underline">Xem thông tin tuyển sinh ›</span>
+            <span className="rounded-md bg-brand px-2.5 py-0.5 text-sm font-semibold text-white">Tuyển sinh</span>
+            <span className="min-w-0 basis-full text-base text-ink sm:text-sm lg:flex-1 lg:basis-0">{c.admissions_banner || "Nhà trường đang nhận đăng ký tư vấn tuyển sinh năm học mới"}</span>
+            <span className="text-sm font-semibold text-brand-dark group-hover:underline">Xem thông tin tuyển sinh ›</span>
           </Link>
         </div>
       </section>
 
       {!!reasons.length && (
-        <section className="bg-brand-soft">
+        <section className="bg-page">
           <div className="container-x section-y">
             <h2 className="section-title mb-6">Vì sao chọn Trường Việt-Anh?</h2>
-            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            <ul className="grid gap-x-8 gap-y-7 sm:grid-cols-2 lg:grid-cols-4">
               {reasons.map((r) => (
-                <li key={r.name} className="rounded-2xl border-t-4 border-brand-bright bg-white p-5 shadow-sm">
+                <li key={r.name} className="border-t-2 border-brand pt-4">
                   <h3 className="font-semibold text-navy">{r.name}</h3>
                   <p className="mt-2 leading-relaxed text-muted sm:text-sm">{r.text}</p>
                 </li>
@@ -115,19 +121,6 @@ export default async function Home() {
         </section>
       )}
 
-      <section className="bg-gradient-to-br from-brand to-brand-dark text-white">
-        <div className="container-x flex flex-col gap-6 py-10 lg:flex-row lg:items-center lg:justify-between lg:py-12">
-          <div>
-            <h2 className="text-2xl font-bold leading-tight sm:text-3xl">Đăng ký tư vấn tuyển sinh</h2>
-            <p className="mt-2 max-w-2xl">Quý phụ huynh để lại thông tin, nhà trường sẽ liên hệ tư vấn trong thời gian sớm nhất.</p>
-          </div>
-          <div className="flex shrink-0 flex-wrap gap-3">
-            <Link href="/tuyen-sinh#dang-ky" className="btn bg-white text-brand-dark hover:bg-brand-soft">Đăng ký tư vấn</Link>
-            {c.phone && <a href={telHref(c.phone)} className="btn btn-outline">Gọi {c.phone}</a>}
-          </div>
-        </div>
-      </section>
-
       {hiring && (
         <section className="container-x section-y">
           <SectionHead
@@ -137,9 +130,9 @@ export default async function Home() {
             cta="Xem tất cả vị trí"
           />
           {jobs.length ? (
-            <div className="grid gap-5 md:grid-cols-3">
+            <div className="grid gap-x-8 border-t border-line md:grid-cols-3">
               {jobs.slice(0, 3).map((j) => (
-                <Link key={j.slug} href={`/tuyen-dung/${j.slug}`} className="group rounded-2xl border border-line p-5 transition hover:border-brand hover:shadow-md">
+                <Link key={j.slug} href={`/tuyen-dung/${j.slug}`} className="group border-b border-line py-5">
                   <h3 className="font-semibold text-navy group-hover:text-brand-dark">{j.title}</h3>
                   <p className="mt-2 text-sm text-muted">
                     {[j.quantity ? `${j.quantity} người` : null, j.employment_type, j.deadline ? `Hạn nộp ${fmtDay(j.deadline)}` : null].filter(Boolean).join(" · ")}
@@ -152,6 +145,19 @@ export default async function Home() {
           )}
         </section>
       )}
+
+      <section className="bg-brand-dark text-white">
+        <div className="container-x flex flex-col gap-6 py-10 lg:flex-row lg:items-center lg:justify-between lg:py-12">
+          <div>
+            <h2 className="text-2xl font-bold leading-tight sm:text-3xl">Đăng ký tư vấn tuyển sinh</h2>
+            <p className="mt-2 max-w-2xl">Quý phụ huynh để lại thông tin, nhà trường sẽ liên hệ tư vấn trong thời gian sớm nhất.</p>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-3">
+            <Link href="/tuyen-sinh#dang-ky" className="btn bg-white text-brand-dark hover:bg-brand-soft">Đăng ký tư vấn</Link>
+            {c.phone && <a href={telHref(c.phone)} className="btn btn-outline">Gọi {c.phone}</a>}
+          </div>
+        </div>
+      </section>
     </>
   );
 }
