@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Campus3D } from "@/components/campus-3d";
 import { PostCard } from "@/components/post-card";
 import { responsive } from "@/lib/image";
 import { bulletsOf, splitRooms } from "@/lib/sections";
@@ -27,7 +28,7 @@ export default async function Home() {
 
   return (
     <>
-      {/* Mảng chữ navy bên trái, ảnh rõ màu bên phải; điện thoại thì ảnh nằm dưới chữ */}
+      {/* Mảng chữ navy bên trái, mô hình 3D khuôn viên bên phải; điện thoại thì mô hình nằm dưới chữ */}
       <section className="bg-navy text-white lg:grid lg:min-h-[520px] lg:grid-cols-[minmax(0,1fr)_54%]">
         <div className="flex items-center px-4 py-12 sm:px-6 lg:py-16 lg:pl-[max(1.5rem,calc((100vw-72rem)/2+1.5rem))] lg:pr-12">
           <div>
@@ -40,11 +41,7 @@ export default async function Home() {
             </div>
           </div>
         </div>
-        {c.hero_image && (
-          <div className="relative aspect-[3/2] lg:aspect-auto">
-            <img {...responsive(c.hero_image)} sizes="(min-width: 1024px) 54vw, 100vw" alt="" fetchPriority="high" className="absolute inset-0 h-full w-full object-cover" />
-          </div>
-        )}
+        <Campus3D />
       </section>
 
       <section className="border-b border-line bg-brand-soft">
