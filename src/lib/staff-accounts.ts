@@ -1,0 +1,20 @@
+import type { AppRole } from "@/lib/roles";
+
+/** Vai trò cấp được khi tạo tài khoản. Không có Quản trị hệ thống. */
+export const ISSUABLE_ROLES: AppRole[] = ["teacher", "head", "office", "accountant", "health", "principal", "board", "owner"];
+
+/** Gợi ý vai trò theo tổ và chức vụ. Trả về rỗng khi cần người quản trị tự chọn
+ * (Hội đồng trường, tạp vụ, bảo vệ...). Không bao giờ tự gợi ý Ban giám đốc. */
+export function suggestRole(dept: string | null | undefined, position: string | null | undefined): AppRole | "" {
+  const p = (position ?? "").normalize("NFC").toLowerCase();
+  const d = (dept ?? "").toUpperCase();
+  if (d === "BGH") return "principal";
+  if (p.includes("tổ trưởng")) return "head";
+  if (p.includes("kế toán")) return "accountant";
+  if (/^gv(\s|$)/.test(p) || p.includes("giáo viên") || p.includes("chủ nhiệm")) return "teacher";
+  if (p.includes("bếp") || p.includes("y tế")) return "health";
+  if (d === "VP") return "office";
+  return "";
+}
+
+export type IssuedAccount = { staff_id: string; name?: string; code?: string; login?: string; password?: string; reset?: boolean; error?: string };

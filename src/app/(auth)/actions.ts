@@ -5,13 +5,13 @@ import { headers } from "next/headers";
 import { z } from "zod";
 import { createClient } from "@/lib/supabase/server";
 import type { ActionState } from "@/lib/auth";
-import { loginEmail } from "@/lib/student-login";
+import { isInternalAddress, loginEmail } from "@/lib/student-login";
 
 export async function signIn(_: ActionState, fd: FormData): Promise<ActionState> {
   const parsed = z.object({ email: z.string().email(), password: z.string().min(1) }).safeParse({
     email: loginEmail(String(fd.get("email") ?? "")), password: fd.get("password"),
   });
-  if (!parsed.success) return { error: "Vui lòng nhập email (hoặc mã học sinh) và mật khẩu." };
+  if (!parsed.success) return { error: "Vui lòng nhập email (hoặc mã cán bộ, mã học sinh) và mật khẩu." };
   const supabase = await createClient();
   const { error } = await supabase.auth.signInWithPassword(parsed.data);
   if (error) return { error: "Tên đăng nhập hoặc mật khẩu không đúng." };
@@ -27,6 +27,7 @@ async function siteUrl() {
 export async function forgotPassword(_: ActionState, fd: FormData): Promise<ActionState> {
   const email = z.string().email().safeParse(fd.get("email"));
   if (!email.success) return { error: "Email không hợp lệ." };
+  if (isInternalAddress(email.data)) return { error: "Tài khoản đăng nhập bằng mã không có hộp thư. Hãy nhờ quản trị hệ thống cấp lại mật khẩu." };
   const supabase = await createClient();
   await supabase.auth.resetPasswordForEmail(email.data, { redirectTo: `${await siteUrl()}/auth/callback?next=/auth/reset` });
   // Luôn trả cùng một thông điệp để không lộ email nào có tài khoản
