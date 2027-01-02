@@ -243,7 +243,7 @@ export const GUIDE: GuideTopic[] = [
       "Bật thêm mục cho một người: thẻ **Thẻ menu theo bộ phận**.",
       "Năm học mới: thẻ **Năm học & cấp học**, tạo bản nháp, sao chép lớp, kiểm tra rồi mới bấm **Kích hoạt**.",
     ],
-    tips: ["Kích hoạt năm học mới thì năm cũ chuyển sang chỉ đọc.", "**Nhật ký hệ thống** cho biết ai đã sửa gì."],
+    tips: ["Kích hoạt năm học mới thì năm cũ chuyển sang chỉ đọc.", "**Nhật ký hệ thống** cho biết ai đã sửa gì.", "**Báo lỗi / Đề xuất** gom phản hồi gửi từ trang đăng nhập."],
     keys: "phan quyen vai tro moi nguoi nam hoc khoa",
   },
 ];

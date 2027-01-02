@@ -95,10 +95,6 @@ export function StatCard({ label, value, hint, href, icon }: { label: string; va
   return href ? <Link href={href}>{inner}</Link> : inner;
 }
 
-/** Bảng có cuộn ngang rõ ràng trên điện thoại */
-export function TableWrap({ children }: { children: React.ReactNode }) {
-  return <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:thin]">{children}</div>;
-}
 
 export function Field({ label, children, hint, className }: { label: string; children: React.ReactNode; hint?: string; className?: string }) {
   return (
@@ -109,3 +105,5 @@ export function Field({ label, children, hint, className }: { label: string; chi
     </label>
   );
 }
+
+export { TableWrap } from "./table-wrap";

@@ -81,10 +81,18 @@ describe("Bảo mật web khảo thí", () => {
     for (const [f, s] of src) { expect(s, f).not.toMatch(/SERVICE_ROLE/); expect(s, f).not.toMatch(/\.user_metadata/); }
   });
   it("mọi server action đều kiểm tra quyền", () => {
-    for (const [f, s] of src.filter(([f]) => f.endsWith("actions.ts") && !f.includes("(auth)"))) {
+    for (const [f, s] of src.filter(([f]) => f.endsWith("actions.ts") && !f.includes("(auth)") && !f.includes("bao-loi"))) {
       const fns = s.split(/export async function /).slice(1);
       expect(fns.length, f).toBeGreaterThan(0);
       for (const b of fns) expect(b, `${f}: ${b.slice(0, 40)}`).toMatch(/await guard\(|await getCtx\(/);
+    }
+  });
+  it("form báo lỗi công khai chỉ gọi hàm submit_feedback (đã giới hạn ở database)", () => {
+    for (const f of ["khao-thi/src/app/bao-loi/actions.ts", "src/app/bao-loi/actions.ts"]) {
+      const s = readFileSync(f, "utf8");
+      expect(s.match(/export async function /g), f).toHaveLength(1);
+      expect(s.match(/\.rpc\("(\w+)"/g), f).toEqual(['.rpc("submit_feedback"']);
+      expect(s, f).not.toMatch(/\.from\(/);
     }
   });
   it("migration có rollback, phòng thi mặc định đóng", () => {

@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** /thi = phòng thi: vào bằng mã dự thi, không cần tài khoản. Mọi trang khác phải đăng nhập (quyền thật kiểm tra ở getCtx + RLS). */
-const PUBLIC_PATHS = ["/login", "/thi"];
+const PUBLIC_PATHS = ["/login", "/thi", "/bao-loi"];
 
 export async function middleware(request: NextRequest) {
   let response = NextResponse.next({ request });

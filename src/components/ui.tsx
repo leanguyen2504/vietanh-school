@@ -1,5 +1,6 @@
 import Link from "next/link";
 import clsx from "clsx";
+import type { Sort } from "@/lib/sort";
 import { AlertCircle, CheckCircle2, Inbox, Info, TriangleAlert } from "lucide-react";
 
 /** Chuyển giữa "Thông báo của tôi" (chuông trên thanh đầu trang) và "Bảng tin nhà trường" */
@@ -131,10 +132,6 @@ export function Pagination({ page, pageSize, total, params }: { page: number; pa
   );
 }
 
-/** Bảng có cuộn ngang rõ ràng trên điện thoại */
-export function TableWrap({ children }: { children: React.ReactNode }) {
-  return <div className="-mx-4 overflow-x-auto px-4 [scrollbar-width:thin]">{children}</div>;
-}
 
 export function Field({ label, children, hint, className }: { label: string; children: React.ReactNode; hint?: string; className?: string }) {
   return (
@@ -148,4 +145,31 @@ export function Field({ label, children, hint, className }: { label: string; chi
 
 export function DenyNotice() {
   return <Alert tone="warning">Bạn không có quyền truy cập chức năng đó. Liên hệ quản trị viên nếu cần cấp quyền.</Alert>;
+}
+
+export { TableWrap } from "./table-wrap";
+
+/** Tiêu đề cột của bảng có phân trang: bấm để máy chủ xếp A→Z / Z→A trên toàn bộ danh sách */
+export function SortTh({ k, sort, params, children, className }: { k: string; sort: Sort; params: Record<string, string | undefined>; children: React.ReactNode; className?: string }) {
+  const active = sort.key === k;
+  const next = active && sort.dir === "asc" ? "desc" : "asc";
+  const sp = new URLSearchParams();
+  Object.entries(params).forEach(([p, v]) => v && p !== "page" && sp.set(p, v));
+  sp.set("sort", k);
+  sp.set("dir", next);
+  return (
+    <th data-server-sort="" aria-sort={active ? (sort.dir === "asc" ? "ascending" : "descending") : "none"} className={className}>
+      <Link href={"?" + sp.toString()} scroll={false} className="hover:text-ink" title={next === "asc" ? "Xếp A→Z" : "Xếp Z→A"}>{children}</Link>
+    </th>
+  );
+}
+
+/** Giữ cách sắp xếp khi bấm Lọc */
+export function SortInputs({ sort }: { sort: Sort }) {
+  return (
+    <>
+      <input type="hidden" name="sort" value={sort.key} />
+      <input type="hidden" name="dir" value={sort.dir} />
+    </>
+  );
 }
