@@ -2,7 +2,8 @@ import { getCtx } from "@/lib/auth";
 import { ROLE_LABELS } from "@/lib/roles";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { Card, Field, PageHeader } from "@/components/ui";
-import { updatePassword } from "@/app/(auth)/actions";
+import { addEmail, updatePassword } from "@/app/(auth)/actions";
+import { usesStaffCode } from "@/lib/student-login";
 import { CopyButton } from "@/components/copy-button";
 import { fmtCount, referralLink, TEAM_ROLE } from "@/lib/admissions";
 
@@ -23,7 +24,7 @@ export default async function AccountPage() {
         <Card title="Thông tin">
           <dl className="space-y-2 text-sm">
             <div><dt className="text-muted">Họ tên</dt><dd>{ctx.fullName}</dd></div>
-            <div><dt className="text-muted">Email</dt><dd>{ctx.email}</dd></div>
+            <div><dt className="text-muted">{usesStaffCode(ctx.email) ? "Tên đăng nhập" : "Email"}</dt><dd>{usesStaffCode(ctx.email) ? ctx.email!.split("@")[0] : ctx.email}</dd></div>
             <div><dt className="text-muted">Vai trò</dt><dd>{ROLE_LABELS[ctx.role]}</dd></div>
             <div><dt className="text-muted">Tổ / bộ phận</dt><dd>{ctx.departmentName ?? "—"}</dd></div>
             <div><dt className="text-muted">Năm học đang chọn</dt><dd>{ctx.year?.name ?? "—"}</dd></div>
@@ -44,6 +45,15 @@ export default async function AccountPage() {
                 ? <>Năm học này: <b>{mine.leads_total}</b> hồ sơ bạn giới thiệu / phụ trách, <b>{fmtCount(mine.credit)}</b> học sinh nhập học được ghi công ({fmtCount(mine.confirmed)} đã được duyệt).</>
                 : "Chưa có hồ sơ nào do bạn giới thiệu."}
             </p>
+          </Card>
+        )}
+        {usesStaffCode(ctx.email) && (
+          <Card title="Đăng nhập bằng email của bạn">
+            <ActionForm action={addEmail} className="space-y-3">
+              <Field label="Email" hint="Sau khi đổi, bạn đăng nhập bằng email thay cho mã và tự lấy lại được mật khẩu khi quên."><input type="email" name="email" required maxLength={200} autoComplete="email" className="input" /></Field>
+              <Field label="Nhập lại email"><input type="email" name="email2" required maxLength={200} autoComplete="off" className="input" /></Field>
+              <SubmitButton>Dùng email này</SubmitButton>
+            </ActionForm>
           </Card>
         )}
         <Card title="Đổi mật khẩu">

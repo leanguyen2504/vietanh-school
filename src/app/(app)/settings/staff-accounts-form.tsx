@@ -41,7 +41,7 @@ export function StaffAccountsForm({ rows }: { rows: Row[] }) {
       {results.length > 0 && <Slips results={results} />}
 
       <Card title={`Chưa có tài khoản (${todo.length})`}>
-        <p className="mb-3 text-sm text-muted">Không cần email. Mỗi người đăng nhập bằng mã cán bộ và một mật khẩu tạm, lần đầu vào phải đổi mật khẩu. Kiểm tra vai trò trước khi cấp, vì vai trò quyết định người đó xem được gì.</p>
+        <p className="mb-3 text-sm text-muted">Không cần email. Mỗi người đăng nhập bằng mã cán bộ và một mật khẩu tạm, lần đầu vào phải đổi mật khẩu và có thể đổi sang email của mình. Kiểm tra vai trò trước khi cấp, vì vai trò quyết định người đó xem được gì.</p>
         {todo.length === 0 ? <p className="text-sm">Mọi người đang làm việc đều đã có tài khoản.</p> : (
           <form action={action}>
             {chosen.map((r) => (
@@ -129,7 +129,7 @@ function Slips({ results }: { results: IssuedAccount[] }) {
                   <p>Trang đăng nhập: {host}</p>
                   <p>Tên đăng nhập: <b className="font-mono">{r.login}</b></p>
                   <p>Mật khẩu tạm: <b className="font-mono">{r.password}</b></p>
-                  <p className="mt-1 text-xs text-muted">Lần đầu đăng nhập, hệ thống sẽ yêu cầu đổi mật khẩu. Không đưa phiếu này cho người khác.</p>
+                  <p className="mt-1 text-xs text-muted">Lần đầu đăng nhập, hệ thống sẽ yêu cầu đổi mật khẩu và mời bạn nhập email của mình. Không đưa phiếu này cho người khác.</p>
                 </li>
               ))}
             </ul>
