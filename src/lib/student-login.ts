@@ -18,6 +18,9 @@ export const staffLogin = (code: string) => {
 /** Địa chỉ do hệ thống tự ghép, không có hộp thư nào nhận */
 export const isInternalAddress = (email: string) => [STUDENT_EMAIL_DOMAIN, STAFF_EMAIL_DOMAIN].some((d) => email.trim().toLowerCase().endsWith(`@${d}`));
 
+/** Cán bộ đang đăng nhập bằng mã, chưa gắn email của mình */
+export const usesStaffCode = (email: string | null | undefined) => !!email?.toLowerCase().endsWith(`@${STAFF_EMAIL_DOMAIN}`);
+
 /** Ô đăng nhập: có @ thì là email, dạng NV-004 là mã cán bộ, còn lại là mã học sinh */
 export const loginEmail = (input: string) => {
   if (input.includes("@")) return input.trim();
