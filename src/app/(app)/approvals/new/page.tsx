@@ -11,7 +11,7 @@ export default async function NewApprovalPage() {
   const ctx = await requireModule("approvals");
   const { data: levelsRaw, error } = await ctx.supabase.rpc("doc_approval_levels");
   const levels = (Array.isArray(levelsRaw) ? levelsRaw : []) as string[];
-  // Mặc định trình tới Ban Giám hiệu; BGH thì trình Chủ đầu tư
+  // Mặc định trình tới Hiệu trưởng; từ Hiệu trưởng trở lên thì trình cấp cao nhất
   const defaultFinal = levels.includes("principal") ? "principal" : levels[levels.length - 1];
 
   return (

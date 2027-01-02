@@ -37,7 +37,7 @@ export default async function ApprovalsPage({ searchParams }: { searchParams: Pr
     <>
       <PageHeader
         title="Trình duyệt văn bản"
-        description="Cán bộ trình văn bản lên cấp trên: Tổ trưởng / Trưởng bộ phận → Ban Giám hiệu → Chủ đầu tư. Mỗi cấp duyệt xong sẽ tự chuyển lên cấp tiếp theo cho đến cấp cuối cùng."
+        description="Cán bộ trình văn bản lên cấp trên: Tổ trưởng / Trưởng bộ phận → Hiệu trưởng → Giám đốc → Chủ đầu tư. Mỗi cấp duyệt xong sẽ tự chuyển lên cấp tiếp theo cho đến cấp cuối cùng."
       />
       <ApprovalTabs current={tab} inbox={inbox.length} showInbox={isApprover} showAll={seesAll} />
       {notInstalled ? (

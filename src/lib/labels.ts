@@ -18,5 +18,5 @@ export const DOC_ACCESS: Record<string, string> = { all_staff: "Toàn bộ cán 
 export const GENDER: Record<string, string> = { male: "Nam", female: "Nữ", other: "Khác" };
 export const DOC_TYPES = ["Công văn", "Quyết định", "Kế hoạch", "Báo cáo", "Biểu mẫu", "Chuyên môn", "Khác"];
 export const APPROVAL_STATUS: Record<string, string> = { pending: "Đang chờ duyệt", approved: "Đã duyệt", returned: "Bị trả lại để sửa", rejected: "Không duyệt", withdrawn: "Đã rút lại" };
-export const APPROVAL_LEVEL: Record<string, string> = { head: "Tổ trưởng / Trưởng bộ phận", principal: "Ban Giám hiệu", owner: "Chủ đầu tư" };
+export const APPROVAL_LEVEL: Record<string, string> = { head: "Tổ trưởng / Trưởng bộ phận", principal: "Hiệu trưởng", director: "Giám đốc", owner: "Chủ đầu tư" };
 export const APPROVAL_ACTION: Record<string, string> = { submit: "Gửi trình duyệt", approve: "Duyệt", return: "Trả lại để sửa", reject: "Không duyệt", withdraw: "Rút lại", resubmit: "Sửa và gửi lại" };
