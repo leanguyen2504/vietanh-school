@@ -16,7 +16,7 @@ describe("thao tác tin nhắn", () => {
   it("gộp cảm xúc", () => expect(groupReactions({ a: "👍", b: "❤️", c: "❤️" })).toEqual([["❤️", 2], ["👍", 1]]));
   it("đã xem không tính mình", () => expect(seenBy(msg(), { a: "2027-01-02T12:00:00Z", b: "2027-01-02T11:55:00Z", c: "2027-01-02T11:00:00Z" }, "a")).toEqual(["b"]));
   it("cảm xúc khớp database", () => {
-    const sql = readFileSync("supabase/migrations/0035_chat_full.sql", "utf8");
+    const sql = readFileSync("supabase/migrations/0036_chat_full.sql", "utf8");
     for (const e of REACTIONS) expect(sql).toContain(`'${e}'`);
   });
 });

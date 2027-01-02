@@ -27,7 +27,7 @@ export default async function ChatRoomPage({ params }: { params: Promise<{ id: s
     ctx.supabase.rpc("chat_my_rooms"),
   ]);
   if (!room) notFound();
-  // Chưa chạy 0035: vẫn hiện tin bình thường, chỉ ẩn các chức năng mới
+  // Chưa chạy 0036: vẫn hiện tin bình thường, chỉ ẩn các chức năng mới
   const full = !latestRes.error;
   const msgs = full ? latestRes.data : (await latest(MSG_COLS_BASE)).data;
   const mine = ((mineRooms ?? []) as RoomRow[]).find((r) => r.room_id === id);

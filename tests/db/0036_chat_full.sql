@@ -1,4 +1,4 @@
--- Kiểm thử 0035: thu hồi, sửa, xóa phía tôi, cảm xúc, trả lời, giải tán nhóm, quyền quản trị nhóm. Dữ liệu giả, hoàn tác khi xong.
+-- Kiểm thử 0036: thu hồi, sửa, xóa phía tôi, cảm xúc, trả lời, giải tán nhóm, quyền quản trị nhóm. Dữ liệu giả, hoàn tác khi xong.
 \set ON_ERROR_STOP 1
 \set QUIET 1
 \pset tuples_only on
@@ -6,19 +6,19 @@ begin;
 grant usage on schema public, app, storage to anon, authenticated;
 grant select, insert, delete on storage.objects to authenticated;
 grant select on public.documents, public.announcements, public.doc_approvals, public.chat_members, public.chat_rooms to authenticated;
-insert into auth.users(id, email) select ('00000000-0000-0000-0000-00000000350' || i)::uuid, 'd' || i || '@test.invalid' from generate_series(1, 4) i;
+insert into auth.users(id, email) select ('00000000-0000-0000-0000-00000000360' || i)::uuid, 'd' || i || '@test.invalid' from generate_series(1, 4) i;
 -- 1 người tạo nhóm, 2 quản trị nhóm, 3 thành viên, 4 quản trị hệ thống ở ngoài nhóm
-update public.profiles set is_active = true, role = 'teacher', full_name = 'Người ' || right(id::text, 1) where id::text like '00000000-0000-0000-0000-00000000350%';
-update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-000000003504';
-create function pg_temp.su(i int) returns void language sql as $$ select set_config('request.uid', '00000000-0000-0000-0000-00000000350' || i, true) $$;
+update public.profiles set is_active = true, role = 'teacher', full_name = 'Người ' || right(id::text, 1) where id::text like '00000000-0000-0000-0000-00000000360%';
+update public.profiles set role = 'admin' where id = '00000000-0000-0000-0000-000000003604';
+create function pg_temp.su(i int) returns void language sql as $$ select set_config('request.uid', '00000000-0000-0000-0000-00000000360' || i, true) $$;
 create function pg_temp.ok(n text, c boolean) returns void language plpgsql as $$ begin if c is not true then raise exception 'FAIL %', n; end if; end $$;
 create function pg_temp.fails(q text, pat text) returns boolean language plpgsql as $$ begin execute q; return false; exception when others then return sqlerrm ~* pat; end $$;
 create function pg_temp.say(r uuid, i int, b text, rep bigint default null) returns bigint language plpgsql as $$ declare x bigint; begin
-  insert into public.chat_messages(room_id, sender_id, body, reply_to) values (r, ('00000000-0000-0000-0000-00000000350' || i)::uuid, b, rep) returning id into x; return x; end $$;
+  insert into public.chat_messages(room_id, sender_id, body, reply_to) values (r, ('00000000-0000-0000-0000-00000000360' || i)::uuid, b, rep) returning id into x; return x; end $$;
 grant execute on all functions in schema pg_temp to public;
 do $$
 declare
-  u1 uuid := '00000000-0000-0000-0000-000000003501'; u2 uuid := '00000000-0000-0000-0000-000000003502'; u3 uuid := '00000000-0000-0000-0000-000000003503'; u4 uuid := '00000000-0000-0000-0000-000000003504';
+  u1 uuid := '00000000-0000-0000-0000-000000003601'; u2 uuid := '00000000-0000-0000-0000-000000003602'; u3 uuid := '00000000-0000-0000-0000-000000003603'; u4 uuid := '00000000-0000-0000-0000-000000003604';
   g uuid; d uuid; a bigint; b bigint; f bigint; x bigint; p text;
 begin
   set local role authenticated;
@@ -90,5 +90,5 @@ begin
   perform public.chat_delete_group(g);
   perform pg_temp.ok('giải tán nhóm', not exists (select 1 from public.chat_rooms where id = g));
 end $$;
-select 'PASS | 0035 tin nhắn đầy đủ chức năng';
+select 'PASS | 0036 tin nhắn đầy đủ chức năng';
 rollback;

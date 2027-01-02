@@ -15,11 +15,11 @@ export type Msg = {
   reactions?: Record<string, string> | null;
 };
 
-/** Cột tin nhắn cần tải. Chưa chạy 0035 thì dùng bộ cột cũ và ẩn các chức năng mới. */
+/** Cột tin nhắn cần tải. Chưa chạy 0036 thì dùng bộ cột cũ và ẩn các chức năng mới. */
 export const MSG_COLS_BASE = "id, sender_id, body, created_at, pinned_at, pinned_by, file_path, file_name, file_size, file_type";
 export const MSG_COLS = `${MSG_COLS_BASE}, recalled_at, edited_at, reply_to, reactions`;
 export const MAX_PINS = 10;
-/** Khớp danh sách trong hàm chat_react (0035) */
+/** Khớp danh sách trong hàm chat_react (0036) */
 export const REACTIONS = ["👍", "❤️", "😆", "😮", "😢", "🙏"] as const;
 export const EDIT_MINUTES = 15;
 

@@ -1,4 +1,4 @@
--- Hoàn tác 0035: trở lại chức năng cũ của Tin nhắn. GIỮ cột, bảng chat_hidden / chat_prefs (không xóa dữ liệu).
+-- Hoàn tác 0036: trở lại chức năng cũ của Tin nhắn. GIỮ cột, bảng chat_hidden / chat_prefs (không xóa dữ liệu).
 -- CẢNH BÁO: tin đã "xóa phía tôi" và cuộc trò chuyện đã xóa phía tôi sẽ hiện lại. Tin đã thu hồi không lấy lại được.
 drop function if exists public.chat_recall_message(bigint);
 drop function if exists public.chat_edit_message(bigint, text);

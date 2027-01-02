@@ -4,7 +4,7 @@
 -- - Mọi thao tác ghi đi qua hàm SECURITY DEFINER có kiểm tra người gọi; không mở quyền UPDATE/DELETE trên bảng.
 -- - "Xóa phía tôi" chỉ ẩn với chính người đó, KHÔNG xóa dữ liệu. "Thu hồi" xóa nội dung với mọi người.
 -- - Chỉ người tạo nhóm mới giải tán được nhóm; không ai mời được người tạo nhóm ra.
--- Chạy sau 0034. Chạy lại nhiều lần không lỗi. Hoàn tác: supabase/rollback/0035_chat_full.down.sql
+-- Chạy sau 0035. Chạy lại nhiều lần không lỗi. Hoàn tác: supabase/rollback/0036_chat_full.down.sql
 -- =====================================================================
 
 -- ---------- 1. Cột và bảng ----------
