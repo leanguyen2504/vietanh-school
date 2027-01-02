@@ -71,7 +71,7 @@ describe("đăng nhập bằng mã cán bộ", () => {
 });
 
 describe("gợi ý vai trò", () => {
-  it("đúng nhóm, không tự gợi ý quyền Ban giám đốc hay quản trị", () => {
+  it("đúng nhóm, chỉ chủ đầu tư được gợi ý Ban giám đốc, không gợi ý quản trị", () => {
     expect(suggestRole("TH", "GV Tiểu học")).toBe("teacher");
     expect(suggestRole("THCS", "GV Toán - Tổ trưởng chuyên môn")).toBe("head");
     expect(suggestRole("VP", "Tổng Phụ trách kiêm Chủ nhiệm 8A1")).toBe("teacher");
@@ -79,7 +79,9 @@ describe("gợi ý vai trò", () => {
     expect(suggestRole("BGH", "Hiệu trưởng")).toBe("principal");
     expect(suggestRole("BTB", "Bếp trưởng")).toBe("health");
     for (const p of ["Bảo vệ", "Tạp vụ"]) expect(suggestRole("BTB", p)).toBe("");
-    expect(suggestRole("HDT", "Nhà đầu tư")).toBe("");
+    expect(suggestRole("HDT", "Nhà đầu tư")).toBe("owner");
+    expect(suggestRole("HDT", "Thành viên")).toBe("");
+    expect(suggestRole("VP", "Nhà đầu tư")).not.toBe("owner");
     expect(suggestRole(null, "Quản trị hệ thống")).toBe("");
   });
 });
