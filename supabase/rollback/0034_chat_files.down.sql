@@ -1,4 +1,4 @@
--- Hoàn tác 0033: ngừng gửi tệp, trở lại quy tắc xóa tin cũ hơn 6 tháng cho MỌI cuộc trò chuyện.
+-- Hoàn tác 0034: ngừng gửi tệp, trở lại quy tắc xóa tin cũ hơn 6 tháng cho MỌI cuộc trò chuyện.
 -- GIỮ cột tệp, bucket và tệp đã gửi (không xóa dữ liệu).
 -- CẢNH BÁO: sau khi chạy, tin nhóm cũ hơn 6 tháng (không ghim) sẽ bị xóa ở lần dọn kế tiếp.
 revoke insert (file_path, file_name) on public.chat_messages from authenticated;

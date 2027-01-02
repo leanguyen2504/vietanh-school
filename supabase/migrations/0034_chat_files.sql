@@ -5,7 +5,7 @@
 -- - Ảnh, PDF, Word, Excel, PowerPoint, txt, csv, zip, mp3. KHÔNG nhận video. Tối đa 10 MB mỗi tệp.
 -- - Tin trong NHÓM giữ vĩnh viễn. Chat 1-1 vẫn dọn tin chữ cũ hơn 6 tháng (trừ tin ghim và tin có tệp).
 -- - Tin có tệp luôn có body (lời nhắn, hoặc tên tệp) nên danh sách và giao diện cũ vẫn chạy.
--- Chạy sau 0032. Chạy lại nhiều lần không lỗi. Hoàn tác: supabase/rollback/0033_chat_files.down.sql
+-- Chạy sau 0033. Chạy lại nhiều lần không lỗi. Hoàn tác: supabase/rollback/0034_chat_files.down.sql
 -- =====================================================================
 
 -- ---------- 1. Cột ----------

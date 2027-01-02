@@ -28,7 +28,7 @@ export default async function ChatRoomPage({ params }: { params: Promise<{ id: s
     loadPeople(ctx),
   ]);
   if (!room) notFound();
-  // Chưa chạy 0033 (tệp) hoặc 0014 (ghim): vẫn hiện tin bình thường, chỉ ẩn nút tương ứng
+  // Chưa chạy 0034 (tệp) hoặc 0014 (ghim): vẫn hiện tin bình thường, chỉ ẩn nút tương ứng
   const canFile = !latestRes.error;
   const pinRes = canFile ? latestRes : await latest(MSG_COLS_PIN);
   const canPin = !pinRes.error;

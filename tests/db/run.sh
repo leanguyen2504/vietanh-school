@@ -17,5 +17,5 @@ $PSQL -d vatest -q -f tests/db/0029_user_stats.sql
 $PSQL -d vatest -q -f tests/db/0030_food_suppliers.sql
 $PSQL -d vatest -q -f tests/db/0031_student_portal.sql
 $PSQL -d vatest -q -f tests/db/0032_doc_director.sql
-$PSQL -d vatest -q -f tests/db/0033_chat_files.sql
+$PSQL -d vatest -q -f tests/db/0034_chat_files.sql
 $PSQL -d vatest -q -f tests/db/0024_roles.sql

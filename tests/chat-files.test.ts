@@ -19,7 +19,7 @@ describe("tệp trong Tin nhắn", () => {
   });
   it("ghi dung lượng", () => expect(fileSize(1572864)).toBe("1,5 MB"));
   it("danh sách loại tệp khớp migration", () => {
-    const sql = readFileSync("supabase/migrations/0033_chat_files.sql", "utf8");
+    const sql = readFileSync("supabase/migrations/0034_chat_files.sql", "utf8");
     for (const [ext, mime] of Object.entries(CHAT_FILE_TYPES)) {
       expect(sql).toContain(`'${mime}'`);
       expect(sql).toMatch(new RegExp(`[(|]${ext}[|)]`));

@@ -1,4 +1,4 @@
-/** Loại tệp gửi được trong Tin nhắn (khớp bucket chat-files, migration 0033). Không có video để tiết kiệm dữ liệu. */
+/** Loại tệp gửi được trong Tin nhắn (khớp bucket chat-files, migration 0034). Không có video để tiết kiệm dữ liệu. */
 export const CHAT_FILE_TYPES: Record<string, string> = {
   jpg: "image/jpeg", png: "image/png", webp: "image/webp", gif: "image/gif",
   pdf: "application/pdf", txt: "text/plain", csv: "text/csv",

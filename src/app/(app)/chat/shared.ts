@@ -11,7 +11,7 @@ export type Msg = {
   file_type?: string | null;
 };
 
-/** Cột tin nhắn cần tải. Chưa chạy 0033 thì không có cột tệp; chưa chạy 0014 thì không có cột ghim. */
+/** Cột tin nhắn cần tải. Chưa chạy 0034 thì không có cột tệp; chưa chạy 0014 thì không có cột ghim. */
 export const MSG_COLS = "id, sender_id, body, created_at, pinned_at, pinned_by, file_path, file_name, file_size, file_type";
 export const MSG_COLS_PIN = "id, sender_id, body, created_at, pinned_at, pinned_by";
 export const MSG_COLS_OLD = "id, sender_id, body, created_at";
