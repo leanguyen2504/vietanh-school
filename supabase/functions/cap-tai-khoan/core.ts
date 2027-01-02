@@ -4,7 +4,7 @@
 export const STAFF_EMAIL_DOMAIN = "canbo.vietanhhp.edu.vn";
 export const MAX_ITEMS = 10;
 /** Không có admin: quyền quản trị chỉ cấp tay ở mục Tài khoản & vai trò */
-export const ISSUABLE_ROLES = ["owner", "board", "principal", "head", "teacher", "office", "accountant", "health"];
+export const ISSUABLE_ROLES = ["owner", "board", "principal", "head", "teacher", "office", "accountant", "health", "support"];
 
 export type Item = { staff_id: string; role?: string };
 export type Result = { staff_id: string; name?: string; code?: string; login?: string; password?: string; reset?: boolean; error?: string };
