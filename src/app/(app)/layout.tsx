@@ -1,10 +1,11 @@
 import Link from "next/link";
-import { Bell, LogOut, Search, Sparkles, UserCircle2 } from "lucide-react";
+import { LogOut, Search } from "lucide-react";
 import { ctxCanSee, getCtx } from "@/lib/auth";
 import { ROLE_LABELS, can, isOwnerLike, type ModuleKey } from "@/lib/roles";
 import { Sidebar, YearSelect, type NavGroup, type NavItem } from "@/components/nav";
 import { PUBLIC_SITE } from "@/lib/admissions";
 import { GuideLink } from "@/components/guide";
+import { AccountInitial, AssistantIcon, BellIcon } from "@/components/top-icons";
 import { Badge } from "@/components/ui";
 import { signOut } from "@/app/(auth)/actions";
 import { chooseYear } from "./shell-actions";
@@ -98,20 +99,20 @@ export default async function AppLayout({ children }: { children: React.ReactNod
             <GuideLink />
             {canAssistant && (
               <Link href="/assistant" className="rounded-lg p-2 text-muted hover:bg-page hover:text-ink" aria-label="Trợ lý tra cứu" title="Trợ lý tra cứu">
-                <Sparkles className="h-5 w-5" aria-hidden />
+                <AssistantIcon />
               </Link>
             )}
             {canChat && <ChatBell meId={ctx.userId} initial={typeof chatUnread === "number" ? chatUnread : 0} />}
             <Link href="/notifications" className="relative rounded-lg p-2 text-muted hover:bg-page hover:text-ink" aria-label={`Thông báo${unread ? `, ${unread} chưa đọc` : ""}`} title="Thông báo">
-              <Bell className="h-5 w-5" aria-hidden />
+              <BellIcon />
               {!!unread && (
-                <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
+                <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white ring-2 ring-surface">
                   {unread > 99 ? "99+" : unread}
                 </span>
               )}
             </Link>
             <Link href="/account" className="hidden items-center gap-2 rounded-lg px-2 py-1 text-sm hover:bg-page sm:flex">
-              <UserCircle2 className="h-5 w-5 text-muted" aria-hidden />
+              <AccountInitial name={ctx.fullName} />
               <span className="text-left leading-tight">
                 <span className="block font-medium">{ctx.fullName}</span>
                 <span className="block text-xs text-muted">

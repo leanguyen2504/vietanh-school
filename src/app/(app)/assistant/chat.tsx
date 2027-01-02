@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { useRef, useState, useTransition } from "react";
 import clsx from "clsx";
-import { Loader2, RotateCcw, Send, Sparkles } from "lucide-react";
+import { Loader2, RotateCcw, Send } from "lucide-react";
+import { AssistantIcon } from "@/components/top-icons";
 import { Badge, btn } from "@/components/ui";
 import type { SuggestionGroup } from "@/lib/assistant/suggestions";
 import type { Answer } from "@/lib/assistant/answers";
@@ -71,7 +72,7 @@ export function AssistantChat({ firstName, groups }: { firstName: string; groups
         <div className="flex-1 space-y-5 p-4">
           {turns.length === 0 && (
             <div className="rounded-lg bg-brand-soft/60 p-4 text-sm text-ink">
-              <p className="flex items-center gap-2 font-semibold text-brand-dark"><Sparkles className="h-4 w-4" aria-hidden /> Chào {firstName}!</p>
+              <p className="flex items-center gap-2 font-semibold text-brand-dark"><AssistantIcon className="h-5 w-5" /> Chào {firstName}!</p>
               <p className="mt-1">Bấm một câu hỏi gợi ý hoặc tự gõ câu hỏi ngắn, ví dụ “Hôm nay tôi có việc gì?”, “Lịch tuần sau”, “Tìm Nguyễn Văn A”. Câu hỏi mới nhất luôn hiện ở trên cùng.</p>
             </div>
           )}
