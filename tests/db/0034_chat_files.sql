@@ -31,7 +31,9 @@ begin
   execute format(up, p); execute format(up, p2);
   perform pg_temp.ok('đuôi mp4 bị chặn', pg_temp.fails(format(up, g || '/' || u1 || '/' || gen_random_uuid() || '.mp4'), 'row-level security'));
   perform pg_temp.ok('không tải vào thư mục người khác', pg_temp.fails(format(up, g || '/' || u2 || '/' || gen_random_uuid() || '.pdf'), 'row-level security'));
-  perform pg_temp.ok('tệp chưa gửi thì chưa ai xem được', (select count(*) = 0 from storage.objects where name = p));
+  perform pg_temp.su(2);
+  perform pg_temp.ok('tệp chưa gửi thì người khác chưa xem được', (select count(*) = 0 from storage.objects where name = p));
+  perform pg_temp.su(1);
   perform pg_temp.ok('không gắn tệp của phòng khác', pg_temp.fails(format(msg, g, u1, p2, 'a.jpg'), 'không thuộc cuộc trò chuyện'));
   perform pg_temp.ok('tệp phải có thật', pg_temp.fails(format(msg, g, u1, g || '/' || u1 || '/' || gen_random_uuid() || '.pdf', 'a.pdf'), 'Chưa tải được'));
   perform pg_temp.ok('không tự khai dung lượng', pg_temp.fails(format('insert into public.chat_messages(room_id, sender_id, body, file_size) values (%L, %L, ''x'', 1)', g, u1), 'permission denied'));

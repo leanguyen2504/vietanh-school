@@ -109,9 +109,9 @@ export const GUIDE: GuideTopic[] = [
   },
   {
     id: "chat", group: "hang-ngay", title: "Nhắn tin với đồng nghiệp", intro: "Nhắn riêng hoặc tạo nhóm.", href: "/chat", need: "chat",
-    steps: ["Bấm biểu tượng **Tin nhắn** ở đầu trang, chọn **Cuộc trò chuyện mới**.", "Nhắn riêng: chọn đồng nghiệp rồi bấm **Nhắn tin**. Tạo nhóm: đặt tên, chọn thành viên rồi bấm **Tạo nhóm**.", "Gõ tin rồi bấm **Gửi** hoặc phím Enter. Tin quan trọng thì bấm **Ghim tin này**."],
-    tips: ["Bấm **hình chiếc ghim giấy** để gửi ảnh, PDF, Word, Excel, PowerPoint, txt, csv, zip, mp3, tối đa 10 MB mỗi tệp. Không gửi được video.", "Tin trong nhóm được giữ lại. Tin nhắn riêng cũ hơn 6 tháng tự động bị xóa, trừ tin đã ghim và tin có tệp.", "Chỉ người trong cuộc trò chuyện mới xem được tin và tệp.", "**Chấm xanh** là đồng nghiệp đang mở web. Bấm vào tên trong mục đang online để nhắn riêng. Mọi cán bộ đều thấy trạng thái này của nhau."],
-    keys: "chat nhom ghim gui anh tep file",
+    steps: ["Bấm biểu tượng **Tin nhắn** ở đầu trang, chọn **Cuộc trò chuyện mới**.", "Nhắn riêng: chọn đồng nghiệp rồi bấm **Nhắn tin**. Tạo nhóm: đặt tên, chọn thành viên rồi bấm **Tạo nhóm**.", "Gõ tin rồi bấm **Gửi** hoặc phím Enter. Tin quan trọng thì mở nút **ba chấm** cạnh tin rồi chọn **Ghim tin**.", "Nút **ba chấm** cạnh mỗi tin: thả cảm xúc, trả lời, sao chép, chuyển tiếp, sửa (trong 15 phút), xóa ở phía tôi, thu hồi với mọi người.", "Nút **ba chấm** ở góc trên: tìm tin và tệp, đổi tên nhóm, thêm hoặc mời người ra, tắt thông báo, ghim lên đầu, xóa cuộc trò chuyện, rời nhóm."],
+    tips: ["Bấm **hình chiếc ghim giấy** để gửi ảnh, PDF, Word, Excel, PowerPoint, txt, csv, zip, mp3, tối đa 10 MB mỗi tệp. Không gửi được video.", "Tin trong nhóm được giữ lại. Tin nhắn riêng cũ hơn 6 tháng tự động bị xóa, trừ tin đã ghim và tin có tệp.", "Chỉ người trong cuộc trò chuyện mới xem được tin và tệp.", "**Xóa ở phía tôi** chỉ ẩn với bạn. **Thu hồi** xóa nội dung với mọi người, không lấy lại được. Chỉ người tạo nhóm mới xóa được cả nhóm.", "**Chấm xanh** là đồng nghiệp đang mở web. Bấm vào tên trong mục đang online để nhắn riêng. Mọi cán bộ đều thấy trạng thái này của nhau."],
+    keys: "chat nhom ghim gui anh tep file thu hoi xoa sua tra loi chuyen tiep",
   },
   {
     id: "documents", group: "hang-ngay", title: "Tìm và tải tài liệu", intro: "Văn bản, biểu mẫu dùng chung.", href: "/documents", need: "documents",
