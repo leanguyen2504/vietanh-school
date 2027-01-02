@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
-import { BellRing, Plus, Search, Users } from "lucide-react";
+import { BellOff, BellRing, Pin, Plus, Search, Users } from "lucide-react";
 import { OnlineDot, OnlinePeople } from "./online";
 import { CHAT_READ_EVENT, realtimeClient } from "@/lib/supabase/realtime";
 
@@ -18,6 +18,8 @@ export type RoomRow = {
   last_sender: string | null;
   last_at: string | null;
   unread: number;
+  muted?: boolean;
+  pinned?: boolean;
 };
 
 const norm = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/đ/g, "d").replace(/Đ/g, "D").toLowerCase();
@@ -54,6 +56,7 @@ export function RoomList({ rooms, meId, people }: { rooms: RoomRow[]; meId: stri
       const channel = sb
         .channel(`chat-list-${meId}`)
         .on("postgres_changes", { event: "INSERT", schema: "public", table: "chat_messages" }, refresh)
+        .on("postgres_changes", { event: "UPDATE", schema: "public", table: "chat_messages" }, refresh)
         .subscribe();
       cleanup = () => { sb.removeChannel(channel); };
     })();
@@ -107,14 +110,14 @@ export function RoomList({ rooms, meId, people }: { rooms: RoomRow[]; meId: stri
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">
                     <span className={clsx("truncate text-sm", r.unread ? "font-semibold text-ink" : "font-medium text-ink")}>{r.title}</span>
-                    <span className="shrink-0 text-[11px] text-muted">{shortTime(r.last_at)}</span>
+                    <span className="flex shrink-0 items-center gap-1 text-[11px] text-muted">{r.pinned && <Pin className="h-3 w-3" aria-label="Đã ghim" />}{r.muted && <BellOff className="h-3 w-3" aria-label="Đã tắt thông báo" />}{shortTime(r.last_at)}</span>
                   </span>
                   <span className="flex items-center justify-between gap-2">
                     <span className={clsx("truncate text-xs", r.unread ? "font-medium text-ink" : "text-muted")}>
                       {r.last_body ? `${r.kind === "group" && r.last_sender ? r.last_sender.split(/\s+/).pop() + ": " : ""}${r.last_body}` : r.kind === "group" ? `${r.member_count} thành viên` : "Chưa có tin nhắn"}
                     </span>
                     {r.unread > 0 && (
-                      <span className="flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-danger px-1.5 text-[11px] font-semibold text-white">{r.unread > 99 ? "99+" : r.unread}</span>
+                      <span className={clsx("flex h-5 min-w-5 shrink-0 items-center justify-center rounded-full px-1.5 text-[11px] font-semibold text-white", r.muted ? "bg-muted" : "bg-danger")}>{r.unread > 99 ? "99+" : r.unread}</span>
                     )}
                   </span>
                 </span>

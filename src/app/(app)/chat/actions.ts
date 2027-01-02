@@ -70,3 +70,52 @@ export async function renameGroup(_prev: ActionState, fd: FormData): Promise<Act
   revalidatePath("/chat", "layout");
   return { ok: true, message: "Đã đổi tên nhóm." };
 }
+
+/** Tùy chọn riêng: tắt thông báo, ghim lên đầu */
+export async function setPrefs(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await guard(MODULE_ACCESS.chat);
+  if (isErr(ctx)) return ctx;
+  const room = String(fd.get("room_id") ?? "");
+  if (!uuid.safeParse(room).success) return { error: "Dữ liệu không hợp lệ." };
+  const flag = (k: string) => (fd.has(k) ? fd.get(k) === "1" : null);
+  const { error } = await ctx.supabase.rpc("chat_set_prefs", { p_room: room, p_muted: flag("muted"), p_pinned: flag("pinned") });
+  if (error) return { error: dbError(error) };
+  revalidatePath("/chat", "layout");
+  return { ok: true };
+}
+
+/** Xóa cuộc trò chuyện ở phía mình (người khác vẫn thấy) */
+export async function clearRoom(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await guard(MODULE_ACCESS.chat);
+  if (isErr(ctx)) return ctx;
+  const room = String(fd.get("room_id") ?? "");
+  if (!uuid.safeParse(room).success) return { error: "Dữ liệu không hợp lệ." };
+  const { error } = await ctx.supabase.rpc("chat_clear_room", { p_room: room });
+  if (error) return { error: dbError(error) };
+  revalidatePath("/chat", "layout");
+  redirect("/chat");
+}
+
+/** Giải tán nhóm với mọi người (chỉ người tạo nhóm; database kiểm tra lại) */
+export async function deleteGroup(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await guard(MODULE_ACCESS.chat);
+  if (isErr(ctx)) return ctx;
+  const room = String(fd.get("room_id") ?? "");
+  if (!uuid.safeParse(room).success) return { error: "Dữ liệu không hợp lệ." };
+  const { error } = await ctx.supabase.rpc("chat_delete_group", { p_room: room });
+  if (error) return { error: dbError(error) };
+  revalidatePath("/chat", "layout");
+  redirect("/chat");
+}
+
+export async function setAdmin(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await guard(MODULE_ACCESS.chat);
+  if (isErr(ctx)) return ctx;
+  const room = String(fd.get("room_id") ?? "");
+  const who = String(fd.get("profile_id") ?? "");
+  if (!uuid.safeParse(room).success || !uuid.safeParse(who).success) return { error: "Dữ liệu không hợp lệ." };
+  const { error } = await ctx.supabase.rpc("chat_set_admin", { p_room: room, p_profile: who, p_admin: fd.get("admin") === "1" });
+  if (error) return { error: dbError(error) };
+  revalidatePath(`/chat/${room}`);
+  return { ok: true };
+}
