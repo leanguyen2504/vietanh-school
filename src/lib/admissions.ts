@@ -47,12 +47,11 @@ export const SCHOOL_SITE = "https://th-thcsvietanh.haiphong.edu.vn";
 export const SCHOOL_SITE_ADMIN = "https://admintruong.haiphong.edu.vn/";
 export const SCHOOL_FANPAGE = "https://www.facebook.com/vietanhschoolhaiphong";
 
-export function siteUrl() {
-  const vercel = process.env.VERCEL_PROJECT_PRODUCTION_URL ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}` : "";
-  return (process.env.NEXT_PUBLIC_SITE_URL || vercel).replace(/\/$/, "");
-}
+/** Địa chỉ chính thức của cổng, dùng cho mọi link gửi cho người khác (giới thiệu, đăng ký, sơ đồ).
+ * Link trong thư đặt lại mật khẩu dùng NEXT_PUBLIC_SITE_URL, vì Supabase phải cho phép địa chỉ đó trước. */
+export const PORTAL_SITE = (process.env.NEXT_PUBLIC_PORTAL_URL || "https://quantri.vietanhhp.edu.vn").replace(/\/$/, "");
 export function referralLink(code?: string | null) {
-  return `${siteUrl()}/dang-ky${code ? `?ref=${code}` : ""}`;
+  return `${PORTAL_SITE}/dang-ky${code ? `?ref=${code}` : ""}`;
 }
 
 export function admissionsPerms(ctx: Ctx) {

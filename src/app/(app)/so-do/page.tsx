@@ -1,7 +1,7 @@
 import { ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { requireModule } from "@/lib/auth";
-import { siteUrl } from "@/lib/admissions";
+import { PORTAL_SITE } from "@/lib/admissions";
 import { layers, parentSystem, shareText } from "@/lib/layers";
 import { CopyButton } from "@/components/copy-button";
 import { Badge, PageHeader } from "@/components/ui";
@@ -13,7 +13,7 @@ export default async function LayersPage() {
   await requireModule("owner");
   const parent = parentSystem();
   const exam = process.env.EXAM_SITE_URL;
-  const list = layers(siteUrl(), exam?.startsWith("https://") ? exam : null);
+  const list = layers(PORTAL_SITE, exam?.startsWith("https://") ? exam : null);
   return (
     <>
       <PageHeader title="Sơ đồ các lớp" description="Từ trên xuống: càng xuống dưới càng nhiều người vào được. Lớp trên quản lý lớp dưới." />

@@ -25,7 +25,7 @@ values
  'Tuyển sinh Khóa hè 2027: Toán bằng tiếng Anh, Khoa học, Bơi lội, Giao tiếp, Mỹ thuật – Âm nhạc, MC tiếng Anh',
  'Tuyển sinh',
  'Mùa hè 2027, Trường Việt-Anh mở các lớp hè cho học sinh: Toán bằng tiếng Anh, Khoa học tự nhiên, Bơi lội, Giao tiếp tiếng Anh, Mỹ thuật – Âm nhạc và MC bằng tiếng Anh. Phụ huynh đăng ký tư vấn ngay để giữ chỗ.',
- 'https://truong-vietanh.vercel.app/images/truong/phong-studio-1.jpg',
+ 'https://vietanhhp.edu.vn/images/truong/phong-studio-1.jpg',
  $c$Mùa hè là quãng thời gian quý để các con vừa nghỉ ngơi, vừa học thêm kỹ năng mới. Hè 2027, Trường Tiểu học và THCS Việt-Anh mở các lớp hè dành cho học sinh, chú trọng tiếng Anh, khoa học, thể chất và năng khiếu.
 
 ## Các lớp hè 2027
@@ -56,7 +56,7 @@ Lịch khai giảng, thời lượng và học phí từng lớp sẽ được n
  'Tuyển sinh lớp Luyện thi IELTS tại Trường Việt-Anh',
  'Tuyển sinh',
  'Trường Việt-Anh tuyển sinh lớp Luyện thi IELTS, giúp học sinh xây dựng nền tảng vững chắc cả bốn kỹ năng Nghe, Nói, Đọc, Viết và tự tin bước vào kỳ thi.',
- 'https://truong-vietanh.vercel.app/images/truong/phong-tieng-anh-2.jpg',
+ 'https://vietanhhp.edu.vn/images/truong/phong-tieng-anh-2.jpg',
  $c$Học sinh Trường Việt-Anh đã đạt thành tích tại các kỳ thi tiếng Anh như IELTS, PET, KET, Flyers, Movers. Tiếp nối truyền thống đó, nhà trường tuyển sinh lớp Luyện thi IELTS.
 
 ## Lớp học dành cho
@@ -79,7 +79,7 @@ Lịch khai giảng, trình độ đầu vào và học phí sẽ được nhà 
  'Học sinh Việt-Anh được thi thử tiếng Anh và ôn thi Toán, Tiếng Việt trực tuyến',
  'Tuyển sinh',
  'Nhà trường xây dựng hệ thống thi thử tiếng Anh các cấp độ Tiểu học, THCS, IELTS và ôn thi Toán, Tiếng Việt trực tuyến, dành riêng cho học sinh đang theo học tại trường.',
- 'https://truong-vietanh.vercel.app/images/truong/phong-ict-1.jpg',
+ 'https://vietanhhp.edu.vn/images/truong/phong-ict-1.jpg',
  $c$Trường Tiểu học và THCS Việt-Anh đang xây dựng hệ thống học tập trực tuyến dành riêng cho học sinh của trường. Mỗi học sinh có tài khoản riêng để luyện tập ở trường và ở nhà.
 
 ## Học sinh sẽ được
@@ -98,7 +98,7 @@ Quý phụ huynh muốn con được học trong môi trường này, vui lòng 
  'Tuyển sinh năm học 2027–2028: Tiểu học và Trung học cơ sở',
  'Tuyển sinh',
  'Trường Tiểu học và THCS Việt-Anh nhận đăng ký tư vấn tuyển sinh năm học 2027–2028 cho lớp 1, lớp 6 và học sinh chuyển trường các khối lớp khác.',
- 'https://truong-vietanh.vercel.app/images/truong/gioi-thieu-1.jpg',
+ 'https://vietanhhp.edu.vn/images/truong/gioi-thieu-1.jpg',
  $c$Trường Tiểu học và THCS Việt-Anh nhận đăng ký tư vấn tuyển sinh năm học 2027–2028.
 
 ## Đối tượng tuyển sinh
