@@ -181,3 +181,14 @@ export async function issueStaffAccounts(_: ActionState, fd: FormData): Promise<
       : { message: `Đã xong ${done} người. In hoặc ghi lại phiếu ngay, mật khẩu chỉ hiện một lần.` }),
   };
 }
+
+export async function setFeedbackStatus(_: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await guard([...ADMIN]);
+  if (isErr(ctx)) return ctx;
+  const p = z.object({ id: z.string().uuid(), status: z.enum(["new", "doing", "done"]) }).safeParse(Object.fromEntries(fd));
+  if (!p.success) return { error: "Dữ liệu không hợp lệ." };
+  const { error } = await ctx.supabase.from("feedback_reports").update({ status: p.data.status }).eq("id", p.data.id);
+  if (error) return { error: dbError(error) };
+  revalidatePath("/settings");
+  return { ok: true, message: "Đã lưu." };
+}

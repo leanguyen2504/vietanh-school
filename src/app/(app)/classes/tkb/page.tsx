@@ -3,7 +3,7 @@ import { ArrowLeft } from "lucide-react";
 import { requireModule } from "@/lib/auth";
 import { fmtDate, todayVN } from "@/lib/format";
 import { DAY_LABEL, SESSION_LABEL, daysOf, loadTimetable, slotRows, weeklyPeriods, type TtEntry } from "@/lib/timetable";
-import { Card, EmptyState, PageHeader } from "@/components/ui";
+import { Card, EmptyState, PageHeader, TableWrap } from "@/components/ui";
 
 /** Thời khóa biểu toàn trường: cột = lớp, hàng = thứ / buổi / tiết (giống bản Excel nhà trường dùng) */
 export default async function SchoolTimetable() {
@@ -73,6 +73,7 @@ export default async function SchoolTimetable() {
       </Card>
       <Card title="Số tiết mỗi tuần theo giáo viên">
         <p className="mb-2 text-xs text-muted">Tiết học ghép nhóm nhiều lớp chỉ tính một lần.</p>
+        <TableWrap>
         <table className="table">
           <thead><tr><th>Giáo viên</th><th>Môn</th><th className="text-right">Tiết/tuần</th></tr></thead>
           <tbody>
@@ -85,6 +86,7 @@ export default async function SchoolTimetable() {
             ))}
           </tbody>
         </table>
+        </TableWrap>
       </Card>
     </>
   );

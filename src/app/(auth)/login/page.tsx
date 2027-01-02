@@ -20,6 +20,9 @@ export default function LoginPage() {
         <Link href="/forgot-password" className="link">Quên mật khẩu?</Link>
       </p>
       <p className="mt-2 text-center text-xs text-muted">Đăng nhập bằng mã mà quên mật khẩu: cán bộ nhờ quản trị hệ thống, học sinh nhờ giáo viên hoặc văn phòng cấp lại.</p>
+      <p className="mt-4 border-t border-line pt-4 text-center text-sm">
+        <Link href="/bao-loi" className="link">Báo lỗi / Đề xuất</Link>
+      </p>
     </>
   );
 }

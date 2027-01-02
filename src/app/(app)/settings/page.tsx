@@ -9,7 +9,7 @@ import { Badge, Card, Field, PageHeader, TableWrap } from "@/components/ui";
 import { suggestRole } from "@/lib/staff-accounts";
 import { StaffAccountsForm } from "./staff-accounts-form";
 import { UserStats } from "@/components/user-stats";
-import { addDepartment, createYear, inviteUser, setModuleGrants, setYearStatus, toggleLevel, togglePublicAdmission, updateSetting, updateUser } from "./actions";
+import { addDepartment, createYear, inviteUser, setModuleGrants, setYearStatus, toggleLevel, togglePublicAdmission, setFeedbackStatus, updateSetting, updateUser } from "./actions";
 
 const TABS = [
   { k: "years", label: "Năm học & cấp học" },
@@ -18,6 +18,7 @@ const TABS = [
   { k: "departments", label: "Tổ / bộ phận" },
   { k: "menu", label: "Thẻ menu theo bộ phận" },
   { k: "system", label: "Cấu hình chung" },
+  { k: "feedback", label: "Báo lỗi / Đề xuất" },
   { k: "audit", label: "Nhật ký hệ thống" },
 ];
 
@@ -41,6 +42,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       {tab === "departments" && <Departments s={s} />}
       {tab === "menu" && <MenuCards s={s} />}
       {tab === "system" && <System s={s} />}
+      {tab === "feedback" && <Feedback s={s} />}
       {tab === "audit" && <Audit s={s} />}
     </>
   );
@@ -297,6 +299,41 @@ async function MenuCards({ s }: { s: any }) {
 }
 
 const ACTIONS: Record<string, string> = { insert: "Tạo", update: "Sửa", delete: "Xóa", export: "Xuất dữ liệu", import: "Nhập dữ liệu", approve: "Duyệt", return: "Trả lại", invite: "Mời tài khoản", edit_after_confirm: "Sửa sau xác nhận" };
+
+const FEEDBACK_STATUS: Record<string, string> = { new: "Mới", doing: "Đang xử lý", done: "Đã xong" };
+
+async function Feedback({ s }: { s: any }) {
+  const { data, error } = await s.from("feedback_reports").select("id, site, kind, content, page, sender_name, contact, status, created_at, sender:user_id(full_name)").order("created_at", { ascending: false }).limit(200);
+  return (
+    <Card title="200 phản hồi gần nhất">
+      {error ? <p className="text-sm text-danger">Không tải được: {error.message}</p> : !data?.length ? <p className="text-sm text-muted">Chưa có báo lỗi hay đề xuất nào.</p> : (
+        <TableWrap>
+          <table className="table">
+            <thead><tr><th>Thời gian</th><th>Loại</th><th>Web</th><th>Nội dung</th><th>Người gửi</th><th>Trạng thái</th></tr></thead>
+            <tbody>
+              {data.map((f: any) => (
+                <tr key={f.id}>
+                  <td className="whitespace-nowrap">{fmtDateTime(f.created_at)}</td>
+                  <td><Badge tone={f.kind === "bug" ? "danger" : "info"}>{f.kind === "bug" ? "Báo lỗi" : "Đề xuất"}</Badge></td>
+                  <td className="whitespace-nowrap">{f.site === "exam" ? "Khảo thí" : "Cổng quản trị"}</td>
+                  <td className="min-w-64 whitespace-pre-wrap break-words">{f.content}{f.page && <span className="block text-xs text-muted">Mục: {f.page}</span>}</td>
+                  <td>{f.sender?.full_name ?? f.sender_name ?? "—"}{f.contact && <span className="block text-xs text-muted">{f.contact}</span>}</td>
+                  <td>
+                    <ActionForm action={setFeedbackStatus} className="flex items-center gap-2">
+                      <input type="hidden" name="id" value={f.id} />
+                      <select key={f.status} name="status" defaultValue={f.status} className="input w-auto" aria-label="Trạng thái">{Object.entries(FEEDBACK_STATUS).map(([k, v]) => <option key={k} value={k}>{v}</option>)}</select>
+                      <SubmitButton variant="secondary">Lưu</SubmitButton>
+                    </ActionForm>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </TableWrap>
+      )}
+    </Card>
+  );
+}
 
 async function Audit({ s }: { s: any }) {
   const { data: logs } = await s.from("audit_logs").select("id, actor_id, action, entity, entity_id, detail, created_at").order("created_at", { ascending: false }).limit(200);

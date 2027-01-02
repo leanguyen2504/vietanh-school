@@ -3,13 +3,14 @@ import { requireModule } from "@/lib/auth";
 import { can, PERMS } from "@/lib/roles";
 import { pageOf, PAGE_SIZE, staffProfiles } from "@/lib/queries";
 import { fmtDate, todayVN } from "@/lib/format";
+import { parseSort } from "@/lib/sort";
 import { TASK_STATUS } from "@/lib/labels";
 import { ActionForm, SubmitButton } from "@/components/forms";
-import { Alert, Card, EmptyState, Field, PageHeader, Pagination, TableWrap, btn } from "@/components/ui";
+import { Alert, Card, EmptyState, Field, PageHeader, Pagination, SortInputs, SortTh, TableWrap, btn } from "@/components/ui";
 import { createTask } from "./actions";
 import { TaskStatus } from "./status";
 
-type SP = { scope?: string; status?: string; assignee?: string; page?: string };
+type SP = { scope?: string; status?: string; assignee?: string; page?: string; sort?: string; dir?: string };
 
 export default async function TasksPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -25,7 +26,8 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
   if (sp.status === "overdue") q = q.neq("status", "done").lt("due_date", today);
   else if (sp.status) q = q.eq("status", sp.status);
   else q = q.neq("status", "done");
-  const { data, count, error } = await q.order("due_date", { ascending: true, nullsFirst: false }).range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  const sort = parseSort(sp, { title: "title", assignee: "assignee(full_name)", assigner: "assigner(full_name)", due: "due_date", status: "status" }, { key: "due", dir: "asc" });
+  const { data, count, error } = await q.order(sort.column, { ascending: sort.ascending, nullsFirst: false }).order("id").range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   const { data: docs } = await ctx.supabase.from("documents").select("id, title").order("created_at", { ascending: false }).limit(50);
 
   return (
@@ -46,6 +48,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
       )}
       <Card>
         <form className="mb-4 grid gap-2 sm:grid-cols-4">
+          <SortInputs sort={sort} />
           <select name="scope" defaultValue={sp.scope ?? ""} className="input" aria-label="Phạm vi">
             <option value="">Tất cả việc tôi được xem</option><option value="mine">Việc giao cho tôi</option><option value="assigned">Việc tôi giao</option>
           </select>
@@ -61,7 +64,7 @@ export default async function TasksPage({ searchParams }: { searchParams: Promis
           <>
             <TableWrap>
               <table className="table">
-                <thead><tr><th>Công việc</th><th>Người phụ trách</th><th>Người giao</th><th>Hạn</th><th>Trạng thái</th></tr></thead>
+                <thead><tr><SortTh k="title" sort={sort} params={sp as any}>Công việc</SortTh><SortTh k="assignee" sort={sort} params={sp as any}>Người phụ trách</SortTh><SortTh k="assigner" sort={sort} params={sp as any}>Người giao</SortTh><SortTh k="due" sort={sort} params={sp as any}>Hạn</SortTh><SortTh k="status" sort={sort} params={sp as any}>Trạng thái</SortTh></tr></thead>
                 <tbody>
                   {data.map((t: any) => (
                     <tr key={t.id} className="hover:bg-page">

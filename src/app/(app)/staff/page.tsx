@@ -3,11 +3,12 @@ import { Download } from "lucide-react";
 import { requireModule } from "@/lib/auth";
 import { can, PERMS } from "@/lib/roles";
 import { cleanSearch, pageOf, PAGE_SIZE } from "@/lib/queries";
+import { parseSort } from "@/lib/sort";
 import { STAFF_STATUS } from "@/lib/labels";
-import { Alert, Badge, Card, EmptyState, PageHeader, Pagination, TableWrap, btn } from "@/components/ui";
+import { Alert, Badge, Card, EmptyState, PageHeader, Pagination, SortInputs, SortTh, TableWrap, btn } from "@/components/ui";
 import { StaffForm } from "./staff-form";
 
-type SP = { q?: string; dept?: string; status?: string; page?: string };
+type SP = { q?: string; dept?: string; status?: string; page?: string; sort?: string; dir?: string };
 
 export default async function StaffPage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -21,7 +22,8 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
   if (q) query = query.or(`full_name.ilike.%${q}%,code.ilike.%${q}%`);
   if (sp.dept) query = query.eq("department_id", sp.dept);
   query = query.eq("status", (sp.status as any) || "working");
-  const { data, count, error } = await query.order("full_name").range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
+  const sort = parseSort(sp, { code: "code", name: "full_name", dept: "departments(name)", position: "position", contact: "work_email", status: "status" }, { key: "name", dir: "asc" });
+  const { data, count, error } = await query.order(sort.column, { ascending: sort.ascending, nullsFirst: false }).order("id").range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   const manage = can(ctx.role, PERMS.manageStaff);
   const exportQs = new URLSearchParams(Object.entries({ q, dept: sp.dept, status: sp.status }).filter(([, v]) => v) as [string, string][]).toString();
 
@@ -40,6 +42,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
       )}
       <Card>
         <form className="mb-4 grid gap-2 sm:grid-cols-4" role="search">
+          <SortInputs sort={sort} />
           <input name="q" defaultValue={q} placeholder="Tìm theo họ tên hoặc mã" className="input sm:col-span-2" aria-label="Tìm kiếm" />
           <select name="dept" defaultValue={sp.dept ?? ""} className="input" aria-label="Tổ/bộ phận"><option value="">Tất cả tổ/bộ phận</option>{(departments ?? []).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select>
           <div className="flex gap-2">
@@ -51,7 +54,7 @@ export default async function StaffPage({ searchParams }: { searchParams: Promis
           <>
             <TableWrap>
               <table className="table">
-                <thead><tr><th>Mã</th><th>Họ tên</th><th>Tổ / bộ phận</th><th>Chức vụ</th><th>Liên hệ công vụ</th><th>Trạng thái</th></tr></thead>
+                <thead><tr><SortTh k="code" sort={sort} params={sp as any}>Mã</SortTh><SortTh k="name" sort={sort} params={sp as any}>Họ tên</SortTh><SortTh k="dept" sort={sort} params={sp as any}>Tổ / bộ phận</SortTh><SortTh k="position" sort={sort} params={sp as any}>Chức vụ</SortTh><SortTh k="contact" sort={sort} params={sp as any}>Liên hệ công vụ</SortTh><SortTh k="status" sort={sort} params={sp as any}>Trạng thái</SortTh></tr></thead>
                 <tbody>
                   {data.map((s: any) => (
                     <tr key={s.id} className="hover:bg-page">

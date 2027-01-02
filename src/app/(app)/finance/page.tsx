@@ -3,10 +3,11 @@ import { ArrowDownRight, ArrowUpRight, Download, Scale, Wallet } from "lucide-re
 import clsx from "clsx";
 import { requireModule } from "@/lib/auth";
 import { can, PERMS, ROLE_LABELS } from "@/lib/roles";
+import { parseSort } from "@/lib/sort";
 import { cleanSearch, pageOf, PAGE_SIZE } from "@/lib/queries";
 import { FIN_STATUS, loadEntries, periodOf, summarize } from "@/lib/finance";
 import { fmtDate, fmtDateTime, fmtMoney, fmtMoneyShort, fmtMonth, todayVN } from "@/lib/format";
-import { Alert, Badge, Card, EmptyState, Field, PageHeader, Pagination, StatCard, TableWrap, btn } from "@/components/ui";
+import { Alert, Badge, Card, EmptyState, Field, PageHeader, Pagination, SortInputs, SortTh, StatCard, TableWrap, btn } from "@/components/ui";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { HBarList, PairBarChart } from "@/components/charts";
 import { PayoutsCard } from "@/app/(app)/admissions/payouts-card";
@@ -19,7 +20,7 @@ const PERIODS = [
   { key: "month", label: "Tháng này" },
 ];
 
-type SP = { period?: string; status?: string; kind?: string; q?: string; page?: string };
+type SP = { period?: string; status?: string; kind?: string; q?: string; page?: string; sort?: string; dir?: string };
 
 export default async function FinancePage({ searchParams }: { searchParams: Promise<SP> }) {
   const sp = await searchParams;
@@ -36,13 +37,16 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
   const q = cleanSearch(sp.q);
   const page = pageOf(sp.page);
 
+  const sort = parseSort(sp, {
+    date: "entry_date", category: "finance_categories(name)", amount: "amount", note: "description", creator: "creator(full_name)", status: "status",
+  }, { key: "date", dir: "desc" });
   let list = supabase
     .from("finance_entries")
     .select(
       "id, entry_date, kind, amount, description, status, review_note, reviewed_at, created_by, created_at, finance_categories(name), school_levels(name), creator:profiles!finance_entries_created_by_fkey(full_name), reviewer:profiles!finance_entries_reviewed_by_fkey(full_name)",
       { count: "exact" },
     )
-    .order("entry_date", { ascending: false })
+    .order(sort.column, { ascending: sort.ascending, nullsFirst: false })
     .order("created_at", { ascending: false })
     .range((page - 1) * PAGE_SIZE, page * PAGE_SIZE - 1);
   if (status) list = list.eq("status", status);
@@ -187,6 +191,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
       <Card title="Sổ thu/chi" className="mb-6">
         <div id="so-thu-chi" className="mb-3 flex flex-wrap items-end gap-2">
           <form className="flex flex-wrap items-end gap-2" method="get">
+            <SortInputs sort={sort} />
             {sp.period && <input type="hidden" name="period" value={sp.period} />}
             <select name="status" defaultValue={status} className="input w-auto" aria-label="Trạng thái">
               <option value="">Trong kỳ đang xem</option>
@@ -210,7 +215,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
             <TableWrap>
               <table className="table">
                 <thead>
-                  <tr><th>Ngày</th><th>Hạng mục</th><th className="text-right">Số tiền</th><th>Nội dung</th><th>Người ghi</th><th>Trạng thái</th><th></th></tr>
+                  <tr><SortTh k="date" sort={sort} params={{ period: sp.period, status, kind, q: q || undefined }}>Ngày</SortTh><SortTh k="category" sort={sort} params={{ period: sp.period, status, kind, q: q || undefined }}>Hạng mục</SortTh><SortTh k="amount" sort={sort} params={{ period: sp.period, status, kind, q: q || undefined }} className="text-right">Số tiền</SortTh><SortTh k="note" sort={sort} params={{ period: sp.period, status, kind, q: q || undefined }}>Nội dung</SortTh><SortTh k="creator" sort={sort} params={{ period: sp.period, status, kind, q: q || undefined }}>Người ghi</SortTh><SortTh k="status" sort={sort} params={{ period: sp.period, status, kind, q: q || undefined }}>Trạng thái</SortTh><th></th></tr>
                 </thead>
                 <tbody>
                   {(entries.data as any[]).map((e) => {
@@ -264,7 +269,7 @@ export default async function FinancePage({ searchParams }: { searchParams: Prom
                 </tbody>
               </table>
             </TableWrap>
-            <Pagination page={page} pageSize={PAGE_SIZE} total={entries.count ?? 0} params={{ period: sp.period, status, kind, q: q || undefined }} />
+            <Pagination page={page} pageSize={PAGE_SIZE} total={entries.count ?? 0} params={{ period: sp.period, status, kind, q: q || undefined, sort: sort.key, dir: sort.dir }} />
           </>
         )}
       </Card>
