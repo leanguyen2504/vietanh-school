@@ -51,7 +51,7 @@ export default async function NewChatPage() {
             <SubmitButton pendingText="Đang tạo…">Tạo nhóm</SubmitButton>
           </ActionForm>
         </div>
-        <p className="text-xs text-muted">Chỉ gửi được tin nhắn chữ, không gửi ảnh hay tệp. Tin nhắn cũ hơn 6 tháng tự động bị xóa.</p>
+        <p className="text-xs text-muted">Gửi được chữ, ảnh và tệp đến 10 MB (trừ video). Tin trong nhóm được giữ lại; tin nhắn riêng cũ hơn 6 tháng tự động bị xóa. Người quản trị nhóm là thành viên nên đọc được mọi tin trong nhóm.</p>
       </div>
     </section>
   );

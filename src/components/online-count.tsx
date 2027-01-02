@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import clsx from "clsx";
 import { realtimeClient } from "@/lib/supabase/realtime";
+import { setOnlineIds } from "@/lib/online";
 
 /** Giới hạn kết nối Realtime đồng thời của gói Supabase miễn phí. */
 export const REALTIME_LIMIT = 200;
@@ -27,6 +28,7 @@ export function useOnlineCount(meId: string): Online {
         .on("presence", { event: "sync" }, () => {
           const s = channel.presenceState();
           const keys = Object.keys(s);
+          setOnlineIds(keys);
           setState({ people: keys.length, tabs: keys.reduce((n, k) => n + s[k].length, 0), ready: true });
         })
         .subscribe(async (status) => {

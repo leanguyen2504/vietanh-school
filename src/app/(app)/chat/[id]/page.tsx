@@ -8,7 +8,8 @@ import { loadPeople } from "../../events/data";
 import { PeoplePicker } from "../../events/people-picker";
 import { addMembers, removeMember, renameGroup } from "../actions";
 import { Conversation } from "../conversation";
-import { MSG_COLS, MSG_COLS_OLD, type Msg } from "../shared";
+import { OnlineDot, RoomStatus } from "../online";
+import { MSG_COLS, MSG_COLS_OLD, MSG_COLS_PIN, type Msg } from "../shared";
 
 const PAGE = 50;
 
@@ -22,14 +23,16 @@ export default async function ChatRoomPage({ params }: { params: Promise<{ id: s
     ctx.supabase.from("chat_rooms").select("id, kind, name").eq("id", id).maybeSingle(),
     ctx.supabase.from("chat_members").select("profile_id, is_admin, profiles(full_name, email)").eq("room_id", id),
     latest(MSG_COLS),
-    ctx.supabase.from("chat_messages").select(MSG_COLS).eq("room_id", id).not("pinned_at", "is", null)
+    ctx.supabase.from("chat_messages").select("*").eq("room_id", id).not("pinned_at", "is", null)
       .order("pinned_at", { ascending: false }).limit(10),
     loadPeople(ctx),
   ]);
   if (!room) notFound();
-  // Chưa chạy 0014_chat_pins.sql: chưa có cột ghim, vẫn hiện tin bình thường
-  const canPin = !latestRes.error;
-  const msgs = canPin ? latestRes.data : (await latest(MSG_COLS_OLD)).data;
+  // Chưa chạy 0033 (tệp) hoặc 0014 (ghim): vẫn hiện tin bình thường, chỉ ẩn nút tương ứng
+  const canFile = !latestRes.error;
+  const pinRes = canFile ? latestRes : await latest(MSG_COLS_PIN);
+  const canPin = !pinRes.error;
+  const msgs = canPin ? pinRes.data : (await latest(MSG_COLS_OLD)).data;
 
   const list = ((members ?? []) as any[]).map((m) => ({
     id: m.profile_id as string,
@@ -55,7 +58,7 @@ export default async function ChatRoomPage({ params }: { params: Promise<{ id: s
         <Link href="/chat" className="rounded p-1 text-muted hover:bg-page md:hidden" aria-label="Quay lại danh sách"><ArrowLeft className="h-5 w-5" /></Link>
         <div className="min-w-0 flex-1">
           <h2 className="truncate font-semibold text-ink">{title}</h2>
-          {isGroup && <p className="text-xs text-muted">{list.length} thành viên</p>}
+          <RoomStatus isGroup={isGroup} memberIds={list.map((m) => m.id)} otherId={other?.id} />
         </div>
         {isGroup && (
           <details className="group relative">
@@ -66,7 +69,7 @@ export default async function ChatRoomPage({ params }: { params: Promise<{ id: s
               <ul className="space-y-1">
                 {list.map((m) => (
                   <li key={m.id} className="flex items-center justify-between gap-2 text-sm">
-                    <span>{m.name}{m.id === ctx.userId && " (bạn)"}{m.isAdmin && <span className="ml-1 text-xs text-brand-dark">· quản trị nhóm</span>}</span>
+                    <span><OnlineDot id={m.id} className="mr-1.5" />{m.name}{m.id === ctx.userId && " (bạn)"}{m.isAdmin && <span className="ml-1 text-xs text-brand-dark">· quản trị nhóm</span>}</span>
                     {amAdmin && m.id !== ctx.userId && (
                       <ActionButton action={removeMember} fields={{ room_id: id, profile_id: m.id }} variant="ghost" confirm={`Mời ${m.name} ra khỏi nhóm?`}>Mời ra</ActionButton>
                     )}
@@ -97,7 +100,7 @@ export default async function ChatRoomPage({ params }: { params: Promise<{ id: s
           </details>
         )}
       </div>
-      <Conversation key={id} roomId={id} meId={ctx.userId} isGroup={isGroup} names={names} initial={initial} pinned={(pins ?? []) as unknown as Msg[]} canPin={canPin} hasMore={hasMore} />
+      <Conversation key={id} roomId={id} meId={ctx.userId} isGroup={isGroup} names={names} initial={initial} pinned={(pins ?? []) as unknown as Msg[]} canPin={canPin} canFile={canFile} hasMore={hasMore} />
     </section>
   );
 }

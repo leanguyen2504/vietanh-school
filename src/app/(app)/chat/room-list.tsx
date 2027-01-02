@@ -5,12 +5,14 @@ import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useMemo, useRef, useState } from "react";
 import clsx from "clsx";
 import { BellRing, Plus, Search, Users } from "lucide-react";
+import { OnlineDot, OnlinePeople } from "./online";
 import { CHAT_READ_EVENT, realtimeClient } from "@/lib/supabase/realtime";
 
 export type RoomRow = {
   room_id: string;
   kind: "direct" | "group";
   title: string;
+  other_id: string | null;
   member_count: number;
   last_body: string | null;
   last_sender: string | null;
@@ -30,7 +32,7 @@ function shortTime(iso: string | null) {
 }
 
 /** Danh sách cuộc trò chuyện (cột trái), tự làm mới khi có tin mới. */
-export function RoomList({ rooms, meId }: { rooms: RoomRow[]; meId: string }) {
+export function RoomList({ rooms, meId, people }: { rooms: RoomRow[]; meId: string; people: { id: string; name: string }[] }) {
   const path = usePathname();
   const router = useRouter();
   const [q, setQ] = useState("");
@@ -77,6 +79,7 @@ export function RoomList({ rooms, meId }: { rooms: RoomRow[]; meId: string }) {
           <Plus className="h-4 w-4" aria-hidden /> Cuộc trò chuyện mới
         </Link>
       </div>
+      <OnlinePeople people={people} meId={meId} />
       <label className="mx-3 mt-2 flex items-center gap-2 rounded-lg border border-line bg-page px-2">
         <Search className="h-4 w-4 text-muted" aria-hidden />
         <span className="sr-only">Tìm cuộc trò chuyện</span>
@@ -97,8 +100,9 @@ export function RoomList({ rooms, meId }: { rooms: RoomRow[]; meId: string }) {
           return (
             <li key={r.room_id}>
               <Link href={`/chat/${r.room_id}`} className={clsx("flex gap-3 px-3 py-2.5 hover:bg-page", active && "bg-brand-soft")}>
-                <span className={clsx("flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold", r.kind === "group" ? "bg-info/10 text-info" : "bg-brand-soft text-brand-dark")}>
+                <span className={clsx("relative flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-sm font-semibold", r.kind === "group" ? "bg-info/10 text-info" : "bg-brand-soft text-brand-dark")}>
                   {r.kind === "group" ? <Users className="h-5 w-5" aria-hidden /> : r.title.trim().split(/\s+/).pop()?.[0]?.toUpperCase()}
+                  {r.kind === "direct" && <OnlineDot id={r.other_id} className="absolute bottom-0 right-0 h-3 w-3 ring-2 ring-surface" />}
                 </span>
                 <span className="min-w-0 flex-1">
                   <span className="flex items-baseline justify-between gap-2">

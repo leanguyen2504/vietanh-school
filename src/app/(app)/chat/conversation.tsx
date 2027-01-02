@@ -2,10 +2,12 @@
 
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import clsx from "clsx";
-import { ChevronDown, ChevronUp, Loader2, Pin, PinOff, SendHorizontal } from "lucide-react";
+import { ChevronDown, ChevronUp, FileText, ImageIcon, Loader2, Paperclip, Pin, PinOff, SendHorizontal, X } from "lucide-react";
 import { announceChatRead, realtimeClient } from "@/lib/supabase/realtime";
 import { createClient } from "@/lib/supabase/client";
-import { MAX_PINS, MSG_COLS, MSG_COLS_OLD, type Msg } from "./shared";
+import { CHAT_ACCEPT, CHAT_MAX_FILES, chatFileError, fileSize, isImageName, isImageType } from "@/lib/chat-files";
+import { uploadChatFile } from "./attachments";
+import { MAX_PINS, MSG_COLS, MSG_COLS_OLD, MSG_COLS_PIN, type Msg } from "./shared";
 
 const byPinned = (a: Msg, b: Msg) => (b.pinned_at ?? "").localeCompare(a.pinned_at ?? "");
 
@@ -21,11 +23,32 @@ const dayLabel = (iso: string) => {
 };
 const hhmm = (iso: string) => new Date(iso).toLocaleTimeString("vi-VN", { timeZone: TZ, hour: "2-digit", minute: "2-digit" });
 
-/** Khung trò chuyện: hiện tin, nhận tin mới tức thì, gửi tin chữ. */
-export function Conversation({ roomId, meId, isGroup, names, initial, pinned, canPin, hasMore: more0 }: {
-  roomId: string; meId: string; isGroup: boolean; names: Record<string, string>; initial: Msg[]; pinned: Msg[]; canPin: boolean; hasMore: boolean;
+/** Ảnh hoặc tệp trong một tin nhắn */
+function Attachment({ m, mine }: { m: Msg; mine: boolean }) {
+  const href = `/api/files/chat/${m.id}`;
+  if (isImageType(m.file_type)) {
+    return (
+      <a href={href} target="_blank" rel="noopener noreferrer" className="block" title="Mở ảnh lớn">
+        <img src={href} alt={m.file_name ?? "Ảnh"} loading="lazy" className="my-1 h-48 w-auto max-w-full rounded-lg bg-page object-contain" />
+      </a>
+    );
+  }
+  return (
+    <a href={href} className={clsx("my-1 flex items-center gap-2 rounded-lg px-2 py-2", mine ? "bg-white/15 hover:bg-white/25" : "bg-page hover:bg-brand-soft")} title="Tải tệp về">
+      <FileText className="h-5 w-5 shrink-0" aria-hidden />
+      <span className="min-w-0">
+        <span className="line-clamp-2 break-all font-medium">{m.file_name}</span>
+        <span className={clsx("block text-[11px]", mine ? "text-white/75" : "text-muted")}>{[fileSize(m.file_size), "bấm để tải về"].filter(Boolean).join(" · ")}</span>
+      </span>
+    </a>
+  );
+}
+
+/** Khung trò chuyện: hiện tin, nhận tin mới tức thì, gửi chữ, ảnh và tệp. */
+export function Conversation({ roomId, meId, isGroup, names, initial, pinned, canPin, canFile, hasMore: more0 }: {
+  roomId: string; meId: string; isGroup: boolean; names: Record<string, string>; initial: Msg[]; pinned: Msg[]; canPin: boolean; canFile: boolean; hasMore: boolean;
 }) {
-  const cols = canPin ? MSG_COLS : MSG_COLS_OLD;
+  const cols = canFile ? MSG_COLS : canPin ? MSG_COLS_PIN : MSG_COLS_OLD;
   const [msgs, setMsgs] = useState<Msg[]>(initial);
   const [pins, setPins] = useState<Msg[]>([...pinned].sort(byPinned));
   const [pinsOpen, setPinsOpen] = useState(false);
@@ -34,6 +57,9 @@ export function Conversation({ roomId, meId, isGroup, names, initial, pinned, ca
   const [hasMore, setHasMore] = useState(more0);
   const [loadingOld, setLoadingOld] = useState(false);
   const [text, setText] = useState("");
+  const [files, setFiles] = useState<File[]>([]);
+  const [dragging, setDragging] = useState(false);
+  const picker = useRef<HTMLInputElement>(null);
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -124,18 +150,41 @@ export function Conversation({ roomId, meId, isGroup, names, initial, pinned, ca
 
   const send = async () => {
     const body = text.trim();
-    if (!body || sending) return;
+    if ((!body && !files.length) || sending) return;
     if (body.length > MAX) return setError(`Tin nhắn tối đa ${MAX} ký tự.`);
     setSending(true);
     setError(null);
-    const { data, error: e } = await createClient().from("chat_messages")
-      .insert({ room_id: roomId, sender_id: meId, body }).select(cols).single();
-    setSending(false);
-    if (e) return setError(/row-level security|42501/i.test(e.message + (e.code ?? "")) ? "Bạn không còn ở trong cuộc trò chuyện này." : "Chưa gửi được, vui lòng thử lại.");
-    setText("");
-    stick.current = true;
-    add(data as unknown as Msg);
-    announceChatRead();
+    try {
+      // Mỗi tệp là một tin; lời nhắn đi kèm tệp đầu tiên. Gửi xong tệp nào thì bỏ tệp đó khỏi hàng chờ.
+      const queue: (File | null)[] = files.length ? files : [null];
+      let caption = body;
+      for (const f of queue) {
+        const att = f ? await uploadChatFile(roomId, meId, f) : null;
+        const { data, error: e } = await createClient().from("chat_messages")
+          .insert({ room_id: roomId, sender_id: meId, body: caption || att!.file_name, ...att }).select(cols).single();
+        if (e) throw new Error(/row-level security|42501/i.test(e.message + (e.code ?? "")) ? "Bạn không còn ở trong cuộc trò chuyện này." : "Chưa gửi được, vui lòng thử lại.");
+        caption = "";
+        setText("");
+        setFiles((prev) => prev.filter((x) => x !== f));
+        stick.current = true;
+        add(data as unknown as Msg);
+        announceChatRead();
+      }
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Chưa gửi được, vui lòng thử lại.");
+    } finally {
+      setSending(false);
+    }
+  };
+
+  const pick = (list: FileList | File[] | null) => {
+    const all = Array.from(list ?? []);
+    if (!all.length || !canFile || sending) return;
+    const bad = all.map(chatFileError).find(Boolean) ?? null;
+    const good = all.filter((f) => !chatFileError(f));
+    const room = CHAT_MAX_FILES - files.length;
+    setError(bad ?? (good.length > room ? `Mỗi lần gửi tối đa ${CHAT_MAX_FILES} tệp.` : null));
+    setFiles([...files, ...good.slice(0, Math.max(0, room))]);
   };
 
   const togglePin = async (m: Msg) => {
@@ -229,7 +278,8 @@ export function Conversation({ roomId, meId, isGroup, names, initial, pinned, ca
                     )}
                   >
                     {m.pinned_at && <Pin className={clsx("mr-1 inline h-3 w-3 align-[-1px]", mine ? "text-white/80" : "text-brand-dark")} aria-label="Đã ghim" />}
-                    {m.body}
+                    {m.file_path && <Attachment m={m} mine={mine} />}
+                    {(!m.file_path || m.body !== m.file_name) && m.body}
                     <span className={clsx("ml-2 align-bottom text-[10px]", mine ? "text-white/75" : "text-muted")}>{hhmm(m.created_at)}</span>
                   </div>
                 </div>
@@ -251,12 +301,34 @@ export function Conversation({ roomId, meId, isGroup, names, initial, pinned, ca
         })}
       </div>
       <form
-        className="border-t border-line bg-surface p-2"
+        className={clsx("border-t border-line bg-surface p-2", dragging && "ring-2 ring-inset ring-brand")}
         onSubmit={(e) => { e.preventDefault(); send(); }}
-        onDrop={(e) => e.preventDefault()}
+        onDragOver={(e) => { e.preventDefault(); if (canFile) setDragging(true); }}
+        onDragLeave={() => setDragging(false)}
+        onDrop={(e) => { e.preventDefault(); setDragging(false); pick(e.dataTransfer.files); }}
       >
         {error && <p role="alert" className="mb-1 px-1 text-xs text-danger">{error}</p>}
+        {files.length > 0 && (
+          <ul className="mb-2 flex max-h-28 flex-wrap gap-1.5 overflow-y-auto">
+            {files.map((f, i) => (
+              <li key={`${i}-${f.name}-${f.size}`} className="flex max-w-full items-center gap-1.5 rounded-lg border border-line bg-page px-2 py-1 text-xs text-ink">
+                {isImageName(f.name) ? <ImageIcon className="h-4 w-4 shrink-0 text-muted" aria-hidden /> : <FileText className="h-4 w-4 shrink-0 text-muted" aria-hidden />}
+                <span className="max-w-[12rem] truncate">{f.name}</span>
+                <span className="shrink-0 text-muted">{fileSize(f.size)}</span>
+                <button type="button" disabled={sending} onClick={() => setFiles(files.filter((x) => x !== f))} className="shrink-0 rounded p-0.5 text-muted hover:text-ink" aria-label={`Bỏ ${f.name}`}><X className="h-3.5 w-3.5" /></button>
+              </li>
+            ))}
+          </ul>
+        )}
         <div className="flex items-end gap-2">
+          {canFile && (
+            <>
+              <input ref={picker} type="file" multiple accept={CHAT_ACCEPT} className="hidden" onChange={(e) => { pick(e.target.files); e.target.value = ""; }} />
+              <button type="button" disabled={sending} onClick={() => picker.current?.click()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-muted hover:bg-page hover:text-ink disabled:opacity-50" aria-label="Gửi ảnh hoặc tệp" title="Gửi ảnh hoặc tệp (tối đa 10 MB, không gửi video)">
+                <Paperclip className="h-5 w-5" />
+              </button>
+            </>
+          )}
           <label className="sr-only" htmlFor="chat-input">Nội dung tin nhắn</label>
           <textarea
             id="chat-input"
@@ -265,12 +337,13 @@ export function Conversation({ roomId, meId, isGroup, names, initial, pinned, ca
             onKeyDown={(e) => {
               if (e.key === "Enter" && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); }
             }}
+            onPaste={(e) => { if (e.clipboardData.files.length) { e.preventDefault(); pick(e.clipboardData.files); } }}
             rows={1}
             maxLength={MAX}
             placeholder="Nhập tin nhắn… (Enter để gửi, Shift + Enter để xuống dòng)"
             className="input max-h-40 min-h-[2.5rem] resize-none [field-sizing:content]"
           />
-          <button type="submit" disabled={sending || !text.trim()} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-white hover:bg-brand-dark disabled:opacity-50" aria-label="Gửi">
+          <button type="submit" disabled={sending || (!text.trim() && !files.length)} className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand text-white hover:bg-brand-dark disabled:opacity-50" aria-label="Gửi">
             {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <SendHorizontal className="h-4 w-4" />}
           </button>
         </div>
