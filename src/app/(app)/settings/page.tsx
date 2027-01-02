@@ -6,12 +6,15 @@ import { fmtDate, fmtDateTime } from "@/lib/format";
 import { YEAR_STATUS } from "@/lib/labels";
 import { ActionButton, ActionForm, SubmitButton } from "@/components/forms";
 import { Badge, Card, Field, PageHeader, TableWrap } from "@/components/ui";
+import { suggestRole } from "@/lib/staff-accounts";
+import { StaffAccountsForm } from "./staff-accounts-form";
 import { UserStats } from "@/components/user-stats";
 import { addDepartment, createYear, inviteUser, setModuleGrants, setYearStatus, toggleLevel, togglePublicAdmission, updateSetting, updateUser } from "./actions";
 
 const TABS = [
   { k: "years", label: "Năm học & cấp học" },
   { k: "users", label: "Tài khoản & vai trò" },
+  { k: "accounts", label: "Cấp tài khoản cán bộ" },
   { k: "departments", label: "Tổ / bộ phận" },
   { k: "menu", label: "Thẻ menu theo bộ phận" },
   { k: "system", label: "Cấu hình chung" },
@@ -34,6 +37,7 @@ export default async function SettingsPage({ searchParams }: { searchParams: Pro
       </div>
       {tab === "years" && <Years ctx={ctx} />}
       {tab === "users" && <div className="space-y-4"><UserStats supabase={s} /><Users s={s} me={ctx.userId} /></div>}
+      {tab === "accounts" && <StaffAccounts s={s} />}
       {tab === "departments" && <Departments s={s} />}
       {tab === "menu" && <MenuCards s={s} />}
       {tab === "system" && <System s={s} />}
@@ -155,6 +159,24 @@ async function Users({ s, me }: { s: any; me: string }) {
       </Card>
     </div>
   );
+}
+
+async function StaffAccounts({ s }: { s: any }) {
+  const [{ data: staff }, { data: profiles }] = await Promise.all([
+    s.from("staff").select("id, code, full_name, position, departments(code, name)").eq("status", "working").order("code"),
+    s.from("profiles").select("staff_id, email, role, is_active, must_change_password").not("staff_id", "is", null),
+  ]);
+  const acc = new Map<string, any>((profiles ?? []).map((p: any) => [p.staff_id, p]));
+  const rows = ((staff ?? []) as any[]).map((x) => {
+    const a = acc.get(x.id);
+    return {
+      id: x.id as string, code: x.code as string, name: x.full_name as string,
+      position: [x.position, x.departments?.name].filter(Boolean).join(" · "),
+      suggested: suggestRole(x.departments?.code, x.position),
+      account: a ? { email: a.email as string, role: (a.role ?? null) as AppRole | null, active: !!a.is_active, waiting: !!a.must_change_password } : null,
+    };
+  });
+  return <StaffAccountsForm rows={rows} />;
 }
 
 async function Departments({ s }: { s: any }) {

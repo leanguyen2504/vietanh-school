@@ -5,6 +5,7 @@ import { z } from "zod";
 import { dbError, guard, isErr, type ActionState } from "@/lib/auth";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { GRANTABLE_MODULES, ROLE_LABELS } from "@/lib/roles";
+import { ISSUABLE_ROLES, type IssuedAccount } from "@/lib/staff-accounts";
 
 const ADMIN = ["admin"] as const;
 
@@ -149,4 +150,34 @@ export async function setModuleGrants(_: ActionState, fd: FormData): Promise<Act
   }
   revalidatePath("/", "layout");
   return { ok: true, message: "Đã lưu thẻ menu." };
+}
+
+/** Cấp tài khoản cán bộ (đăng nhập bằng mã, không cần email) hoặc cấp lại mật khẩu tạm.
+ * Việc tạo tài khoản chạy trong Edge Function cap-tai-khoan; hàm đó tự kiểm tra lại người gọi là Quản trị hệ thống. */
+export async function issueStaffAccounts(_: ActionState, fd: FormData): Promise<ActionState> {
+  const ctx = await guard([...ADMIN]);
+  if (isErr(ctx)) return ctx;
+  const ids = z.array(z.guid()).min(1).max(100).safeParse(Array.from(new Set(fd.getAll("staff").map(String))));
+  if (!ids.success) return { error: "Hãy chọn ít nhất một người." };
+  const items = ids.data.map((staff_id) => {
+    const role = String(fd.get(`role_${staff_id}`) ?? "");
+    return { staff_id, role: (ISSUABLE_ROLES as string[]).includes(role) ? role : undefined };
+  });
+  const results: IssuedAccount[] = [];
+  let failed = false;
+  for (let i = 0; i < items.length; i += 10) {
+    const { data, error } = await ctx.supabase.functions.invoke("cap-tai-khoan", { body: { items: items.slice(i, i + 10) } });
+    if (error || !Array.isArray(data?.results)) { failed = true; break; }
+    results.push(...data.results);
+  }
+  if (!results.length) return { error: "Chưa cấp được tài khoản. Phần máy chủ cấp tài khoản chưa cài hoặc đang lỗi." };
+  revalidatePath("/settings");
+  const done = results.filter((r) => r.password).length;
+  // Đã có kết quả thì luôn trả về để không mất các mật khẩu vừa tạo
+  return {
+    ok: done > 0, data: results,
+    ...(failed || done < items.length
+      ? { error: `Xong ${done}/${items.length} người. Người chưa xong có thể chọn và cấp lại.` }
+      : { message: `Đã xong ${done} người. In hoặc ghi lại phiếu ngay, mật khẩu chỉ hiện một lần.` }),
+  };
 }
