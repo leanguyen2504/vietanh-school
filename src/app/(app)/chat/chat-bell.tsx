@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { MessageCircle } from "lucide-react";
+import { ChatIcon } from "@/components/top-icons";
 import { CHAT_READ_EVENT, realtimeClient } from "@/lib/supabase/realtime";
 
 /** Biểu tượng Tin nhắn trên thanh đầu trang: số tin chưa đọc, cập nhật ngay khi có tin mới. */
@@ -50,10 +50,10 @@ export function ChatBell({ meId, initial }: { meId: string; initial: number }) {
   }, [meId]);
 
   return (
-    <Link href="/chat" className="relative rounded-lg p-2 text-muted hover:bg-page hover:text-ink" aria-label={`Tin nhắn${count ? `, ${count} chưa đọc` : ""}`}>
-      <MessageCircle className="h-5 w-5" aria-hidden />
+    <Link href="/chat" className="relative rounded-lg p-2 text-muted hover:bg-page hover:text-ink" aria-label={`Tin nhắn${count ? `, ${count} chưa đọc` : ""}`} title="Tin nhắn">
+      <ChatIcon />
       {count > 0 && (
-        <span className="absolute right-1 top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white">
+        <span className="absolute right-0 top-0 flex h-4 min-w-4 items-center justify-center rounded-full bg-danger px-1 text-[10px] font-semibold text-white ring-2 ring-surface">
           {count > 99 ? "99+" : count}
         </span>
       )}
