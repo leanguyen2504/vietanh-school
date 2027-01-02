@@ -78,7 +78,7 @@ describe("gợi ý vai trò", () => {
     expect(suggestRole("VP", "Văn thư - Giáo vụ")).toBe("office");
     expect(suggestRole("BGH", "Hiệu trưởng")).toBe("principal");
     expect(suggestRole("BTB", "Bếp trưởng")).toBe("health");
-    for (const p of ["Bảo vệ", "Tạp vụ"]) expect(suggestRole("BTB", p)).toBe("");
+    for (const p of ["Bảo vệ", "Tạp vụ"]) expect(suggestRole("BTB", p)).toBe("support");
     expect(suggestRole("HDT", "Nhà đầu tư")).toBe("owner");
     expect(suggestRole("HDT", "Thành viên")).toBe("");
     expect(suggestRole("VP", "Nhà đầu tư")).not.toBe("owner");

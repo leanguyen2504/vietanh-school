@@ -64,10 +64,12 @@ export default async function Dashboard({ searchParams }: { searchParams: Promis
       {firstError && <div className="mb-4"><Alert tone="danger">Một phần số liệu không tải được: {firstError.message}. Hãy tải lại trang.</Alert></div>}
 
       <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        {role !== "support" && <>
         <StatCard label="Học sinh" value={totalStudents} hint="Đang ghi danh" icon={<GraduationCap className="h-5 w-5" />} href={see("students") ? "/students" : undefined} />
         <StatCard label="Lớp học" value={classes.length} icon={<BookOpen className="h-5 w-5" />} href={see("classes") ? "/classes" : undefined} />
         <StatCard label="Nhân sự" value={staffCount.count ?? 0} hint="Đang làm việc" icon={<UserSquare2 className="h-5 w-5" />} href={see("staff") ? "/staff" : undefined} />
         <StatCard label="Chuyên cần hôm nay" value={recorded ? `${Math.round((present / recorded) * 100)}%` : "—"} hint={`${attRows.length - notDone.length}/${attRows.length} lớp đã xác nhận`} icon={<ClipboardCheck className="h-5 w-5" />} href={see("attendance") ? "/attendance" : see("reports") ? "/reports" : undefined} />
+        </>}
         <StatCard label="Thông báo mới" value={anns.data?.length ?? 0} hint="7 ngày qua" icon={<Bell className="h-5 w-5" />} href="/announcements" />
         <StatCard label="Việc sắp đến hạn" value={myTasks.data?.length ?? 0} hint={overdue.length ? `${overdue.length} việc quá hạn` : "Trong 7 ngày tới"} icon={<ListChecks className="h-5 w-5" />} href="/tasks" />
       </div>
